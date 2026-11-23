@@ -59,7 +59,7 @@ decides whether to cut it.
 ## Piyush Kumar Singh
 
 - Email: Piyushsingh5629@gmail.com
-- ORCID: (to supply, if he has one)
+- ORCID: 0009-0000-8033-3777
 - Affiliation: as above
 - Photo file: `photo_singh.jpg`
 
