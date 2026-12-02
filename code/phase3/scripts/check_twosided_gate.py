@@ -37,8 +37,7 @@ def main() -> int:
               "| GSM8K base {accuracy:.3f} cut {cut_rate:.3f}".format(**d["acc"]["base"]["gsm8k"]))
     marker = ROOT / "logs" / "GATE_PASSED"
     if ok:
-        marker.write_text("all four bases within %.3f nats
-" % TOL)
+        marker.write_text(f"all four bases within {TOL} nats")
     elif marker.exists():
         marker.unlink()
     return 0 if ok else 1
