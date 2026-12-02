@@ -138,4 +138,11 @@ written below with its date, before the cells it affects.
 
 ## Deviations
 
-(none)
+- **2026-12-02, before any cell: which training slices the overlap mask uses.**
+  The text above says "the training slice". There are several: shared cohort `k`
+  shuffled its data with seed `k`, and all independent cohorts with the
+  evaluation seed. Only the shared cohorts therefore ever trained on evaluation
+  rows of Alpaca and Magicoder. The mask is the union over all four training
+  seeds (1, 2, 3, 20260518), so every cohort of both arms is scored on the same
+  rows, none of which any adapter saw. This removes an advantage the shared
+  cohorts had; it makes no prediction easier except through that.

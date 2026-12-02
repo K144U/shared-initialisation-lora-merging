@@ -3,8 +3,10 @@
 
 Uses load_task_split with the published task configs and seed, so the examples
 and their order are those of every earlier cell. `overlap[t][i]` is True when
-evaluation prompt i also occurs (whitespace-normalised) in the training slice
-the adapters were trained on.
+evaluation prompt i also occurs (whitespace-normalised) in the training slice of
+ANY cohort. Shared cohorts k = 1, 2, 3 shuffled their data with seed k, the
+independent cohorts with the evaluation seed 20260518, so only the shared ones
+ever saw evaluation rows; one union mask scores both arms on the same rows.
 """
 from __future__ import annotations
 
@@ -16,6 +18,7 @@ from pathlib import Path
 from training.data_loaders import load_task_split
 
 SEED = 20260518
+TRAIN_SEEDS = (1, 2, 3, 20260518)
 CFG = {
     "gsm8k": {"name": "gsm8k", "dataset": "openai/gsm8k", "config": "main", "split_train": "train",
               "split_eval": "test", "n_train": 7500, "n_eval": 1000,
@@ -40,14 +43,24 @@ def norm(s):
 
 
 def main():
-    out = {"eval": {}, "overlap": {}, "seed": SEED, "task_cfg": CFG, "humaneval_cfg": HE}
+    out = {"eval": {}, "overlap": {}, "overlap_per_seed": {}, "train_seeds": TRAIN_SEEDS, "seed": SEED, "task_cfg": CFG, "humaneval_cfg": HE}
     for t, c in CFG.items():
-        tr, ev = load_task_split(c, seed=SEED)
-        seen = {norm(r["prompt"]) for r in tr}
+        _, ev = load_task_split(c, seed=SEED)
+        seen, per = set(), {}
+        for s in TRAIN_SEEDS:
+            tr, _ = load_task_split(c, seed=s)
+            mine = {norm(r["prompt"]) for r in tr}
+            per[s] = sum(norm(r["prompt"]) in mine for r in ev)
+            seen |= mine
+            if c.get("streaming"):
+                break                        # a fixed prefix, whatever the seed
         out["eval"][t] = [{"prompt": r["prompt"], "answer": r["answer"]} for r in ev]
         out["overlap"][t] = [norm(r["prompt"]) in seen for r in ev]
         assert len(ev) == c["n_eval"], (t, len(ev))
-        print(t, len(tr), len(ev), "overlap", sum(out["overlap"][t]), flush=True)
+        out["overlap_per_seed"][t] = per
+        print(t, len(tr), len(ev), "overlap per training seed", per, "union",
+              sum(out["overlap"][t]), "of which in examples 0-499",
+              sum(out["overlap"][t][:500]), flush=True)
     _, he = load_task_split(HE, seed=SEED)
     assert len(he) == 164
     out["humaneval"] = he
