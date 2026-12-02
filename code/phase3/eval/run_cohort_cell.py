@@ -201,6 +201,10 @@ def main() -> int:
     meta = {"base": a.base, "cohort": a.cohort, "base_model": str(ROOT / "models" / MODELS[a.base]),
             "adapters": dict(zip(u.names, u.dirs)), "max_len": MAX_LEN, "max_new_tokens": MAX_NEW,
             "seed": SEED, "loader": "plain", "eos_token_ids": bt.eos_ids(u.model, u.tok), "env": env}
+    # write_result stamps the HEAD of the old sanjay.g tree; this is the commit
+    # deploy_v3.sh actually shipped.
+    dep = ROOT / "code" / "phase3" / "DEPLOYED_FROM"
+    meta["code_commit"] = dep.read_text().strip() if dep.exists() else "unknown"
     own = None
     for j in ["refs"] + [x for x in jobs if x != "refs"]:
         f = out / f"{j}.json"

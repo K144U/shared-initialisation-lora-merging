@@ -35,6 +35,12 @@ def main() -> int:
         ok &= worst <= TOL
         print(b, "PASS" if worst <= TOL else "FAIL", f"max |d| = {worst:.4f}",
               "| GSM8K base {accuracy:.3f} cut {cut_rate:.3f}".format(**d["acc"]["base"]["gsm8k"]))
+    marker = ROOT / "logs" / "GATE_PASSED"
+    if ok:
+        marker.write_text("all four bases within %.3f nats
+" % TOL)
+    elif marker.exists():
+        marker.unlink()
     return 0 if ok else 1
 
 

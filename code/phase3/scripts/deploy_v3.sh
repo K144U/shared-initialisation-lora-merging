@@ -3,7 +3,9 @@
 # root). Carriage returns are stripped on the cluster, as in deploy_v2.sh.
 set -euo pipefail
 HOST=sanjay.g@CLUSTER-HOST
-git rev-parse HEAD > code/phase3/DEPLOYED_FROM
+git rev-parse HEAD | tr -d '
+' > code/phase3/DEPLOYED_FROM
+git diff --quiet HEAD -- code || printf ' (with uncommitted changes)' >> code/phase3/DEPLOYED_FROM
 tar --exclude='__pycache__' --exclude='code/phase3/configs' -czf - code | ssh -o BatchMode=yes "$HOST" '
   cd ~/projects/rdmerge_v3 && tar xzf - && mkdir -p code/phase3/configs &&
   grep -rlI $'"'"'\r'"'"' code | xargs -r sed -i "s/\r$//" &&
