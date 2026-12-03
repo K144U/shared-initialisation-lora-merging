@@ -146,3 +146,24 @@ written below with its date, before the cells it affects.
   seeds (1, 2, 3, 20260518), so every cohort of both arms is scored on the same
   rows, none of which any adapter saw. This removes an advantage the shared
   cohorts had; it makes no prediction easier except through that.
+- **2026-12-03, after the gate ran and before any unit: the gate failed, and why.**
+  Mistral (largest difference 0.0012) and Qwen (0.0006) passed. Llama missed by
+  0.0006 on one entry (base model on Magicoder, 0.0106 against the limit 0.01)
+  and Yi failed (0.0298). No unit had run. Causes:
+  - *Llama: the reference, not the model.* The reference values came from
+    Unsloth-loader cells and the runner uses the plain loader. Our older
+    plain-loader cells (34 for this cohort, all with identical values) give the
+    same number as the new run: base on Magicoder 0.4640 old, 0.4641 new. The
+    reference for Llama, Mistral and Qwen is now the published plain-loader cell
+    `eval_precision_f64/<base>__rd_l0_rerun_s1__seed1.json`. The tolerance stays
+    0.01.
+  - *Yi: a real difference in tokenisation.* The base model's tokenizer puts an
+    extra piece before the newline that follows `<|im_end|>`; the tokenizer saved
+    with the adapters, the one they were trained with, does not (one token per
+    example, on all 1000). The runner now uses the adapters' tokenizer for every
+    base. For the other three the two tokenizers agree on all 240 examples
+    checked. The Yi reference stays the Unsloth-loader cell, whose token counts
+    are those of the adapters' tokenizer, and Yi runs its gate again. With the
+    base tokenizer the failed run matched our older plain-loader Yi cells within
+    0.0012, so those older cells carry the extra token.
+  - The gate is now kept per base: a unit runs only if its own base has passed.

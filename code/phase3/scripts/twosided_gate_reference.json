@@ -1,47 +1,55 @@
 {
  "llama31_8b": {
+  "source": "results/phase3/eval_precision_f64/llama31_8b__rd_l0_rerun_s1__seed1.json",
+  "loader": "plain",
   "base": {
-   "gsm8k": 1.1474459087971813,
-   "alpaca": 1.230275944001183,
-   "magicoder": 0.4535087653035707,
-   "translation": 0.7349488389681775
+   "gsm8k": 1.1536715571015603,
+   "alpaca": 1.2384926136074879,
+   "magicoder": 0.46401237770666526,
+   "translation": 0.7349398950378456
   },
   "own": {
-   "gsm8k": 0.46684582193494395,
-   "alpaca": 0.9906111162998021,
-   "magicoder": 0.2806730823821021,
-   "translation": 0.7456576465472645
+   "gsm8k": 0.4668842638388707,
+   "alpaca": 0.9908747217081866,
+   "magicoder": 0.2811295262351549,
+   "translation": 0.7464444847802972
   }
  },
  "mistral_7b": {
+  "source": "results/phase3/eval_precision_f64/mistral_7b__rd_l0_rerun_s1__seed1.json",
+  "loader": "plain",
   "base": {
-   "gsm8k": 1.319663951921615,
-   "alpaca": 1.132311099571179,
-   "magicoder": 0.4835897659856592,
-   "translation": 0.8939424081880828
+   "gsm8k": 1.3203941941201793,
+   "alpaca": 1.1324469874661534,
+   "magicoder": 0.4835526955642414,
+   "translation": 0.8938392374255044
   },
   "own": {
-   "gsm8k": 0.45110954510235174,
-   "alpaca": 0.8847192154803001,
-   "magicoder": 0.2817512024336242,
-   "translation": 0.9204894271614185
+   "gsm8k": 0.4511387371845738,
+   "alpaca": 0.8847708109409254,
+   "magicoder": 0.28178850192388305,
+   "translation": 0.9203740478090608
   }
  },
  "qwen25_7b": {
+  "source": "results/phase3/eval_precision_f64/qwen25_7b__rd_l0_rerun_s1__seed1.json",
+  "loader": "plain",
   "base": {
-   "gsm8k": 1.443975973160727,
-   "alpaca": 1.278194665836285,
-   "magicoder": 0.44074785299834845,
-   "translation": 1.2138018350010773
+   "gsm8k": 1.4440154293634746,
+   "alpaca": 1.2782761781525687,
+   "magicoder": 0.44101919779677506,
+   "translation": 1.2132190696289769
   },
   "own": {
-   "gsm8k": 0.44069931354603126,
-   "alpaca": 0.9186459348933789,
-   "magicoder": 0.2471976184016865,
-   "translation": 0.8221216524261089
+   "gsm8k": 0.44082072021991814,
+   "alpaca": 0.9184446269284849,
+   "magicoder": 0.24722540100240123,
+   "translation": 0.8221457044339138
   }
  },
  "yi15_9b": {
+  "source": "results/phase3/eval_matrix_seeds/yi15_9b__task_arithmetic__seed1.json",
+  "loader": "unsloth",
   "base": {
    "gsm8k": 0.9608530182908122,
    "alpaca": 0.9352583654940992,

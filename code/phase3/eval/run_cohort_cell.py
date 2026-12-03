@@ -68,7 +68,11 @@ class Unit:
         self.base, self.cohort = base, cohort
         bdir = ROOT / "models" / MODELS[base]
         self.dirs = [str(ROOT / "artifacts" / "lora" / base / d / cohort) for _, d in TASKS]
-        self.tok = AutoTokenizer.from_pretrained(bdir)
+        # The tokeniser saved with the adapters, which is the one they were trained
+        # with. Yi's base-model tokeniser puts an extra piece before the newline
+        # after <|im_end|>; for the other three bases the two are identical.
+        self.tok = AutoTokenizer.from_pretrained(
+            ROOT / "artifacts" / "lora" / base / "gsm8k" / "seed1")
         t0 = time.time()
         model = AutoModelForCausalLM.from_pretrained(
             bdir, dtype=torch.bfloat16, device_map="cuda:0",
@@ -183,6 +187,8 @@ def main() -> int:
     p.add_argument("--only", default="", help="comma list of jobs; no _DONE is written")
     p.add_argument("--smoke", action="store_true", help="tiny data, separate directory")
     a = p.parse_args()
+    if not a.only and not a.smoke and not (ROOT / "logs" / f"GATE_PASSED_{a.base}").exists():
+        raise SystemExit(f"{a.base} has not passed the gate")
     env = assert_env(min_free_gb=30.0)
     root = ROOT / "results" / "phase3" / ("twosided_smoke" if a.smoke else "twosided")
     out = root / f"{a.base}__{a.cohort}"
