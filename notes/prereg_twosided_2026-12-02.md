@@ -167,3 +167,18 @@ written below with its date, before the cells it affects.
     base tokenizer the failed run matched our older plain-loader Yi cells within
     0.0012, so those older cells carry the extra token.
   - The gate is now kept per base: a unit runs only if its own base has passed.
+- **2026-12-03, no unit complete: generation engine, scorer crash, restart.** Three
+  units had run for 2.5 hours under static batches of 32, each of which waits for
+  its longest answer, and had finished 1 to 3 of their 20 rules. They were stopped.
+  - Generation now refills finished rows (`eval/continuous.py`, 64 rows).
+    `tests/test_continuous.py` checks that every answer equals the one the prompt
+    gets when run alone. Limit, prompts, scoring and greedy decoding are unchanged.
+  - One unit had crashed: a merged model wrote a number of several hundred digits,
+    which Python reads as infinity, and `_normalize_number` could not round it. The
+    scorer now keeps such a number as text, which is scored as wrong.
+  - Every unit starts again from nothing, so all 24 use one engine, and the gate
+    runs again for all four bases with the final code. The partial results are kept
+    in `twosided_static_batches_1203` and are used only to compare the two engines
+    on the same model and questions. While sizing the fix I saw the answer lengths
+    and the selected scales of three finished rule files, and no accuracy or excess
+    by arm. Nothing in the predictions or the design was changed.

@@ -19,6 +19,7 @@ from pathlib import Path
 import torch
 
 from eval import batched as bt
+from eval.continuous import continuous_generate
 from eval.twosided_select import SCALES, SELECT, TEST, excess, select_scale, worst
 from merging.dense import applied, dense_updates
 from merging.factorwise import RULES, merge_peft_factorwise
@@ -33,7 +34,7 @@ MODELS = {"llama31_8b": "Llama-3.1-8B-Instruct", "mistral_7b": "Mistral-7B-Instr
 TASKS = [("gsm8k", "gsm8k"), ("alpaca", "alpaca"), ("magicoder", "magicoder"),
          ("translation", "flores")]           # (task name, adapter directory)
 SEED = 20260518
-MAX_LEN, MAX_NEW, N_GSM8K = 1024, 1024, 500
+MAX_LEN, MAX_NEW, N_GSM8K, SLOTS = 1024, 1024, 500, 64
 MERGED = "__merged__"
 
 # rule tag -> (kind, spec). Product and solver rules go through the registry at
@@ -100,17 +101,22 @@ class Unit:
         return {t: bt.batched_nll(self.model, self.tok, self.data[t], MAX_LEN, encoded=self.enc[t])
                 for t in (tasks or self.names)}
 
+    def gen(self, prompts):
+        return continuous_generate(self.model, self.tok, prompts, MAX_NEW, slots=SLOTS)
+
     def gsm8k(self):
-        g = bt.batched_generate(self.model, self.tok, [e["prompt"] for e in self.gsm], MAX_NEW)
-        return bt.score_gsm8k(g, self.gsm)
+        return bt.score_gsm8k(self.gen([e["prompt"] for e in self.gsm]), self.gsm)
 
     def he(self):
-        g = bt.batched_generate(self.model, self.tok,
-                                [bt.humaneval_prompt(e) for e in self.humaneval], MAX_NEW)
-        return bt.score_humaneval(g, self.humaneval)
+        return bt.score_humaneval(self.gen([bt.humaneval_prompt(e) for e in self.humaneval]),
+                                  self.humaneval)
 
     def accuracy(self):
-        a, b = self.gsm8k(), self.he()
+        # one stream, so only one tail of long answers has to be waited for
+        n = len(self.gsm)
+        g = self.gen([e["prompt"] for e in self.gsm]
+                     + [bt.humaneval_prompt(e) for e in self.humaneval])
+        a, b = bt.score_gsm8k(g[:n], self.gsm), bt.score_humaneval(g[n:], self.humaneval)
         return {"gsm8k": {**bt.summarise(a), "rows": a}, "humaneval": {**bt.summarise(b), "rows": b}}
 
     def set_scale(self, c):
@@ -206,7 +212,7 @@ def main() -> int:
         u.overlap = {t: [False] * 16 for t in u.names}
     meta = {"base": a.base, "cohort": a.cohort, "base_model": str(ROOT / "models" / MODELS[a.base]),
             "adapters": dict(zip(u.names, u.dirs)), "max_len": MAX_LEN, "max_new_tokens": MAX_NEW,
-            "seed": SEED, "loader": "plain", "eos_token_ids": bt.eos_ids(u.model, u.tok), "env": env}
+            "seed": SEED, "loader": "plain", "generation": f"continuous, {SLOTS} slots", "eos_token_ids": bt.eos_ids(u.model, u.tok), "env": env}
     # write_result stamps the HEAD of the old sanjay.g tree; this is the commit
     # deploy_v3.sh actually shipped.
     dep = ROOT / "code" / "phase3" / "DEPLOYED_FROM"

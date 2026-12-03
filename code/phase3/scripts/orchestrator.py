@@ -123,6 +123,41 @@ def release(gpu) -> None:
         pass
 
 
+# 2026-12-03: ORCH_CELL_CLAIMS=1 lets several jobs drain ONE manifest. A cell is
+# claimed (same atomic file and dead-process rule as a GPU) after the job has a
+# card, so a job that is waiting for a card holds no work back. A cell claimed by
+# a live job is dropped from this job's queue; the job's successor looks again.
+CELL_CLAIMS = os.environ.get("ORCH_CELL_CLAIMS") == "1"
+CELL_DIR = ROOT / "logs" / "cell_claims"
+
+
+def cell_taken(name) -> bool:
+    p = CELL_DIR / name
+    if not p.exists():
+        return False
+    if _claimer_alive(p):
+        return True
+    p.unlink(missing_ok=True)
+    return False
+
+
+def claim_cell(name) -> bool:
+    if cell_taken(name):
+        return False
+    CELL_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(CELL_DIR / name, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        return False
+    os.write(fd, f"{os.environ.get('PBS_JOBID', 'nojob')} {os.getpid()}\n".encode())
+    os.close(fd)
+    return True
+
+
+def release_cell(name) -> None:
+    (CELL_DIR / name).unlink(missing_ok=True)
+
+
 # 2026-10-21: a job whose ORCH_STATE is listed in this file (one name per line)
 # does not sleep out the backoff when no card is free. It watches the claim
 # files instead and takes a card the moment another of our jobs releases one,
@@ -238,6 +273,9 @@ class Orchestrator:
                 with self.lock:
                     self.done.append(name)
                 continue
+            if CELL_CLAIMS and cell_taken(name):
+                print(f"[orch] {name} is running in another job, dropped here", flush=True)
+                continue
             need = float(cell.get("min_free_gb", 30))
             ok = False
             prio = self.dynamic and is_priority()
@@ -263,6 +301,13 @@ class Orchestrator:
                 if not prio:       # a priority job has just waited BACKOFF_S
                     time.sleep(BACKOFF_S)
                 continue
+            if CELL_CLAIMS:
+                # finished or taken by another job while this one waited for a card
+                done = Path(cell["done"]).exists() or (ROOT / cell["done"]).exists()
+                if done or not claim_cell(name):
+                    if self.dynamic:
+                        release(gpu)
+                    continue
             with self.lock:
                 self.running[name] = gpu
             self.write_state()
@@ -284,6 +329,8 @@ class Orchestrator:
             dt = (time.time() - t0) / 60
             if self.dynamic:
                 release(gpu)
+            if CELL_CLAIMS:
+                release_cell(name)
             gate_backoff = False
             with self.lock:
                 self.running.pop(name, None)

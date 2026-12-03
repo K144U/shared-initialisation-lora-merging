@@ -44,7 +44,9 @@ if [ -n "${REQUIRE:-}" ] && [ ! -f "$REQUIRE" ]; then
 fi
 [ -f "$MANIFEST" ] || { echo "[v3] ABORT: no manifest $MANIFEST"; exit 2; }
 
-nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv || true
+nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv \
+  | tee "logs/gpu_at_start_${PBS_JOBID:-none}.txt" || true
+export ORCH_CELL_CLAIMS=1
 echo "[$(date '+%F %T')] rdm_v3 job=${PBS_JOBID:-none} manifest=$MANIFEST shard=${ORCH_SHARD:-all} host=$(hostname)"
 python -c "import torch,peft,transformers; print('[v3] torch',torch.__version__,'peft',peft.__version__,'tf',transformers.__version__)"
 python -u code/phase3/scripts/orchestrator.py --manifest "$MANIFEST"

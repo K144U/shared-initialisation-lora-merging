@@ -58,7 +58,7 @@ def _normalize_number(s: str) -> str:
         if abs(v - round(v)) < 1e-9:
             return str(int(round(v)))
         return str(v)
-    except ValueError:
+    except (ValueError, OverflowError):   # a broken merge can write 900 digits: inf
         return s
 
 
@@ -91,7 +91,7 @@ def gsm8k_score(pred_text: str, gold_text: str) -> int:
         return 0
     try:
         return int(abs(float(pred) - float(gold)) < 1e-6)
-    except ValueError:
+    except (ValueError, OverflowError):
         return int(pred == gold)
 
 
