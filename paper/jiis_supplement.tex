@@ -1,0 +1,62 @@
+% Supplementary material (Online Resource 1) of the JIIS submission. A plain
+% A4 article layout: JIIS's format rules apply to the manuscript, and the
+% appendix tables were set for a wider page than svjour3's.
+% Built with the main paper by paper/jiis/build.sh; references to the main
+% paper's sections, figures and tables resolve from jiis.aux through xr-hyper.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[authoryear,round]{natbib}
+\input{jiis/preamble_jiis}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{tabularx}
+\usepackage{xr-hyper}
+\externaldocument{jiis}
+\hypersetup{hidelinks}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+\begin{document}
+\title{Supplementary material (Online Resource 1) for ``When LoRA Adapters
+Share an Initialisation: Subspace Collapse and Its Consequences for Merging''}
+\author{Sankalp Pathak, Sanjay Garg and Piyush Kumar Singh\\[2pt]
+\small Department of Computer Science and Engineering, Jaypee University of
+Engineering and Technology,\\ \small Guna, Madhya Pradesh, India.
+Contact: \texttt{pathaksankalp04@gmail.com}}
+\date{}
+\maketitle
+
+\noindent Section, figure and table numbers without a letter or an ``S''
+refer to the main paper. Appendix~\ref{app:second} describes the second
+evaluation, on which the main paper's accuracies rest; the other appendices
+give the theory, the registrations and the results of the first evaluation in
+full.
+
+\appendix
+\section{Derivation of the first-order theory}\label{app:theory}
+\input{jiis/app_theory}
+
+\section{Registrations and commit trail}\label{app:prereg}
+\input{jiis/app_prereg}
+
+\section{Further results on merging}\label{app:merging}
+\input{jiis/app_merging}
+\input{jiis/app_moved}
+
+\section{Detail tables of the first evaluation}\label{app:campaign}
+\input{jiis/app_campaign}
+
+\section{Experimental details}\label{app:details}
+\input{jiis/app_details}
+
+\section{The second evaluation}\label{app:second}
+\input{jiis/app_second_eval}
+
+\bibliographystyle{jiis/spbasic}
+\bibliography{references}
+
+\end{document}

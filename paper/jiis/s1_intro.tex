@@ -1,0 +1,106 @@
+Low-rank adaptation (LoRA)~\citep{hu2022lora} makes it cheap to train many
+specialised versions of one base model. Merging several of them gives one set
+of weights that serves all their tasks, without retraining and often without
+the training data~\citep{ilharco2023task,jin2023regmean}. Many merging methods
+exist. Some average the task updates, or sparsify them first: task
+arithmetic~\citep{ilharco2023task}, TIES~\citep{yadav2023ties} and
+DARE~\citep{yu2024dare}. Some act on the updates' subspaces, by aligning them
+(KnOTS)~\citep{stoica2025knots} or whitening them
+(TSV-M)~\citep{gargiulo2025tsv}. Others solve a least-squares problem, built
+from data in the RegMean line~\citep{jin2023regmean,tam2024mats} and from the
+task updates themselves in WUDI-Merging~\citep{cheng2025wudi}. Libraries such
+as PEFT~\citep{peft2022} and LoraHub~\citep{huang2024lorahub} also merge the
+two LoRA factors separately.
+
+The trouble is that a merge can fail without warning. Take four LoRA adapters
+on Llama-3.1-8B, one for each of four tasks, all trained with the same
+settings, and merge them with WUDI-Merging as its authors run it. Depending
+only on how the random seeds were set when the adapters were created, the
+merged model scores $0.688$ or $0.029$ on GSM8K (each the mean of three such
+sets). The method reports no error in either case. Merging methods are
+compared mostly by benchmark averages, which hide a split like this, so a user
+cannot know in advance whether a merge will work on their adapters. This paper
+asks what property of a set of adapters decides this, and how a user can check
+it before merging.
+
+The answer is one property that is fixed before training starts and is almost
+never reported. LoRA writes each update as $BA$. It starts $B$ at zero and
+draws $A$ at random. A \emph{cohort} is the set of $T$ adapters to be merged,
+and the random seed in force when the adapters are created decides whether
+they share \emph{one} $A$ or draw $T$ independent ones. Because $B = 0$ at the
+start, $A$ moves little during training, about $13\%$ of its norm in our
+measurements, so adapters that start from the same $A$ stay close to it. A
+single global seed is the natural choice for reproducible runs, and it gives
+every adapter of a cohort nearly the same input subspace, whatever its task
+(Figure~\ref{fig:concept}).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{nc/figures/fig0_concept_jiis.pdf}
+\caption{What a shared initialisation does, on Llama-3.1-8B. Top row: the
+four adapters of a cohort are created from one random seed. Bottom row: each
+task has its own seed. \textbf{(a)} LoRA starts $B$ at zero and draws $A$ at
+random, so one seed gives four identical $A$ (an illustration with small
+random matrices). \textbf{(b)} Training moves $A$ by only $13\%$ of its norm,
+so adapters that start together stay together: the median principal cosine
+between their input subspaces is $0.995$, against $0.047$ with a seed per task
+(a two-dimensional sketch; the cosines are measured). \textbf{(c)} The $64$
+eigenvalues of $\bar H$, the matrix that a least-squares merge built from the
+adapters has to invert, in one layer. With one seed, $16$ sit near $1$ and the
+other $48$ fall to between $2\times10^{-2}$ and $8\times10^{-5}$.
+\textbf{(d)} GSM8K accuracy of the merged model, mean over three cohorts per
+row. Averaging works in both rows; WUDI-Merging fails when the adapters share a
+seed.}
+\label{fig:concept}
+\end{figure}
+
+We make five contributions.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=3pt]
+\item \textbf{The collapse, measured.} On four base models with 7 to 9 billion
+parameters, sharing the initial $A$ moves the median principal cosine between
+task subspaces from about $0.05$ to above $0.99$. A seed ablation shows that the
+seed in force when the adapters are created decides the regime by itself. The
+collapse holds at every task count and rank we tested and under seven changes
+to training, and it also arises without a shared seed, from PiSSA
+initialisation~\citep{meng2024pissa} and from training every task on from one
+adapter (\S\ref{sec:collapse}).
+\item \textbf{A first-order theory of its conditioning.} Treating each
+adapter's $A$ as a small displacement of the shared start predicts the
+condition number of the operator a solver inverts, and a scalar law derived
+from it predicts the conditioning of eight cohorts trained after its constants
+were fixed (\S\ref{sec:theory}).
+\item \textbf{Where it occurs.} Unsloth and LLaMA-Factory seed the random
+generator before creating the adapter, so at their defaults every run on one
+base receives the same $A$. An audit that reads only the $A$ factors, in about
+a CPU minute, finds at least $18$ of $45$ public LoRA cohorts collapsed under a
+sampling frame fixed before any download (\S\ref{sec:prevalence}).
+\item \textbf{Which merges it affects.} Merges that solve a least-squares
+problem built from the adapters alone fail on collapsed cohorts. This includes
+WUDI-Merging run as its authors run it, with or without rank truncation.
+Averaging and sparsifying merges, solvers built from data, a diagonal solver
+and whitening are unaffected (\S\ref{subsec:wudi}, \S\ref{subsec:results}).
+\item \textbf{A corrected evaluation.} We re-evaluated $20$ merge rules on all
+$24$ cohorts with a longer generation limit, scales chosen on held-out
+examples and train--test overlap removed. It confirms the failure, shows that
+the plain sum WUDI starts from does not fail, tests merges that combine the
+factors separately, and shows that averaging at weight $1/T$ is within $3$
+GSM8K points of the best rule on every base (\S\ref{subsec:eval} to
+\S\ref{subsec:average}).
+\end{enumerate}
+
+For a practitioner, the result is simple. Averaging, sparsifying and
+data-built merges lose nothing to a shared initialisation. Before using a
+solver built from the adapters alone, run the audit; on a collapsed cohort,
+add a ridge tuned on held-out data or use an unaffected merge.
+
+Every confirmatory test in this paper was registered before the compute it
+governs, with its decision rule and the consequence of each outcome. The
+registrations, the commit trail that orders them and the predictions that
+failed are in the supplementary material (Online Resource~1), and analyses
+added after a result are marked as such where they appear.
+Section~\ref{sec:background} sets out the background and notation,
+Section~\ref{sec:collapse} measures the collapse, Section~\ref{sec:theory}
+gives the theory, Section~\ref{sec:prevalence} the audit and its prevalence,
+Section~\ref{sec:merging} the merges, and Section~\ref{sec:discussion}
+practical advice and limitations.

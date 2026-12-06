@@ -1,0 +1,17 @@
+Whether the adapters of a LoRA cohort share their initial $A$ is fixed before
+training starts, is decided by a seed or a library default, and is almost never
+reported. It changes the cohort's geometry by orders of magnitude: shared
+starts leave the task subspaces nearly collinear, and a first-order theory in
+the adapters' displacement explains the resulting conditioning. The collapsed
+regime is common, in our own pipelines, in two popular fine-tuning stacks at
+their defaults, in PiSSA initialisation and in at least $18$ of $45$ public
+cohorts. Its consequences for merging are specific. Averaging, sparsifying and
+data-built merges are unaffected, and averaging with equal weights stays close
+to the best rule. Merges that solve a least-squares problem built from the
+adapters alone fail, including WUDI-Merging run as its authors run it. A
+corrected evaluation, with longer generation, held-out scale selection and no
+train--test overlap, confirms this and shows that the failure lies in the solve
+and not in rank truncation. Before such a merge, a one-minute audit of the
+adapter files tells which case a cohort is in. The code, the audit script
+(\texttt{measure\_\allowbreak subspace\_\allowbreak geometry.py}) and the
+result summaries behind every number are public at \url{\repourl}.

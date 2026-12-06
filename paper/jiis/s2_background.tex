@@ -1,0 +1,95 @@
+\paragraph{LoRA and its initialisation.} A LoRA adapter replaces a weight
+update by $\Delta W = BA$ with $B \in \R^{m\times r}$, $A \in \R^{r\times d}$
+and $r \ll \min(m, d)$~\citep{hu2022lora}. In the reference implementation and
+in PEFT~\citep{peft2022}, $B$ starts at zero and $A$ is drawn from a
+Kaiming-uniform distribution using the global random generator. $A$ mostly
+selects input features and $B$ produces the output, and a random untrained $A$
+performs almost as well as a trained one~\citep{zhu2024asymmetry}. Several
+designs share $A$ on purpose. HydraLoRA~\citep{tian2024hydralora} uses one $A$
+for several $B$ heads, and federated variants freeze $A$
+(FFA-LoRA~\citep{sun2024ffalora}) or share only $A$ across clients
+(FedSA-LoRA~\citep{guo2025fedsalora}). PiSSA~\citep{meng2024pissa},
+OLoRA~\citep{buyukakyuz2024olora} and MiLoRA~\citep{wang2025milora} compute $A$
+from the base weight, so every task fine-tuned from one base with the same
+modules and rank starts from the same $A$. LoRA-FA~\citep{zhang2023lorafa}
+freezes a random $A$, which is shared only when the seed is.
+
+\paragraph{Merging methods, by what they compute.} \emph{Averaging and
+sparsifying} methods form a weighted combination of the task updates: task
+arithmetic~\citep{ilharco2023task}, TIES~\citep{yadav2023ties},
+DARE~\citep{yu2024dare}, DELLA~\citep{della2024} and the quantised
+TVQ~\citep{kim2025tvq}. \emph{Subspace} methods act on the singular structure of
+the updates. KnOTS~\citep{stoica2025knots} aligns them in a shared basis and
+then averages or sparsifies, so it inverts nothing;
+TSV-M~\citep{gargiulo2025tsv} whitens their stacked singular vectors.
+\emph{Solvers} find the merged weight as the solution of a linear system.
+RegMean~\citep{jin2023regmean} solves a least-squares problem in per-task Gram
+matrices of the input activations, MaTS~\citep{tam2024mats} solves a system in
+a Fisher surrogate, and RegMean++~\citep{regmeanpp2025} and
+LoRM~\citep{lorm2024} extend the closed form. WUDI-Merging~\citep{cheng2025wudi}
+needs no data: it uses the rows of each task update as stand-in inputs, so its
+least-squares matrix is built from the updates themselves. Fisher
+merging~\citep{matena2022fisher} weights each parameter by a diagonal Fisher
+estimate. For this paper, what matters about a solver is whether its matrix
+comes from data or from the adapters. We also study a data-free form of
+RegMean that replaces each activation Gram by $A_t^\top A_t$.
+\emph{Factor-wise} merges combine the $A$ factors and the $B$ factors
+separately, as PEFT's \texttt{add\_\allowbreak weighted\_\allowbreak adapter} and
+LoraHub~\citep{huang2024lorahub} do; \citet{domerging2025} report that this
+costs accuracy, and \citet{li2026atlas} note that it is exact when a factor is
+shared.
+
+\paragraph{Shared starting points and LoRA geometry.} For full models, a
+shared starting point is what makes weight averaging work: networks trained
+from the same weights end in minima joined by a low-loss
+path~\citep{frankle2020lmc}, models fine-tuned from one checkpoint stay in one
+basin~\citep{neyshabur2020transfer}, and averaging them
+helps~\citep{wortsman2022soups}. The adapters of a LoRA cohort share their base
+model by construction. The shared start we study is a second one, the random
+draw of $A$. It is harmless to averaging, consistent with this literature, but
+it collapses the subspaces that a solver has to tell apart.
+LoRI~\citep{zhang2025lori} and OSRM~\citep{zhang2025osrm} constrain each task's
+subspace before training so that merges interfere less, an argument that
+assumes subspaces that a shared seed does not provide.
+\citet{tang2026crowded} find that interference in LoRA merges concentrates in
+a few shared directions of $B$, and \citet{lu2026geometry} study the
+representation geometry of LoRA merges; we study the input side, where a shared
+draw makes the overlap almost total. \citet{cao2026collapse} report that
+parameter-space conflict metrics predict little about when merging fails; we
+agree for averaging-type merges and add that one such quantity predicts how
+solvers built from the adapters behave. \citet{aharon2026audit} audit public
+adapters for provenance before merging them for continual learning; our audit
+reads one specific property, the shared initialisation.
+
+\paragraph{Notation.} A cohort has $T$ adapters $\{(A_t, B_t)\}$ of rank $r$
+on a common base. The input subspace of adapter $t$ in a layer is the row
+space $V_t = \range(A_t^\top) \subset \R^d$, and $P_t$ is the orthogonal
+projector onto it. We measure the overlap of two subspaces by the cosines of
+their principal angles and report the median over pairs and over a sample of
+layers. We model the curvature a solver sees in a layer by the projectors, so
+the operator it must invert is
+\begin{equation}\label{eq:hbar}
+  \bar H = \frac1T \sum_{t=1}^T P_t.
+\end{equation}
+The exact interpolator, the minimum-norm update that reproduces every task
+update on its own subspace, is $\tauH = \bar D\,\bar H^{+}$, with
+$\bar D = \tfrac1T\sum_t \Delta W_t$. We report the condition number
+$\kappa(\bar H)$, the ratio of the largest to the smallest nonzero eigenvalue,
+and the \emph{amplification} $\|\tauH\| / \|\bar D\|$. Both are computed from
+the adapter weights alone.
+
+\paragraph{Ill-conditioned and ill-posed.} If the subspaces coincide, every
+$P_t$ equals one projector $P$, so $\bar H = P$ and $\tauH = \bar D$, the mean
+update: tasks that ask for different outputs on the same inputs cannot all be
+satisfied, and the pseudoinverse returns their least-squares compromise. A
+collapsed cohort lies close to this case, with subspaces that differ only by
+small tilts that training added to a common start. An interpolator still
+exists, but it reproduces the tasks' differences through the differences
+between the tilts, so it grows without bound as the tilts shrink
+(\S\ref{sec:theory}). The problem is therefore ill-posed near coincidence in the
+sense of Hadamard~\citep{engl1996regularization}, and solving more accurately
+does not help: the large solution is what the problem asks for. A ridge, the
+standard treatment~\citep{engl1996regularization}, damps the directions in which
+the tilts differ, and the mean update that averaging forms without inverting
+anything is the least-squares answer at the limit a collapsed cohort
+approaches.

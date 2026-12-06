@@ -1,0 +1,54 @@
+% The second evaluation (notes/prereg_twosided_2026-12-02.md and
+% notes/twosided_results_2026-12-06.md), written for the JIIS supplement.
+
+\paragraph{Why it was run.} The first evaluation stopped generation at $256$
+new tokens, which cut $60\%$ of base Qwen2.5-7B's GSM8K answers before the
+final number, scored every example of each evaluation set, and mixed the
+Unsloth loader with the plain \texttt{transformers} and PEFT loader. It also
+never ran WUDI without rank truncation, never ran the plain sum of the updates
+from which WUDI's optimiser starts, and never ran merges that combine the
+factors separately. The second evaluation fixes all of this without training
+any adapter.
+
+\paragraph{Design.} Four bases, three shared and three independent cohorts
+each, and $20$ merge rules (Tables~\ref{tab:second-nll}
+to~\ref{tab:second-humaneval}). Each rule is merged at its mean-equivalent
+setting (weight $1/T$ for product rules; $w = 1/T^2$ for PEFT \texttt{linear},
+\texttt{dare\_linear} and \texttt{magnitude\_prune}; $w = 1$ for PEFT
+\texttt{ties} and \texttt{dare\_ties}, which average the surviving entries)
+and the merged update is then scaled by $c \in \{1, 2, 4\}$; KnOTS, TVQ and the
+solvers run at $c = 1$. For each rule and cohort, $c$ minimises the worst-task
+excess on examples $500$ to $999$ of each task, and everything reported is
+computed on examples $0$ to $499$ and on the first $500$ GSM8K problems; ties go
+to the smaller $c$. Evaluation prompts that occur in the training slice of any
+cohort are dropped from every NLL: $339$ of the $1000$ Alpaca and $298$ of the
+$1000$ Magicoder prompts, of which $154$ and $152$ fall in the reporting half.
+Only the shared cohorts had trained on such prompts, because they shuffled
+their data with their own seed. Generation is greedy, with $1024$ new tokens
+for GSM8K and HumanEval, in batches that refill finished rows; a test checks
+that every answer equals the one the prompt gets alone. All cells use one
+loader and one harness.
+
+\paragraph{Gate.} Before any merge ran, the base model's and the own adapters'
+NLLs on one cohort per base had to match published values within $0.01$ nats.
+The first gate failed on Yi, whose base-model tokenizer adds one token before
+the newline that ends each chat turn, and narrowly on Llama, whose reference
+values came from the other loader. The runner now uses the tokenizer saved with
+the adapters, Llama's reference became the plain-loader cell, the tolerance did
+not change, and all four bases passed (largest differences $0.0013$, $0.0005$,
+$0.0005$ and $0.0011$ nats). Every deviation was recorded in the registration
+before the runs it affected.
+
+\paragraph{Outcome.} Table~\ref{tab:second-decisions} lists the registered
+predictions. W1 and W2 hold: dense published WUDI fails on shared cohorts on all
+four bases, and the plain sum does not. The four predictions about factor-wise
+merges fail. F1 failed because trained $A$ factors of a shared cohort differ by
+about $11\%$ of their norm (measured on Llama and Qwen after the analysis), so
+PEFT's merge is $16$ to $21\%$ away from the mean in weight space rather than
+equal to it. S1 fails for $54$ of the $532$ GSM8K runs, all of them damaged
+merges whose answers run on (mean length $150$ to $410$ tokens against about
+$100$ to $250$ for working models); no base model, own adapter or averaging run
+is cut by more than $5\%$. S2 fails on Llama, where the loss-selected scale
+for averaging is $c = 4$ and costs $20$ GSM8K points against $c = 1$.
+
+\input{jiis/app_second_eval_tables}

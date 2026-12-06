@@ -1,0 +1,85 @@
+% Journal of Intelligent Information Systems (Springer) build root, 2026-12-07.
+% JIIS asks for Springer's LaTeX macro package (svjour3) with the option
+% "smallcondensed", at most 25 pages including references, tables and figures,
+% an abstract of 150 to 250 words, 4 to 6 keywords, and no subfolders in the
+% uploaded source (jiis/make_submission.py flattens the tree). The appendices
+% go to a separate supplementary PDF (jiis_supplement.tex).
+%
+% Build from paper/: bash jiis/build.sh
+\RequirePackage{fix-cm}
+\documentclass[smallcondensed]{svjour3}
+\smartqed
+
+\usepackage[authoryear,round]{natbib}
+\input{jiis/preamble_jiis}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{tabularx}
+\usepackage{xr-hyper}
+% Labels of the supplementary material (Appendix A to E) resolve from its .aux.
+\externaldocument[S-]{jiis_supplement}
+\hypersetup{hidelinks}
+
+\journalname{Journal of Intelligent Information Systems}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+\begin{document}
+
+\title{When LoRA Adapters Share an Initialisation: Subspace Collapse and
+Its Consequences for Merging}
+
+\author{Sankalp Pathak \and Sanjay Garg \and Piyush Kumar Singh}
+\titlerunning{When LoRA adapters share an initialisation}
+\authorrunning{S. Pathak, S. Garg, P. K. Singh}
+
+\institute{S. Pathak (corresponding author) \and S. Garg \and P. K. Singh \at
+  Department of Computer Science and Engineering, Jaypee University of
+  Engineering and Technology, Guna, Madhya Pradesh, India \\
+  \email{pathaksankalp04@gmail.com} \\
+  ORCID: S. Pathak 0009-0006-5666-8271; S. Garg 0000-0002-2279-9373;
+  P. K. Singh 0009-0000-8033-3777}
+
+\date{Received: date / Accepted: date}
+
+\maketitle
+
+\begin{abstract}
+\input{jiis/abstract}
+\keywords{LoRA \and model merging \and parameter-efficient fine-tuning \and
+initialisation \and evaluation \and conditioning}
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+\input{jiis/s1_intro}
+
+\section{Background}\label{sec:background}
+\input{jiis/s2_background}
+
+\section{Shared initialisation collapses the task subspaces}\label{sec:collapse}
+\input{jiis/s3_collapse}
+
+\section{A first-order theory of the collapse}\label{sec:theory}
+\input{jiis/s4_theory}
+
+\section{Where the collapse occurs}\label{sec:prevalence}
+\input{jiis/s5_prevalence}
+
+\section{Which merges the collapse affects}\label{sec:merging}
+\input{jiis/s6_merging}
+
+\section{Discussion and limitations}\label{sec:discussion}
+\input{jiis/s7_discussion}
+
+\section{Conclusion}\label{sec:conclusion}
+\input{jiis/s8_conclusion}
+
+\input{jiis/declarations}
+
+\bibliographystyle{jiis/spbasic}
+\bibliography{references}
+
+\end{document}

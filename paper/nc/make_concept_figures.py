@@ -43,7 +43,10 @@ def fmt_pow(x: float) -> str:
 # --------------------------------------------------------------------------
 # The mechanism in one picture.
 # --------------------------------------------------------------------------
-def fig_concept():
+def fig_concept(acc_override=None, name="fig0_concept"):
+    """acc_override: {'sh': (averaging, WUDI), 'in': (...)} GSM8K means, used by
+    the JIIS build (paper/jiis/make_jiis_figures.py) to draw panel (d) from the
+    corrected evaluation. None keeps the Neurocomputing figure unchanged."""
     G = load(DATA / "geometry_stats.json")["data"]
     geo = load(RES / "geometry_T4_vs_T3.json")
     drift = load(RES / "drift_summary.json")["arms"]
@@ -67,6 +70,8 @@ def fig_concept():
         "in": (np.mean(heur["task_arithmetic/gsm8k"]["per_base"][base]["indep"]),
                np.mean(wudi[f"{base}/wudi_pub/gsm8k"]["indep"])),
     }
+    if acc_override is not None:
+        acc = acc_override
 
     fig = plt.figure(figsize=(WIDE, 3.35))
     gs = GridSpec(2, 4, figure=fig, width_ratios=[1.0, 0.8, 1.0, 1.0],
@@ -171,7 +176,7 @@ def fig_concept():
         ax.text(-0.04, y1, letter, transform=ax.transAxes, fontweight="bold",
                 fontsize=8.5, color=INK, va="top", ha="right")
 
-    save(fig, "fig0_concept")
+    save(fig, name)
     print(f"  concept: cos {cos['sh']:.4f}/{cos['in']:.4f}, moved {moved:.2f}%, "
           f"kappa {eig['sh'][0] / eig['sh'][-1]:.3g}/{eig['in'][0] / eig['in'][-1]:.3g}, "
           f"TA {acc['sh'][0]:.3f}/{acc['in'][0]:.3f}, WUDI {acc['sh'][1]:.3f}/{acc['in'][1]:.3f}")
