@@ -1,0 +1,9 @@
+F1 FAILS
+F2 FAILS
+F3 FAILS
+F4 FAILS
+W1 HOLDS
+W2 HOLDS
+S1 FAILS
+S2 FAILS
+wrote /home/sanjay.g/projects/rdmerge_v3/results/phase3/twosided_summary.json
