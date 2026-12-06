@@ -4,6 +4,8 @@
 %%
 %% The original source files were:
 %%
+%% JIIS build: journal names keep their dots (article), so that
+%% "arXiv:2406.01775" is not printed as "arXiv:240601775".
 %% merlin.mbs  (with options: `ay,nat,seq-lab,vonx,nm-rvx,ed-rev,jnrlst,dt-beg,yr-par,yrp-x,yrpp-xsp,note-yr,jxper,jttl-rm,thtit-a,pgsep-c,num-xser,ser-vol,jnm-x,btit-rm,bt-rm,pre-pub,doi,edparxc,blk-tit,in-col,fin-bare,pp,ed,abr,mth-bare,ord,jabr,xand,eprint,url,url-blk,em-x,nfss,')
 %% ----------------------------------------
 %%
@@ -1066,7 +1068,6 @@ FUNCTION {article}
   crossref missing$
     {
       journal
-      remove.dots
       "journal" bibinfo.check
       "journal" output.check
       add.blank
@@ -1079,7 +1080,7 @@ FUNCTION {article}
   format.doi output
   format.url output
   format.note output
-  format.eprint output
+  % format.eprint output  (JIIS build: arXiv ids are in the journal field)
   fin.entry
 }
 FUNCTION {book}
@@ -1114,7 +1115,7 @@ FUNCTION {book}
   format.doi output
   format.url output
   format.note output
-  format.eprint output
+  % format.eprint output  (JIIS build: arXiv ids are in the journal field)
   fin.entry
 }
 FUNCTION {booklet}
@@ -1130,7 +1131,7 @@ FUNCTION {booklet}
   format.doi output
   format.url output
   format.note output
-  format.eprint output
+  % format.eprint output  (JIIS build: arXiv ids are in the journal field)
   fin.entry
 }
 
@@ -1168,7 +1169,7 @@ FUNCTION {inbook}
   format.doi output
   format.url output
   format.note output
-  format.eprint output
+  % format.eprint output  (JIIS build: arXiv ids are in the journal field)
   fin.entry
 }
 
@@ -1195,7 +1196,7 @@ FUNCTION {incollection}
   format.doi output
   format.url output
   format.note output
-  format.eprint output
+  % format.eprint output  (JIIS build: arXiv ids are in the journal field)
   fin.entry
 }
 FUNCTION {inproceedings}
@@ -1225,7 +1226,7 @@ FUNCTION {inproceedings}
   format.doi output
   format.url output
   format.note output
-  format.eprint output
+  % format.eprint output  (JIIS build: arXiv ids are in the journal field)
   fin.entry
 }
 FUNCTION {conference} { inproceedings }
@@ -1243,7 +1244,7 @@ FUNCTION {manual}
   format.doi output
   format.url output
   format.note output
-  format.eprint output
+  % format.eprint output  (JIIS build: arXiv ids are in the journal field)
   fin.entry
 }
 
@@ -1262,7 +1263,7 @@ FUNCTION {mastersthesis}
   format.doi output
   format.url output
   format.note output
-  format.eprint output
+  % format.eprint output  (JIIS build: arXiv ids are in the journal field)
   fin.entry
 }
 
@@ -1278,7 +1279,7 @@ FUNCTION {misc}
   format.doi output
   format.url output
   format.note output
-  format.eprint output
+  % format.eprint output  (JIIS build: arXiv ids are in the journal field)
   fin.entry
 }
 FUNCTION {phdthesis}
@@ -1296,7 +1297,7 @@ FUNCTION {phdthesis}
   format.doi output
   format.url output
   format.note output
-  format.eprint output
+  % format.eprint output  (JIIS build: arXiv ids are in the journal field)
   fin.entry
 }
 
@@ -1318,7 +1319,7 @@ FUNCTION {proceedings}
   format.doi output
   format.url output
   format.note output
-  format.eprint output
+  % format.eprint output  (JIIS build: arXiv ids are in the journal field)
   fin.entry
 }
 
@@ -1337,7 +1338,7 @@ FUNCTION {techreport}
   format.doi output
   format.url output
   format.note output
-  format.eprint output
+  % format.eprint output  (JIIS build: arXiv ids are in the journal field)
   fin.entry
 }
 
@@ -1351,7 +1352,7 @@ FUNCTION {unpublished}
   format.doi output
   format.url output
   format.note "note" output.check
-  format.eprint output
+  % format.eprint output  (JIIS build: arXiv ids are in the journal field)
   fin.entry
 }
 

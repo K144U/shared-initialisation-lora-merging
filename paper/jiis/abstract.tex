@@ -1,21 +1,21 @@
 % JIIS: 150 to 250 words, no undefined abbreviations, no references.
-Low-rank adapters (LoRA) of one base model are often merged. We show that a rarely reported detail decides whether one class
-of merges works: whether the adapters started from one random draw of the LoRA
-$A$ factor or from independent draws. A single training seed, the defaults of
-the Unsloth and LLaMA-Factory libraries, PiSSA initialisation, or training
-every task on from one adapter all give a shared draw. The task subspaces then
-collapse: their median principal cosine exceeds 0.99, against 0.05 for
-independent draws, on four models. A first-order theory explains the
-resulting ill-conditioning, and an audit that reads only the adapter files
-finds the collapse in at least 18 of 45 public LoRA cohorts. We evaluated 20
-merge rules on 24 cohorts with 1024 generated tokens, scales chosen on held-out
-examples, and no evaluation prompt seen in training. Merges that solve a
-least-squares problem built from the adapters alone fail on collapsed cohorts.
-WUDI-Merging, run as its authors run it, scores 0.03 against 0.69 on the GSM8K
-benchmark on Llama-3.1-8B, while the plain sum it starts from shows
-no such gap. Averaging, sparsifying and data-built merges are unaffected, and
-averaging with equal weights stays within 3 GSM8K points of the best rule on
-every base model. Merges that combine the LoRA factors separately, as the PEFT
-library does, also depend on the initialisation, but not as we predicted. A
-one-minute audit of the adapter files tells whether a solver built from the
-adapters is safe to use.
+Merging low-rank adapters (LoRA) of one base model can fail without warning.
+On Llama-3.1-8B the published WUDI-Merging method scores 0.69 on the GSM8K
+benchmark for some sets of four adapters and 0.03 for others, trained on the
+same tasks with the same hyperparameters. We show that one rarely reported
+detail decides which outcome a user gets: whether the adapters started from
+one random draw of the LoRA A factor or from independent draws. A single
+training seed gives a shared draw. So do the defaults of two popular
+fine-tuning libraries and PiSSA initialisation. With a shared draw the input subspaces of the adapters nearly
+coincide: their median principal cosine exceeds 0.99 on four models, against
+0.05 for independent draws. A first-order theory explains why the matrix that
+some merges invert then becomes badly conditioned. An audit that reads only the
+adapter files finds this collapse in at least 18 of 45 public LoRA cohorts. We
+evaluated 20 merge rules on 24 cohorts, with scales chosen on held-out
+examples and no evaluation prompt seen in training. Merges
+that solve a least-squares problem built from the adapters alone fail on
+collapsed cohorts. Averaging, sparsifying and data-built merges are unaffected. Averaging
+with equal weights stays within 3 GSM8K points of the best rule on every base
+model. Merges that combine the LoRA factors separately also depend on the
+initialisation, but not in the way we predicted. The one-minute audit
+tells a user whether such a solver is safe to use.

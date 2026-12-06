@@ -1,12 +1,12 @@
-\subsection{A pre-merge audit}\label{subsec:audit}
+\subsection{A one-minute audit reads the regime from the adapter files}\label{subsec:audit}
 
-Everything in \S\ref{sec:collapse} is computed from the adapter weights, so
-the regime of a cohort can be read before any merge is attempted.
-Algorithm~\ref{alg:audit} does this. It reads only the $A$ factors: no $B$
-factors, no base weights, no forward passes and no data. Its cost is
-$O(T^2 r^2 d)$ per layer, about one CPU minute for four rank-$16$ adapters
-over eight layers. We fixed the thresholds before measuring any public cohort
-and use them unchanged throughout.
+Everything in Section~\ref{sec:collapse} is computed from the adapter
+weights. The regime of a cohort can therefore be read before any merge is
+attempted. Algorithm~\ref{alg:audit} does this. It reads only the $A$ factors:
+no $B$ factors, no base weights, no forward passes and no data. Its cost is
+$O(T^2 r^2 d)$ per layer, about one CPU minute for four rank-$16$ adapters over
+eight layers. We fixed the thresholds before measuring any public cohort and
+use them unchanged throughout.
 
 \begin{algorithm}[t]
 \caption{Pre-merge audit of a LoRA cohort.}
@@ -32,93 +32,93 @@ and use them unchanged throughout.
 \end{algorithmic}
 \end{algorithm}
 
-\paragraph{Why the most similar pair.} The first version of the audit took
-the median over all pairs, and a registered experiment showed that it misses a
-partial collapse. On each base we joined the GSM8K and code adapters of a
-shared cohort to the instruction and translation adapters of an independent
-one, so only one of six pairs shares an initialisation. The pooled median
-($0.047$ to $0.053$) calls the cohort separated, but the one collapsed pair is
-enough to break a solver: adapter-only RegMean leaves a worst-task excess of
-$0.45$ to $10.5$ nats, against $0.026$ to $0.155$ on independent cohorts
-(Supplement, Table~\ref{S-tab:appC-hetero}). As registered for this outcome,
-the statistic became the maximum over pairs, with the thresholds unchanged.
-No edit of the $A$ factors that keeps each adapter's behaviour can repair a
-cohort: replacing $A_t$ by $QA_t$ requires $B_t \mapsto B_tQ^{-1}$ and leaves
-the row space, the cosines and $\bar H$ unchanged.
+The audit uses the most similar pair of adapters, not the median over all
+pairs. The first version took the median. A registered experiment showed that
+the median misses a partial collapse. On each base we joined the GSM8K and code
+adapters of a shared cohort to the instruction and translation adapters of an
+independent one. Only one of the six pairs then shares an initialisation. The
+pooled median ($0.047$ to $0.053$) calls such a cohort separated. Yet the one
+collapsed pair is enough to break a solver. Adapter-only RegMean leaves a
+worst-task excess of $0.45$ to $10.5$ nats, against $0.026$ to $0.155$ on
+independent cohorts (Table~\ref{S-tab:appC-hetero} of the supplement). As
+registered for this outcome, the statistic became the maximum over pairs. The
+thresholds did not change. No edit of the $A$ factors that keeps the behaviour
+of each adapter can repair a cohort. Replacing $A_t$ by $QA_t$ requires
+$B_t \mapsto B_tQ^{-1}$ and leaves the row space, the cosines and $\bar H$
+unchanged.
 
-\subsection{Which fine-tuning stacks produce the collapse}\label{subsec:libraries}
+\subsection{Two popular fine-tuning stacks collapse cohorts by default}\label{subsec:libraries}
 
-In PEFT (version 0.19.1, which wrote all our adapters), the default
+In PEFT version 0.19.1, which wrote all our adapters, the default
 initialisation draws $A$ with \texttt{kaiming\_uniform\_} from the global
-PyTorch generator, with no per-adapter seed. Two runs therefore receive
+PyTorch generator. There is no per-adapter seed. Two runs therefore receive
 identical $A$ exactly when the generator is in the same state as each layer is
-built: the same seed set beforehand, the same target modules in the same order
-at the same rank, and the same device and data type. Nothing about the task or
-the data enters. We read two widely used fine-tuning stacks at pinned
-versions. Unsloth~\citep{unsloth2026}
-(2026.5.2) gives \texttt{get\_peft\_model} a default \texttt{random\_state} of
-$3407$ and sets the seed with it before creating the LoRA layers.
+built. This needs the same seed set beforehand, the same target modules in the
+same order at the same rank and the same device and data type. Nothing about
+the task or the data enters. We read two widely used fine-tuning stacks at
+pinned versions. Unsloth~\citep{unsloth2026} (2026.5.2) gives
+\texttt{get\_peft\_model} a default \texttt{random\_state} of $3407$. It sets
+the seed with it before creating the LoRA layers.
 LLaMA-Factory~\citep{zheng2024llamafactory} sets the training seed, $42$ by
-default, before the model is loaded. At their defaults, both stacks therefore
+default, before the model is loaded. At their defaults both stacks therefore
 give every run on one base, target set and rank the same initial $A$. A user
 who fine-tunes several tasks without changing the seed obtains a collapsed
-cohort. TRL's \texttt{SFTTrainer} builds the PEFT model before it seeds, so its
-behaviour depends on the calling script, and we found no seeding before
-adapter creation in axolotl. Our measurements of both stacks agree
-(\S\ref{subsec:routes}).
+cohort. TRL's \texttt{SFTTrainer} builds the PEFT model before it seeds, so
+its behaviour depends on the calling script. We found no seeding before
+adapter creation in axolotl. Our measurements of both stacks agree with this
+reading (Section~\ref{subsec:routes}).
 
-\subsection{Prevalence in public adapters}\label{subsec:public}
+\subsection{At least 18 of 45 public cohorts are collapsed}\label{subsec:public}
 
 We ran the audit on public cohorts under a protocol registered before any
-adapter was downloaded. We walked the HuggingFace model index, filtered to
-PEFT and sorted by downloads, and grouped adapters into cohorts by publisher
-and base model. A cohort entered if it had at least two readable LoRA adapters
-of rank at least $4$ on one base, sharing a target module; every criterion was
-checked from metadata before any weight was fetched. We walked $1000$ models to
-reach the planned $50$ cohorts, of which $45$ could be scored.
+adapter was downloaded. We walked the HuggingFace model index, filtered to PEFT
+and sorted by downloads. We grouped adapters into cohorts by publisher and base
+model. A cohort entered if it had at least two readable LoRA adapters of rank
+at least $4$ on one base that share a target module. Every criterion was
+checked from metadata before any weight was fetched. We walked $1000$ models
+to reach the planned $50$ cohorts, of which $45$ could be scored.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{nc/figures/fig3_prevalence.pdf}
-\caption{The $45$ public LoRA cohorts, sampled by a rule fixed before
-any download. Horizontal axis: median principal cosine between the cohort's
-task subspaces, the audit statistic at the time of sampling, with the
-thresholds dotted and its histogram on top. The maximum pairwise cosine of
-Algorithm~\ref{alg:audit} moves two cohorts upwards (text).
-Vertical axis: relative distance between the cohorts' $A$ factors, which is
-$\sqrt 2$ for two independent random draws. Two cohorts whose members differ in
-rank have no distance and appear only in the histogram. Open markers are our
-own cohorts. Crosses are the three cohorts released with KnOTS, the one merging
-paper among $22$ checked that releases LoRA cohorts.}
+\caption{The $45$ public LoRA cohorts, sampled by a rule fixed before any
+download.}
 \label{fig:prevalence}
 \end{figure}
 
-Under the pooled median, the audit statistic at the time, $17$ of the $45$
-cohorts ($37.8\%$) are collapsed. We had predicted at least $20\%$. The
-distribution has two clear modes rather than being a continuum cut by a
-threshold (Figure~\ref{fig:prevalence}). Of the other cohorts, $27$ are
-separated, with median cosine $0.076$, and only one falls between the
-thresholds, at $0.868$.
-An unplanned check supports the measurement: for independent draws
-$\|A_i - A_j\|_F \approx \sqrt2\,\|A_i\|_F$, and the separated cohorts give
-a median ratio of $1.414$, while the collapsed ones range from $0.017$ to
-$0.760$ (Figure~\ref{fig:prevalence}, vertical axis). Re-read under the
-maximum pairwise cosine two months later (five cohorts had become unreadable,
-and the other $40$ reproduced within $0.003$), one more cohort becomes
-collapsed and one indeterminate, and none leaves the class: $18$ of the $45$
-($40.0\%$) are collapsed under the audit as it now stands.
+Figure~\ref{fig:prevalence} places each cohort by two measurements. The
+horizontal axis is the median principal cosine between its task subspaces,
+the audit statistic at the time of sampling. Dotted lines mark the thresholds
+and the histogram on top counts the cohorts. The vertical axis is the relative
+distance between the $A$ factors of the cohort, which is $\sqrt 2$ for two
+independent random draws. Two cohorts whose members differ in rank have no
+distance and appear only in the histogram. Open markers are our own cohorts.
+Crosses are the three cohorts released with KnOTS, the one merging paper among
+$22$ checked that releases LoRA cohorts.
 
-\paragraph{What the collapsed cohorts are.} A group of adapters by one
-publisher on one base is not necessarily a set of tasks anyone would merge. In
-an unregistered reading of names, cards, tags and configurations, only six of
-the $18$ collapsed cohorts hold adapters for distinct tasks that one might
-merge, among them LoRAHub's $196$ FLAN-task adapters~\citep{huang2024lorahub},
-released to be composed. The other twelve are versions, stages, checkpoints or
-data ablations of one model; three carry Unsloth's tags, and two cards state a
-shared parent or seed. The $40\%$ is therefore the prevalence among public
-cohorts as the frame defines them, not among cohorts built for merging. Of the
-$22$ merging papers we cite, one releases a LoRA cohort:
-KnOTS~\citep{stoica2025knots}. Its Llama-3-8B language cohort is collapsed
-(median cosine $0.968$) and its vision cohorts are separated, and a later
-merging paper uses that language cohort as its
-benchmark~\citep{panariello2025core}.
+Under the pooled median, $17$ of the $45$ cohorts ($37.8\%$) are collapsed. We
+had predicted at least $20\%$. The distribution has two clear modes; it is not
+a continuum cut by a threshold. Of the other cohorts, $27$ are separated, with
+median cosine $0.076$. Only one falls between the thresholds, at $0.868$. An
+unplanned check supports the measurement. For independent draws
+$\|A_i - A_j\|_F \approx \sqrt2\,\|A_i\|_F$. The separated cohorts give a
+median ratio of $1.414$, while the collapsed ones range from $0.017$ to
+$0.760$. Two months later we re-read the cohorts under the maximum pairwise
+cosine of Algorithm~\ref{alg:audit}. Five cohorts had become unreadable and
+the other $40$ reproduced within $0.003$. One more cohort became collapsed and
+one indeterminate. None left the class. Under the audit as it now stands,
+$18$ of the $45$ ($40.0\%$) are collapsed.
+
+A group of adapters by one publisher on one base is not necessarily a set of
+tasks anyone would merge. We read the names, cards, tags and configurations,
+in a reading that was not registered. Only six of the $18$ collapsed cohorts
+hold adapters for distinct tasks that one might merge. Among them are the
+$196$ FLAN-task adapters of LoraHub~\citep{huang2024lorahub}, released to be
+composed. The other twelve are versions, stages, checkpoints or data ablations
+of one model. Three carry Unsloth's tags and two cards state a shared parent
+or seed. The $40\%$ is therefore the prevalence among public cohorts as the
+frame defines them, not among cohorts built for merging. Of the $22$ merging
+papers we checked, one releases a LoRA cohort: KnOTS~\citep{stoica2025knots}.
+Its Llama-3-8B language cohort is collapsed (median cosine $0.968$). Its vision
+cohorts are separated. A later merging paper~\citep{panariello2025core} uses
+that language cohort as its benchmark.

@@ -28,6 +28,12 @@ Inputs (all relative to the repository root):
 
 Set RDMERGE_ROOT to read from (and write into) another checkout; this is only
 for testing.
+
+    python paper/nc/make_app_campaign.py --jiis
+
+writes paper/jiis/app_campaign.tex instead, for the JIIS supplement: one-line
+captions, the caption text moved into a paragraph before each table and a
+heading for each table. The numbers are the same.
 """
 from __future__ import annotations
 
@@ -48,6 +54,9 @@ BASE_NAME = {"llama31_8b": "Llama-3.1-8B", "mistral_7b": "Mistral-7B",
              "qwen25_7b": "Qwen2.5-7B", "yi15_9b": "Yi-1.5-9B"}
 
 WARNINGS: list[str] = []
+JIIS = "--jiis" in sys.argv
+if JIIS:
+    OUT = ROOT / "paper" / "jiis" / "app_campaign.tex"
 
 
 # ---------------------------------------------------------------- helpers
@@ -103,11 +112,24 @@ def lam(x: float) -> str:
     return f"{x:g}"
 
 
-def table(label: str, caption: str, body: list[str], pre: str = "") -> str:
-    out = ["\\begin{table}[pos=tbp]", "\\centering", "\\small",
-           f"\\caption{{{caption}}}", f"\\label{{{label}}}"]
+JIIS_COLSEP = {"tab:appC-hetero": "3.5pt", "tab:appC-precision": "3.3pt"}
+
+
+def table(label: str, caption: str, body: list[str], pre: str = "",
+          note: str = "", short: str = "") -> str:
+    if JIIS:
+        out = ([note, ""] if note else []) + [
+            "\\begin{table}[tbp]", "\\centering", "\\small",
+            f"\\caption{{{short or caption}}}", f"\\label{{{label}}}",
+            "\\setlength{\\tabcolsep}{5pt}"]
+    else:
+        out = ["\\begin{table}[pos=tbp]", "\\centering", "\\small",
+               f"\\caption{{{caption}}}", f"\\label{{{label}}}"]
     if pre:
         out.append(pre)
+    if JIIS and label in JIIS_COLSEP:  # narrower columns where the A4 supplement overflows
+        out.append("\\setlength{\\tabcolsep}{" + JIIS_COLSEP[label] + "}")
+        body = [x for x in body if not x.startswith("\\setlength{\\tabcolsep}")]
     out += body
     out.append("\\end{table}")
     return "\n".join(out)
@@ -220,7 +242,19 @@ def c1() -> str:
            "the main grid. Continued training starts four task adapters from one existing "
            "adapter, each with its own seed (\\S\\ref{subsec:routes})."
            + rm_txt)
-    return table("tab:appC-regimes", cap, body)
+    note = ("Here $t$ is the median over tasks and layers of the spectral norm of the tilt "
+            "under the consensus $W_0$. \\emph{Law} is the scalar law, $C_\\kappa/t^2$ and "
+            f"$C_a/t$ with $C_\\kappa = {ck:.1f}$ and $C_a = {ca:.2f}$. Both constants were fixed "
+            "on four earlier shared cohorts before these cohorts were trained. \\emph{Ratio} is "
+            "exact over law. The registered bands for it were $[0.5, 2]$ for $\\kappa$ and "
+            "$[0.8, 1.25]$ for the amplification. The law covers shared cohorts only. The "
+            "unchanged independent cohort is the first independent cohort of the main grid. "
+            "Continued training starts four task adapters from one existing adapter, each with "
+            "its own seed."
+            + (" \\emph{RegMean excess} is the worst-task excess of adapter-only RegMean at "
+               "$\\lambda = 10^{-6}$. DoRA was not merged." if rm else ""))
+    return table("tab:appC-regimes", cap, body, note=note,
+                 short="Training regimes on Llama-3.1-8B, one cohort of four adapters each.")
 
 
 # ---------------------------------------------------------------- C.2
@@ -290,7 +324,29 @@ def c2() -> str:
            "cosine of every pair; the maximum is over pairs of the per-pair median. "
            "$\\kappa(\\bar H)$ is the median over the \\texttt{q\\_proj} modules. Task "
            "arithmetic was not run on the unmodified independent cohort in this experiment.")
-    return table("tab:appC-hetero", cap, body)
+    note = ("\\emph{RegMean} is adapter-only RegMean at $\\lambda = 10^{-6}$. Part (a) "
+            "perturbs the three independent cohorts of two bases (Section~\\ref{subsec:against}). "
+            "\\emph{Gauge} multiplies the $A$ of the GSM8K adapter by $4$ and divides its $B$ by "
+            "$4$, which leaves its update unchanged. \\emph{Canonical form} refactorises every "
+            "adapter into balanced SVD form, which also leaves the updates unchanged. "
+            "\\emph{Scale} multiplies the $B$ of the GSM8K adapter by $4$. \\emph{Rank} applies "
+            "the canonical form and then truncates the GSM8K and code adapters to rank $4$. "
+            "\\emph{Module} removes the \\texttt{k\\_proj} and \\texttt{v\\_proj} updates of "
+            "the GSM8K adapter. Excesses are means over the three cohorts. The ratio is perturbed "
+            "over unperturbed and $d$ is the mean paired difference. The noise threshold is the "
+            "larger of $0.005$ and two standard errors of $d$. Task arithmetic was not run for "
+            "the two perturbations that leave the updates unchanged.\n\n"
+            "Part (b) gives cohorts built from existing adapters, one per base "
+            "(Section~\\ref{subsec:audit}). M1 joins the GSM8K and code adapters of the seed-1 "
+            "shared cohort to the instruction and translation adapters of the first independent "
+            "cohort. One of its six pairs therefore shares an initialisation. M2 joins three "
+            "adapters from the shared cohort to the translation adapter from the independent "
+            "one, so three pairs share an initialisation. The median cosine pools every "
+            "principal cosine of every pair. The maximum is taken over pairs of the median of "
+            "each pair. $\\kappa(\\bar H)$ is the median over the \\texttt{q\\_proj} modules. "
+            "Task arithmetic was not run on the unmodified independent cohort in this experiment.")
+    return table("tab:appC-hetero", cap, body, note=note,
+                 short="What breaks adapter-only RegMean at $\\lambda = 10^{-6}$.")
 
 
 # ---------------------------------------------------------------- C.3
@@ -329,7 +385,14 @@ def c3() -> str:
            "$10^{2}$; the table gives the median over layers and the worst-task excess of the "
            "resulting merge. The sweep is the seven-point grid of Figure~\\ref{fig:ridge}, and "
            "\\emph{best of sweep} is its lowest excess, which needs data to find.")
-    return table("tab:appC-lambda", cap, body)
+    note = ("Both cohorts are the seed-1 shared cohort and the first independent cohort of "
+            "each base. GCV and the L-curve choose $\\lambda$ per layer on a logarithmic grid "
+            "from $10^{-8}$ to $10^{2}$. The table gives the median over layers and the "
+            "worst-task excess of the resulting merge. The sweep is the seven-point grid of "
+            "Figure~\\ref{fig:ridge}. \\emph{Best of sweep} is its lowest excess, which needs "
+            "data to find.")
+    return table("tab:appC-lambda", cap, body, note=note,
+                 short="Data-free choice of the ridge for adapter-only RegMean.")
 
 
 # ---------------------------------------------------------------- C.4
@@ -382,7 +445,14 @@ def c4() -> str:
            "updates without truncation. $d$ is independent minus shared, and the noise threshold is the "
            "larger of $0.01$ and twice the standard error of $d$. The best ridge on the grid is "
            f"$\\lambda = {lam(vision_lambda(best['shared'])).strip('$')}$ on both kinds of cohort.")
-    return table("tab:appC-vision", cap, body)
+    note = ("Accuracy is the mean top-1 accuracy over the eight tasks, given as the mean "
+            "$\\pm$ one standard deviation across the three cohorts of each kind. Merges are "
+            "applied as dense updates without truncation. $d$ is independent minus shared. The "
+            "noise threshold is the larger of $0.01$ and twice the standard error of $d$. The "
+            "best ridge on the grid is "
+            f"$\\lambda = {lam(vision_lambda(best['shared'])).strip('$')}$ on both kinds of cohort.")
+    return table("tab:appC-vision", cap, body, note=note,
+                 short="CLIP ViT-B/32 on eight image classification tasks.")
 
 
 # ---------------------------------------------------------------- C.5
@@ -552,7 +622,22 @@ def c5() -> str:
            "and two binomial standard errors. \\textbf{(c)} The base model without an adapter "
            "and the task's own seed-1 adapter alone, on all four benchmarks (GSM8K exact match, "
            "HumanEval pass@1, chrF, IFEval strict).")
-    return table("tab:appC-alltasks", cap, body)
+    note = (f"chrF is computed on {n_eval['wmt_chrf']} WMT19 English-to-German pairs and "
+            f"IFEval strict prompt-level accuracy on {n_eval['ifeval_strict']} prompts. Both use "
+            "the seed-1 shared and first independent cohorts. Part (a) gives the scores of task "
+            "arithmetic, TIES and our encoder, the encoder both at $\\lambda = 0$ and at its "
+            "selected ridge $\\lambda^\\star$. Here $\\lambda^\\star$ (shared / independent) "
+            "is the ridge with the lowest worst-task NLL excess in the ridge sweep of the encoder "
+            "on that cohort. " + "".join(same) +
+            "Part (b) gives the registered contrasts, each with its noise threshold in "
+            "parentheses. \\emph{Encoder} is $\\lambda^\\star$ minus $\\lambda = 0$ on the "
+            "shared cohort. \\emph{TA} and \\emph{TIES} are shared minus independent. The chrF "
+            "threshold is the larger of $2$ points and two bootstrap standard errors. The IFEval "
+            "threshold is the larger of $0.05$ and two binomial standard errors. Part (c) gives "
+            "the base model without an adapter and the task's own seed-1 adapter alone, on all "
+            "four benchmarks: GSM8K exact match, HumanEval pass@1, chrF and IFEval strict.")
+    return table("tab:appC-alltasks", cap, body, note=note,
+                 short="Translation and IFEval, the two tasks not scored elsewhere.")
 
 
 # ---------------------------------------------------------------- C.6
@@ -610,7 +695,22 @@ def c6() -> str:
            f"median was below {below} and the ratio of the two amplification ratios lay in "
            f"$[{lo:g}, {hi:g}]$; otherwise the affected merges were to be rebuilt in float64. "
            "$^\\dagger$Above the threshold.")
-    return table("tab:appC-precision", cap, body)
+    note = ("Each merge of our encoder at $\\lambda = 0$ and of adapter-only RegMean at "
+            "$\\lambda = 10^{-6}$ on the seed-1 shared and first independent cohorts was "
+            "recomputed in float64 from the same adapter factors. \\emph{Rel.} is the relative "
+            "Frobenius difference between the float32 and float64 merges after exact truncation "
+            "to rank $r$, as the median and maximum over modules. The amplification here is the "
+            "norm of the merge over that of task arithmetic. \\emph{Amp.\\ ratio} is the median "
+            "over modules of the amplification on the shared cohort over the same on the "
+            "independent one, in float32. The next column divides its float64 value by the "
+            "float32 one. \\emph{Production gap} is the median relative distance between the "
+            "randomised truncation that every merge in the paper uses and the exact rank-$r$ "
+            "truncation. The rule excluded precision as the cause if two conditions held for "
+            f"every base, kind of cohort and solver: the median was below {below} and the ratio "
+            f"of the two amplification ratios lay in $[{lo:g}, {hi:g}]$. Otherwise the affected "
+            "merges were to be rebuilt in float64. A dagger marks a value above the threshold.")
+    return table("tab:appC-precision", cap, body, note=note,
+                 short="The registered precision check.")
 
 
 # ---------------------------------------------------------------- C.7
@@ -715,7 +815,26 @@ def c7() -> str:
            "combinations of seed-2 and seed-3 draws, the ratio of the three shared cohorts' "
            "mean to the independent mean spans "
            + ", ".join(spans[:-1]) + " and " + spans[-1] + ".")
-    return table("tab:appC-sweep", cap, body)
+    note = ("Table~\\ref{tab:appC-sweep} gives realisations of our encoder at $\\lambda = 0$, "
+            "as the worst-task excess. Apart from the published runs and the registered float64 "
+            "rebuild, these runs were added after the precision check and were not registered. "
+            "Part (a) runs the seed-1 shared cohort of each base under three random streams with "
+            "the production truncation. These are the published run and the same merge with the "
+            "generator seeded by \\texttt{rng\\_seed} $1$ and $2$. \\emph{Independent} is the "
+            "float32 run of the first independent cohort. \\emph{Gap} is the smallest shared "
+            "draw minus the independent value. Part (b) gives the cohort the rule flagged. The "
+            "default stream with production truncation has two runs: the published one and a "
+            "rerun on the same setup. The float64 merge with exact truncation is the registered "
+            "rebuild and does not depend on the stream. The independent cohort is at "
+            + f"{indep[b]:.3f}. " +
+            "Part (c) gives the other two shared cohorts of each base, re-run in October 2026 "
+            "(Appendix~\\ref{app:prereg}). These are the registered re-run and the same merge "
+            "seeded by \\texttt{rng\\_seed} $1$ and $2$. \\emph{Indep.\\ mean} is the mean "
+            "over the three independent cohorts. Over the nine combinations of seed-2 and seed-3 "
+            "draws, the ratio of the mean of the three shared cohorts to the independent mean "
+            "spans " + ", ".join(spans[:-1]) + " and " + spans[-1] + ".")
+    return table("tab:appC-sweep", cap, body, note=note,
+                 short="Realisations of our encoder at $\\lambda = 0$.")
 
 
 # ---------------------------------------------------------------- text
@@ -755,11 +874,53 @@ LEADS = {
 }
 
 
+JIIS_INTRO = (
+    "This appendix gives the values for each base and each cohort behind results that the "
+    "main text summarises. A script writes every result in it directly from the result "
+    "files; no result was entered by hand. \\emph{Excess} is the worst-task NLL excess in "
+    "nats (Section~\\ref{subsec:setup}). \\emph{Shared} and \\emph{independent} are the two "
+    "kinds of cohort. Where one cohort of each kind was evaluated, these are the seed-1 shared "
+    "cohort and the first independent cohort of the main grid. "
+    "Tables~\\ref{tab:seeds}, \\ref{tab:regimes}, \\ref{tab:wudi} and \\ref{tab:exposure} "
+    "are not repeated here.")
+
+JIIS_LEADS = {
+    "C1": ("\\subsection{Training regimes}\n\n"
+           "Table~\\ref{tab:appC-regimes} gives each training regime of "
+           "Section~\\ref{subsec:tr} with the predictions of the scalar law tested in "
+           "Section~\\ref{sec:theory}. It also gives the independent counterparts of two "
+           "regimes and the geometry of the two other routes of Section~\\ref{subsec:routes}."),
+    "C2": ("\\subsection{What breaks adapter-only RegMean}\n\n"
+           "Table~\\ref{tab:appC-hetero} gives, on every base, the perturbations of separated "
+           "cohorts summarised in Section~\\ref{subsec:against} and the partial-collapse "
+           "cohorts of Section~\\ref{subsec:audit}."),
+    "C3": ("\\subsection{Choosing the ridge without data}\n\n"
+           "Table~\\ref{tab:appC-lambda} gives the ridge that GCV and the L-curve choose for "
+           "each base and kind of cohort (Section~\\ref{subsec:lambda}). It also gives the "
+           "excess this ridge leaves, beside the minimal ridge and the best point of the sweep."),
+    "C4": ("\\subsection{The vision experiment}\n\n"
+           "Table~\\ref{tab:appC-vision} gives every merge of the vision experiment of "
+           "Section~\\ref{subsec:beyond}. It uses CLIP ViT-B/32 on eight image classification "
+           "tasks, with three cohorts of each kind. The table gives the spread of each merge "
+           "across cohorts and the median principal cosine of every cohort."),
+    "C5": ("\\subsection{Translation and IFEval}\n\n"
+           "Table~\\ref{tab:appC-alltasks} covers the two tasks not scored elsewhere "
+           "(Section~\\ref{subsec:beyond}). It gives the scores behind the registered contrasts "
+           "on translation and IFEval and the contrasts themselves. It also gives reference "
+           "rows: the base model and each task's own adapter on all four benchmarks."),
+    "C6": ("\\subsection{Numerical precision}\n\n"
+           "Table~\\ref{tab:appC-precision} gives the precision check of "
+           "Section~\\ref{subsec:results} for every base, kind of cohort and solver."),
+}
+
+
 def main() -> int:
-    parts = ["% Generated by paper/nc/make_app_campaign.py from results/phase3; do not edit by hand.",
-             "% Rerun the script after any change to the result files.", "", INTRO, ""]
+    intro, leads = (JIIS_INTRO, JIIS_LEADS) if JIIS else (INTRO, LEADS)
+    parts = ["% Generated by paper/nc/make_app_campaign.py"
+             + (" --jiis" if JIIS else "") + " from results/phase3; do not edit by hand.",
+             "% Rerun the script after any change to the result files.", "", intro, ""]
     for key, fn in [("C1", c1), ("C2", c2), ("C3", c3), ("C4", c4), ("C5", c5), ("C6", None)]:
-        parts += [LEADS[key], ""]
+        parts += [leads[key], ""]
         if fn is None:
             parts += [c6(), "", c7(), ""]
         else:

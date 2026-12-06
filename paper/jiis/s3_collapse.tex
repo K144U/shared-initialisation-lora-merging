@@ -1,58 +1,55 @@
 \subsection{Experimental setup}\label{subsec:setup}
 
-We fine-tune LoRA adapters of rank $r = 16$ on four base models,
+We fine-tune LoRA adapters of rank $r = 16$ on four base models:
 Llama-3.1-8B-Instruct, Mistral-7B-Instruct-v0.3, Qwen2.5-7B-Instruct and
-Yi-1.5-9B-Chat. They cover four unrelated tasks: grade-school mathematics
-(GSM8K), instruction following (Alpaca), code generation (Magicoder) and
-English-to-German translation (WMT19). Each base has two kinds of cohort. In a
-\emph{shared} cohort all four task configurations carry one global seed, so
-all four adapters are created from the same random state. We train three such
-cohorts, with seeds 1, 2 and 3. In an \emph{independent} cohort each task has
-its own seed, and we train three of these as well. The seed sets the random
-state when the adapter is created, the dropout masks and the subset of training
-examples; \S\ref{subsec:seeds} separates them. Supplement,
-Appendix~\ref{S-app:details} lists all settings. Three of the four adapters
-lower the base model's NLL on their own task by $10$ to $70\%$. The translation
-adapter did not learn its task, because a data-loading defect trained it on an
-unshuffled prefix of its corpus; both kinds of cohort contain this weak member,
-so every comparison between them is matched, and cohorts retrained with the fix
-on two bases reproduce the results below.
+Yi-1.5-9B-Chat. The adapters cover four unrelated tasks: grade-school
+mathematics (GSM8K), instruction following (Alpaca), code generation
+(Magicoder) and English-to-German translation (WMT19). Each base has two kinds
+of cohort. In a \emph{shared} cohort all four task configurations carry one
+global seed, so all four adapters are created from the same random state. We
+train three such cohorts, with seeds 1, 2 and 3. In an \emph{independent}
+cohort each task has its own seed. We train three of these as well. The seed
+sets the random state when the adapter is created, the dropout masks and the
+subset of training examples; Section~\ref{subsec:seeds} separates these
+effects. Appendix~\ref{S-app:details} of the supplement lists all settings.
 
-We score merged models in two units: the worst-task excess negative
-log-likelihood (NLL), in nats (for each task, the merged model's NLL minus that
-of the task's own adapter, maximised over tasks), and downstream accuracy
-(exact match on $500$ GSM8K problems, pass@1 on the $164$ HumanEval problems).
-A difference between shared and independent cohorts counts only if it clears a
-noise threshold fixed in advance: the larger of a floor ($0.005$ nats, or $0.05$
-in accuracy) and twice the standard error of the difference. Initial versions of
-the code for some experiments and analyses were produced with an AI coding
-assistant, Claude (Anthropic); the authors reviewed and revised the code, which
-is public.
+Three of the four adapters lower the negative log-likelihood (NLL) of the
+base model on their own task by $10$ to $70\%$. The translation adapter did
+not learn its task. A data-loading defect trained it on an unshuffled prefix
+of its corpus. Both kinds of cohort contain this weak member, so every
+comparison between them is matched. Cohorts retrained with the fix on two
+bases reproduce the results below.
+
+We score merged models in two units. The first is the worst-task excess NLL,
+in nats. For each task it is the NLL of the merged model minus that of the
+task's own adapter; we report the largest over tasks. The second is
+downstream accuracy: exact match on $500$ GSM8K problems and pass@1 (the share
+of problems solved by the first generated program) on the $164$ HumanEval
+problems. A difference between shared and independent cohorts counts only if
+it clears a noise threshold fixed in advance. The threshold is the larger of a
+floor ($0.005$ nats for NLL and $0.05$ for accuracy) and twice the standard error of the
+difference. Initial versions of the code for some experiments and analyses
+were produced with an AI coding assistant, Claude (Anthropic). The authors
+reviewed and revised the code, which is public.
 
 \subsection{Why a shared start collapses the subspaces}\label{subsec:why}
 
 The update $BA$ maps inputs through the row space of $A$, so the input
 subspace of each update lies inside $V_t$. Because $B = 0$ at initialisation,
-the gradient with respect to $A$ is proportional to $B$ and vanishes at the
+the gradient with respect to $A$ is proportional to $B$. It vanishes at the
 first step, so $A$ moves comparatively little. On cohorts whose initial $A$
-was saved, $A$ moves $13\%$ of its norm by the end of training, by the same
-amount on a shared and an independent cohort ($0.1308$ and $0.1303$;
-Figure~\ref{fig:collapse}a), which end at median principal cosines of $0.996$
-and $0.048$. The collapse is set by where the adapters started, not by anything
-training does.
+was saved, $A$ moves $13\%$ of its norm by the end of training. As
+Figure~\ref{fig:collapse}a shows, it moves by the same amount on a shared and
+an independent cohort ($0.1308$ and $0.1303$). These two cohorts end at median
+principal cosines of $0.996$ and $0.048$. The collapse is set by where the
+adapters started, not by anything training does.
 
-\subsection{The initialisation seed alone decides}\label{subsec:seeds}
+\subsection{The initialisation seed alone decides the regime}\label{subsec:seeds}
 
 \begin{table}[tbp]
 \centering
 \small
-\caption{The seed ablation on Llama-3.1-8B. The initialisation seed sets the
-random state when the adapters are created; the trainer seed sets the dropout
-masks (the data order was fixed in every run). ``Shared'' means one seed for
-all four tasks, ``own'' one per task. The data split is the same in all four
-cohorts. $\kappa(\bar H)$ is the median over the eight sampled layers. Excess is the
-worst-task NLL excess of adapter-only RegMean at $\lambda = 10^{-6}$ and of
-task arithmetic.}
+\caption{The seed ablation on Llama-3.1-8B.}
 \label{tab:seeds}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{llcccc}
@@ -68,45 +65,34 @@ own    & own    & 0.047 & 1.55 & 0.071 & 0.221 \\
 \end{tabular}
 \end{table}
 
-If the cause sits at creation, the seed in force when the adapters are created
-should decide the regime by itself. A two-by-two ablation crosses
-the initialisation seed with the trainer seed and holds the data split fixed
-(Table~\ref{tab:seeds}). The cohorts created from one seed are collapsed and
-the others are separated, whatever the trainer seed. Adapter-only RegMean
-follows the initialisation seed, and task arithmetic does not move. All four
-registered predictions hold. (The data order turned out to be fixed in every
-run, so the trainer seed varies dropout only.) Neither dropout nor the training
-data decides the regime; the initial $A$ does.
+If the cause sits at creation, the seed in force when the adapters are
+created should decide the regime by itself. Table~\ref{tab:seeds} reports a
+two-by-two ablation that tests this. It crosses the initialisation seed, which
+sets the random state when the adapters are created, with the trainer seed,
+which sets the dropout masks. ``Shared'' means one seed for all four tasks and
+``own'' one seed per task. The data split is the same in all four cohorts.
+$\kappa(\bar H)$ is the median over the eight sampled layers. The last two
+columns give the worst-task excess of adapter-only RegMean at
+$\lambda = 10^{-6}$ and of task arithmetic. The cohorts created from one seed
+are collapsed and the others are separated, whatever the trainer seed.
+Adapter-only RegMean follows the initialisation seed. Task arithmetic does not
+move. All four registered predictions hold. The data order turned out to be
+fixed in every run, so the trainer seed varies dropout only. Neither dropout
+nor the training data decides the regime; the initial $A$ does.
 
-\subsection{The geometry of the two regimes}\label{subsec:geometry}
+\subsection{Four rank-16 subspaces share about 16 dimensions}\label{subsec:geometry}
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{nc/figures/fig1_collapse.pdf}
-\caption{The collapse, measured on our cohorts. \textbf{(a)} Relative
-displacement of $A$ from its initial value during training, on the Llama-3.1-8B
-cohorts whose $A_0$ was saved: shared and independent cohorts move by the same amount.
-\textbf{(b)} Every principal cosine between every pair of task subspaces, at
-$T = 4$, $r = 16$, pooled over four bases, three cohorts of each kind and eight
-layers (log count). \textbf{(c)} Singular values of the stacked orthonormal
-bases $[V_1\,V_2\,V_3\,V_4]$, median over layers, one line per base. On
-shared cohorts $16$ values sit at $\sqrt{T} = 2$ and the other $48$ are small.
-\textbf{(d)} Median principal cosine on Llama-3.1-8B across task count and
-rank, and for a PiSSA cohort trained with four independent seeds. Dotted lines
-in (d) mark the audit thresholds of \S\ref{subsec:audit}.}
+\caption{The collapse, measured on our cohorts.}
 \label{fig:collapse}
 \end{figure}
 
 \begin{table}[tbp]
 \centering
 \small
-\caption{The two regimes at $T = 4$, $r = 16$. The independent columns use
-the first of three independent cohorts; the other two agree to three
-decimals.
-$\kappa(\bar H)$ is the mean over the eight sampled layers; the median, which
-we report elsewhere, is lower (Llama-3.1-8B shared: $1.15\times10^{4}$).
-Amplification is the norm of the exact interpolator over that of the mean task
-update; $T = 4$ is its value for exactly orthogonal subspaces.}
+\caption{The two regimes at $T = 4$ and $r = 16$.}
 \label{tab:regimes}
 \begin{tabular}{lcccccc}
 \toprule
@@ -122,64 +108,77 @@ Yi-1.5-9B    & 0.997 & 0.047 & $8.30\times10^{4}$ & 1.5 & 64.1 & 4.0 \\
 \end{tabular}
 \end{table}
 
-The separation is large and reproducible on every base
-(Table~\ref{tab:regimes}), and it holds for every principal angle, not only
-the median (Figure~\ref{fig:collapse}b). Of the $9{,}216$ principal cosines on
-each kind of cohort, every shared one is at least $0.75$ and every independent one is at
-most $0.18$. The spectrum of the stacked subspace bases shows where the
-dimensions go (Figure~\ref{fig:collapse}c). On shared cohorts, $16$ singular
-values sit near $\sqrt{T} = 2$, the value for exactly identical subspaces, and
-the other $48$ are small, so four rank-$16$ subspaces occupy about $16$
-dimensions. On independent cohorts all $64$ lie between $0.88$ and $1.13$.
+Table~\ref{tab:regimes} shows that the separation is large and reproducible on
+every base. Its independent columns use the first of three independent
+cohorts; the other two agree to three decimals. Here $\kappa(\bar H)$ is the
+mean over the eight sampled layers. The median, which we report elsewhere, is
+lower (Llama-3.1-8B shared: $1.15\times10^{4}$). Amplification is the norm of
+the exact interpolator over that of the mean task update. For exactly
+orthogonal subspaces it equals $T = 4$.
+
+Figure~\ref{fig:collapse} shows the geometry. Panel (a) gives the
+displacement of $A$ from its initial value during training, on the
+Llama-3.1-8B cohorts whose $A_0$ was saved. Panel (b) pools every principal
+cosine between every pair of task subspaces over four bases, three cohorts of
+each kind and eight layers. The separation holds for every principal angle,
+not only the median. Of the $9{,}216$ principal cosines on each kind of
+cohort, every shared one is at least $0.75$ and every independent one is at
+most $0.18$. Panel (c) gives the singular values of the stacked orthonormal
+bases $[V_1\,V_2\,V_3\,V_4]$, as the median over layers with one line per
+base. On shared cohorts $16$ singular values sit near $\sqrt{T} = 2$, the
+value for exactly identical subspaces. The other $48$ are small. Four
+rank-$16$ subspaces therefore occupy about $16$ dimensions. On independent
+cohorts all $64$ lie between $0.88$ and $1.13$.
 
 On shared cohorts $\kappa(\bar H)$ averages $1.8\times10^{4}$ to
 $8.3\times10^{4}$ over the sampled layers, against $1.5$ to $1.6$ on
-independent ones, and the exact interpolator is $43$ to $64$ times larger than
-the mean task update, against $T = 4$ for orthogonal subspaces. The condition
-number depends on the projector model behind $\bar H$; the principal cosines
+independent ones. The exact interpolator is $43$ to $64$ times larger than the
+mean task update, against $T = 4$ for orthogonal subspaces. The condition
+number depends on the projector model behind $\bar H$. The principal cosines
 do not, which is why we lead with them.
 
-\subsection{Task count, rank, training and initialisation scheme}\label{subsec:tr}
+\subsection{No change to training leaves the collapsed regime}\label{subsec:tr}
 
-On Llama-3.1-8B, with four further tasks (Dolly, XSum, CodeAlpaca and
-English-to-French translation) and at ranks $8$ and $64$, the regime is set by
-initialisation at every size (Figure~\ref{fig:collapse}d). On shared cohorts $\kappa(\bar H)$
-grows from $3.9\times10^{3}$ at $T = 2$ to $3.9\times10^{4}$ at $T = 8$, and
-from $5.6\times10^{3}$ at $r = 8$ to $4.1\times10^{4}$ at $r = 64$. On
-independent cohorts the amplification stays at the orthogonal value $T$.
+On Llama-3.1-8B we added four further tasks (Dolly, XSum, CodeAlpaca and
+English-to-French translation) and trained at ranks $8$ and $64$.
+Figure~\ref{fig:collapse}d shows that initialisation sets the regime at every
+size; its dotted lines mark the audit thresholds of
+Section~\ref{subsec:audit}. On shared cohorts $\kappa(\bar H)$ grows from
+$3.9\times10^{3}$ at $T = 2$ to $3.9\times10^{4}$ at $T = 8$. It grows from
+$5.6\times10^{3}$ at $r = 8$ to $4.1\times10^{4}$ at $r = 64$. On independent
+cohorts the amplification stays at the orthogonal value $T$.
 
-No change to training that we tried leaves the regime. Seven changes fixed
-in advance (learning rate divided or multiplied by $3$, one or four epochs,
-$A$'s learning rate times $4$, LoRA+ at ratio $16$, and $A_0$ scaled by $0.25$)
-all stay collapsed, at median cosine $0.956$ to $0.999$, while the independent
-counterparts of the two changes expected to move $A$ furthest stay at $0.047$
-and $0.048$.
+We also fixed seven changes to training in advance: the learning rate divided
+or multiplied by $3$, one or four epochs, the learning rate of $A$ times $4$,
+LoRA+ at ratio $16$ and $A_0$ scaled by $0.25$. All seven stay collapsed, at
+median cosine $0.956$ to $0.999$. The independent counterparts of the two
+changes expected to move $A$ furthest stay at $0.047$ and $0.048$.
 
 A shared seed is not the only route into the regime.
 PiSSA~\citep{meng2024pissa} initialises $A$ from the principal singular
-vectors of the base weight, which do not depend on the seed: four PiSSA
+vectors of the base weight, which do not depend on the seed. Four PiSSA
 adapters trained with the seeds of an independent cohort sit at median cosine
-$0.999$.
+$0.999$, as the last point of Figure~\ref{fig:collapse}d shows.
 
-\subsection{Routes into the regime in practice}\label{subsec:routes}
+\subsection{Library defaults and continued training also collapse a cohort}\label{subsec:routes}
 
-\paragraph{Library defaults.} We fine-tuned Llama-3.2-1B-Instruct on GSM8K
-and on Alpaca with Unsloth (2026.5.2) and with LLaMA-Factory (0.9.5) at their
-default settings, twice per task in separate processes. Within each library
-the initial $A$ is identical across tasks and runs, and after $50$ steps the two
-tasks' adapters remain at median cosine $0.9996$ and $0.9994$
-(\S\ref{subsec:libraries} gives the reason from the source code).
+We fine-tuned Llama-3.2-1B-Instruct on GSM8K and on Alpaca with Unsloth
+(2026.5.2) and with LLaMA-Factory (0.9.5) at their default settings. Each task
+was trained twice per library, in separate processes. Within each library the
+initial $A$ is identical across tasks and runs. After $50$ steps the adapters
+of the two tasks remain at median cosine $0.9996$ and $0.9994$.
+Section~\ref{subsec:libraries} gives the reason from the source code.
 
-\paragraph{Continued training.} A common way to build several task adapters is
-to start each from an adapter that already exists. We initialised four task
-adapters from the $A$ and $B$ of one existing adapter (a Dolly instruction
-adapter) and trained each with its own seed. The cohort is collapsed (median
-cosine $0.997$), and adapter-only RegMean at $\lambda = 10^{-6}$ leaves a
-worst-task excess of $1.49$ nats, against $0.071$ on an independent cohort.
+A common way to build several task adapters is to start each from an adapter
+that already exists. We initialised four task adapters from the $A$ and $B$ of
+one existing adapter (a Dolly instruction adapter) and trained each with its
+own seed. The cohort is collapsed (median cosine $0.997$). Adapter-only
+RegMean at $\lambda = 10^{-6}$ leaves a worst-task excess of $1.49$ nats on
+it, against $0.071$ on an independent cohort.
 
-\paragraph{Other parameterisations and a vision model.} Weight-decomposed LoRA
-(DoRA) keeps a LoRA-style $A$, and a shared seed collapses it in the same way:
-median cosine $0.995$ against $0.047$ on Llama-3.1-8B (geometry only).
-Rank-stabilised LoRA changes only the scaling, so it collapses identically.
-Rank-$16$ adapters on CLIP ViT-B/32 sit at median cosine $0.96$ in shared
-cohorts and $0.11$ in independent ones (\S\ref{subsec:beyond}).
+Weight-decomposed LoRA (DoRA) keeps a LoRA-style $A$. A shared seed collapses
+it in the same way: median cosine $0.995$ against $0.047$ on Llama-3.1-8B
+(geometry only). Rank-stabilised LoRA changes only the scaling, so it
+collapses identically. Rank-$16$ adapters on CLIP ViT-B/32 sit at median
+cosine $0.96$ in shared cohorts and $0.11$ in independent ones
+(Section~\ref{subsec:beyond}).

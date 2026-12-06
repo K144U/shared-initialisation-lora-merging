@@ -1,56 +1,58 @@
-\paragraph{How the evidence was produced.} The collapse itself was found after
-the fact, in an audit of the code behind our earlier
-preprint~\citep{pathak2026rd}, and every test of it since was registered
-first. For each test, the prediction, the decision rule and the consequence of
-each outcome were committed before the compute it governs was run. Many
-predictions failed, among them the prediction that WUDI's optimiser would
-protect it and the four predictions about factor-wise merges; Table~\ref{tab:failed}
-lists them. The second evaluation (Appendix~\ref{app:second}) is governed by
-\texttt{notes/prereg\_twosided\_2026-12-02.md}, whose deviations section
-records, with dates, every change made before the runs it affected.
-[TO CONFIRM: add its rows to Table~\ref{tab:commits} once the public
-repository is updated.]
+\subsection{How the evidence was produced}
 
-Every confirmatory test in this paper is governed by a registration document
-committed to version control before the compute it governs was run. Each
-document states the predictions, the decision rule, and the consequence text
-for every possible outcome, including the outcomes that would cost us a claim.
-Thresholds were never moved after data were seen, and analyzers refuse to
-report until every run they need has finished. Analyses that were not registered,
-such as the seed follow-ups of the precision check, are labelled as such in
-the text; their plans were committed before they ran.
+The collapse itself was found after the fact, in an audit of our own merging
+code. Every test of it since was registered first. For each test, the
+prediction, the decision rule and the consequence of each outcome were
+committed before the compute it governs was run. Many predictions failed.
+Among them are the prediction that WUDI's optimiser would protect it and the
+four predictions about factor-wise merges. Table~\ref{tab:failed} lists them.
+The second evaluation (Appendix~\ref{app:second}) is governed by
+\texttt{notes/prereg\_twosided\_2026-12-02.md}. Its deviations section
+records, with dates, every change made before the runs it affected.
+
+\subsection{The commit trail}
+
+Every confirmatory test in this paper is governed by a registration document.
+Each document was committed to version control before the compute it governs
+was run. It states the predictions, the decision rule and the consequence for
+every possible outcome, including the outcomes that would cost us a claim.
+Thresholds were never moved after data were seen. The analysis scripts refuse
+to report until every run they need has finished. Analyses that were not
+registered, such as the seed follow-ups of the precision check, are labelled
+as such in the text. Their plans were committed before they ran.
 
 The registration documents are the files \texttt{notes/prereg\_*.md} of the
-public repository, at \url{\repourl}; the August ones are also in
-\texttt{paper/prereg/}. The precision check's rule and result,
-\texttt{notes/check\_solve\_precision\_2026-10-24.md} and its
-\texttt{\_result} companion, are reachable at the commits in its row, and the
-note that governs the two re-runs,
-\texttt{notes/rerun\_lost\_cells\_2026-10-26.md}, at the commits in theirs.
-Table~\ref{tab:commits} gives, for each registration this paper relies on, the
-commit that fixed its rules, the commit that added the generator or
-implementation, and the commit that added the result. A reader can check any
-row with
+public repository at \url{\repourl}. The August ones are also in
+\texttt{paper/prereg/}. The rule and the result of the precision check are in
+\nolinkurl{notes/check_solve_precision_2026-10-24.md} and its
+\texttt{\_result} companion, reachable at the commits in its row. The note
+that governs the two re-runs, \nolinkurl{notes/rerun_lost_cells_2026-10-26.md},
+is reachable at the commits in theirs.
+
+Table~\ref{tab:commits} gives three commits for each registration this paper
+relies on. The first fixed its rules, the second added the generator or
+implementation and the third added the result. A reader can check any row
+with
 \begin{center}
 \texttt{git merge-base -{}-is-ancestor <rules> <result>}
 \end{center}
 which exits zero exactly when the rules commit precedes the result. The hashes
-are those of the public repository, whose history is filtered to remove
-private correspondence and large build artifacts and to replace the names of
-our compute account and host wherever they occur; that replacement changes
-one line in each of the October registrations and no number. Filtering
-rewrites hashes but not the order of commits, which is what the check depends
-on. Hashes cited inside the registration documents themselves are those of
-our working repository at the time and do not resolve publicly; we leave them
-unedited, since an unedited document is the point.
+are those of the public repository. Its history is filtered in three ways: it
+drops private correspondence, it drops large build artifacts and it replaces
+the names of our compute account and host wherever they occur. That
+replacement changes one line in each of the October registrations and no
+number. Filtering rewrites hashes but not the order of commits, which is what
+the check depends on. Hashes cited inside the registration documents
+themselves are those of our working repository at the time. They do not
+resolve publicly. We leave them unedited, since an unedited document is the
+point.
 
 \begin{table}[h]
 \centering
 \small
-\caption{Commit trail for the registrations behind this paper, in the public
-repository's hash space.}
+\caption{Commit trail of the registrations, in the public repository.}
 \label{tab:commits}
-\begin{tabular}{p{5.2cm}llp{2.2cm}l}
+\begin{tabular}{p{4.7cm}lp{1.9cm}p{2.2cm}l}
 \toprule
 registration & section & rules & generator & result \\
 \midrule
@@ -84,57 +86,73 @@ truncation and the heuristics' lean & Appendix~\ref{app:lean} & \texttt{fff1699}
 all four tasks & \S\ref{subsec:beyond} & \texttt{fff1699} & \texttt{76353d5} & \texttt{3672064} \\
 solve precision (float64) & Appendix~\ref{app:precision} & \texttt{9830e06} & \texttt{98ea4cc}, \texttt{dc65838} & \texttt{0e4a322} \\
 \quad rebuild of the failing merge & Appendix~\ref{app:precision} & \texttt{0e4a322} & \texttt{6d436cf} & \texttt{58d5275} \\
+\addlinespace
+second evaluation & Appendix~\ref{app:second} & \texttt{@71fdcd3@} & \texttt{@8a8aadd@} & \texttt{@7552d1d@} \\
+\quad deviations before any unit & Appendix~\ref{app:second} & \texttt{@e16ef7e@}, \texttt{@9be6b1f@}, \texttt{@a74dbc3@} & \texttt{@a74dbc3@} & \texttt{@7552d1d@} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The amendment row records one error. Adapter-only RegMean was described
-as using the Gram $\sum_t A_t^\top A_t$, but a missing hook made every earlier
-run fall back to $\sum_t \Delta_t^\top\Delta_t$. We found this, registered an
-amendment before any affected run started, fixed the hook and re-ran the results
-under their original rules; both registered predictions still hold, and every
-adapter-only RegMean number in this paper uses the described Gram.
+\subsection{Notes on individual rows}
 
-The two re-run rows record a loss. The per-run files of the test with three
-shared cohorts and of the downstream accuracy test were lost in October 2026,
-before we had committed them, when the cluster directory that held them was
-emptied. Their numbers survived only in an earlier draft of this manuscript in
-the public repository. We committed a note that fixed what we would report,
-re-ran all $88$ runs under the original registrations and analyzers, and
-committed the results. Both tests reach the same verdict as before. The
-re-run's base-model scores equal, bit for bit, those that earlier runs
-computed from the same adapters, so its inputs are unchanged. Its values
-moved. The ratios of shared to independent at $\lambda = 0$ are
-$4.3$, $66$, $9.4$ and $2.5$, against $4.4$, $76$, $10.8$ and $2.8$ in the
-lost run. Accuracies agree within $0.024$ except on the shared cohort at
-$\lambda = 0$, where they differ by up to $0.106$ (Yi, GSM8K); two evaluations
-of one identical merge differ by $0.022$. Two HumanEval comparisons that
-passed before now miss their noise thresholds, by $0.001$ and $0.005$, which does not
-change the outcome. Because the unregularised encoder on shared cohorts
-depends on the random stream (Appendix~\ref{app:precision}), we drew the re-run's
-cohorts twice more, in an unregistered follow-up whose reading was committed
-before it ran (Table~\ref{tab:appC-sweep}). On Llama and Qwen the lost
-values lie within the spread of these draws. On Mistral and Yi they do not,
-and because the lost files are gone we cannot establish why.
+The amendment row records one error. Adapter-only RegMean was described as
+using the Gram $\sum_t A_t^\top A_t$. A missing hook, however, made every
+earlier run fall back to $\sum_t \Delta_t^\top\Delta_t$. We found this and
+registered an amendment before any affected run started. We then fixed the
+hook and re-ran the results under their original rules. Both registered
+predictions still hold. Every adapter-only RegMean number in this paper uses
+the described Gram.
 
-Three rows of the October block need a word. The seven October registrations
-share one rules commit, made before any of their code. The calibration
-amendment changed how the constants of the scalar law were to be computed
-before they were computed, and the constants were committed before any of the
-cohorts they predict existed. The WUDI generator was corrected once, to
-evaluate the registered loss from the adapter factors rather than densely,
-before any WUDI run finished, as the campaign log records; the two forms agree
-in value and gradient. The
-prevalence re-read adds its script and its result in one commit, after the
-rules that required it. In the precision row the second generator commit fixes
-a first run that compared two different truncation algorithms; that run was
-void, and the result comes from the corrected one. The rebuild row's rules
-commit is the precision result itself, which wrote the rebuild plan before any
-rebuild run was generated.
+The two re-run rows record a loss. The per-run files of two tests were lost
+in October 2026, before we had committed them, when the cluster directory that
+held them was emptied. The tests were the one with three shared cohorts and
+the downstream accuracy test. Their numbers survived only in an earlier draft
+of this manuscript in the public repository. We committed a note that fixed
+what we would report. We then re-ran all $88$ runs under the original
+registrations and analysis scripts and committed the results. Both tests reach
+the same verdict as before. The re-run's base-model scores equal, bit for bit,
+those that earlier runs computed from the same adapters, so its inputs are
+unchanged. Its values moved. The ratios of shared to independent at
+$\lambda = 0$ are $4.3$, $66$, $9.4$ and $2.5$, against $4.4$, $76$, $10.8$
+and $2.8$ in the lost run. Accuracies agree within $0.024$ except on the
+shared cohort at $\lambda = 0$. There they differ by up to $0.106$ (Yi,
+GSM8K); two evaluations of one identical merge differ by $0.022$. Two
+HumanEval comparisons that passed before now miss their noise thresholds, by
+$0.001$ and $0.005$. This does not change the outcome. The unregularised
+encoder on shared cohorts depends on the random stream
+(Appendix~\ref{app:precision}). We therefore drew the re-run's cohorts twice
+more, in an unregistered follow-up whose reading was committed before it ran
+(Table~\ref{tab:appC-sweep}). On Llama and Qwen the lost values lie within the
+spread of these draws. On Mistral and Yi they do not. Because the lost files
+are gone we cannot establish why.
 
-\paragraph{Predictions that failed.} Table~\ref{tab:failed} lists every
-registered prediction that did not hold, with its outcome and where it is
-reported. The first four changed what the paper claims.
+Several rows of the October block need a word. The seven October
+registrations share one rules commit, made before any of their code. The
+calibration amendment changed how the constants of the scalar law were to be
+computed. It did so before they were computed. The constants were committed
+before any of the cohorts they predict existed. The WUDI generator was
+corrected once, before any WUDI run finished, as the campaign log records. The
+correction evaluates the registered loss from the adapter factors instead of
+from dense matrices; the two forms agree in value and gradient. The prevalence
+re-read adds its script and its result in one commit, after the rules that
+required it. In the precision row the second generator commit fixes a first
+run that compared two different truncation algorithms. That run was void and
+the result comes from the corrected one. The rules commit of the rebuild row
+is the precision result itself. It wrote the rebuild plan before any rebuild
+run was generated.
+
+The second evaluation has one row for its registration and one for its
+deviations. Each deviation was committed before any unit of the evaluation
+finished; the units that had started were run again from the beginning. The
+generator commit is also the last deviation. It changed how answers are
+batched during generation and was checked to give, for every prompt, the
+answer that the prompt gets when run alone.
+
+\subsection{Predictions that failed}
+
+Table~\ref{tab:failed} lists every registered prediction that did not hold,
+with its outcome and where it is reported. The first four changed what the
+paper claims.
 
 \begin{table}[htbp]
 \centering
@@ -144,7 +162,7 @@ reported. The first four changed what the paper claims.
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X
                 >{\raggedright\arraybackslash}X
-                >{\raggedright\arraybackslash}p{1.9cm}}
+                >{\raggedright\arraybackslash}p{2.2cm}}
 \toprule
 prediction & outcome & reported in \\
 \midrule

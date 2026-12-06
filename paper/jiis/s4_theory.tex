@@ -1,22 +1,26 @@
 Section~\ref{sec:collapse} measured a rise of four orders of magnitude in
-$\kappa(\bar H)$ and a ten-fold rise in the interpolator's norm. This section
-derives both from one assumption, that each adapter's $A$ factor is a small
-displacement of a common start, tests the derivation against the adapters,
-and tests a scalar law derived from it on training regimes the law was not
-calibrated on.
+$\kappa(\bar H)$ and a ten-fold rise in the size of the interpolator. This
+section derives both from one assumption: the $A$ factor of each adapter is a
+small displacement of a common start. We then test the derivation against the
+adapters. Finally we test a scalar law derived from it on training regimes
+that the law was not calibrated on.
 
-\paragraph{Set-up.} In a shared cohort, $A_t = A_0 + E_t$. Let
-$W_0 \in \R^{d\times r}$ be an orthonormal basis of the row space of $A_0$ and
-$P_\perp = I - W_0 W_0^\top$. Whenever $W_0^\top A_t^\top$ is invertible, the
-row space $V_t$ of $A_t$ is exactly the graph of a \emph{tilt}
+\subsection{A first-order expansion}\label{subsec:expansion}
+
+In a shared cohort $A_t = A_0 + E_t$, where $E_t$ is the displacement that
+training adds. Let $W_0 \in \R^{d\times r}$ be an orthonormal basis of the row
+space of $A_0$ and $P_\perp = I - W_0 W_0^\top$. Whenever $W_0^\top A_t^\top$
+is invertible, the row space $V_t$ of $A_t$ is exactly the graph of a
+\emph{tilt}
 \begin{equation}\label{eq:tilt}
   X_t \;=\; P_\perp A_t^\top \bigl(W_0^\top A_t^\top\bigr)^{-1} \in \R^{d\times r},
-  \qquad V_t = \operatorname{col}(W_0 + X_t),
+  \qquad V_t = \operatorname{col}(W_0 + X_t).
 \end{equation}
-the principal angles between $V_t$ and the starting subspace satisfy
-$\tan\theta_i = \sigma_i(X_t)$, and $\|X_t\| \lesssim \|E_t\| /
-\sigma_{\min}(A_0)$. Write $D_t = \Delta W_t$ for the task updates and
-$M_t = D_t(W_0 + X_t)$ for their action on the tilted bases.
+The principal angles between $V_t$ and the starting subspace satisfy
+$\tan\theta_i = \sigma_i(X_t)$. The size of the tilt is bounded by
+$\|X_t\| \lesssim \|E_t\| / \sigma_{\min}(A_0)$. We write $D_t = \Delta W_t$
+for the task updates and $M_t = D_t(W_0 + X_t)$ for their action on the tilted
+bases.
 
 \begin{proposition}[First-order conditioning of a shared cohort]
 \label{prop:drift}
@@ -34,68 +38,70 @@ centred tilts and $\Sigma_X = \tfrac1T Y Y^\top$. To leading order in the tilt,
 \end{enumerate}
 \end{proposition}
 
-The derivation (Supplement, Appendix~\ref{S-app:theory}) expands each projector
-to second order in $X_t$ and takes the Schur complement of $\bar H$ on the
-orthogonal complement of the starting subspace. In words: the subspaces share
-$r$ directions almost exactly, those directions are well conditioned, and
-everything else a merge must resolve lives in the small differences between the
-tilts. The condition number is set by the \emph{smallest} singular value of the
-spread of the displacements, not by their size. On synthetic cohorts with the
-measured displacement of $13\%$, isotropic displacements give
-$\kappa \approx 5\times10^{2}$ and low-rank ones $10^{5}$ to $10^{6}$, so the
-measured $10^{4}$ to $10^{5}$ means that training displaces the adapters very
-unevenly.
+The derivation (Appendix~\ref{S-app:theory} of the supplement) expands each
+projector to second order in $X_t$. It then takes the Schur complement of
+$\bar H$ on the orthogonal complement of the starting subspace. In words: the
+subspaces share $r$ directions almost exactly. Those directions are well
+conditioned. Everything else a merge must resolve lives in the small
+differences between the tilts. The condition number is therefore set by the
+\emph{smallest} singular value of the spread of the displacements, not by
+their size. On synthetic cohorts with the measured displacement of $13\%$,
+isotropic displacements give $\kappa \approx 5\times10^{2}$ and low-rank ones
+give $10^{5}$ to $10^{6}$. The measured $10^{4}$ to $10^{5}$ therefore means
+that training displaces the adapters very unevenly.
+
+\subsection{The expansion matches the exact values and predicts new cohorts}\label{subsec:theorytests}
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{nc/figures/fig2_theory.pdf}
-\caption{The first-order theory against exact values. \textbf{(a)} All $64$
-eigenvalues of $\bar H$ for one layer of a Llama-3.1-8B cohort. On the shared
-cohort, $16$ sit at $1$ and the other $48$ follow the eigenvalues of
-$\Sigma_X$ that Proposition~\ref{prop:drift} predicts (line); on the
-independent cohort all $64$ sit near $1/T$. \textbf{(b, c)} The displacements
-of a shared cohort rescaled by $s$; lines have the fitted slopes, and the dashed
-line in (c) is the rival $s^{-2}$ form. \textbf{(d)} Predicted over exact
-$\kappa(\bar H)$ in $21$ configurations: four training checkpoints, twelve
-shared cohorts and five task counts and ranks.}
+\caption{The first-order theory against exact values.}
 \label{fig:theory}
 \end{figure}
 
-\paragraph{Tests.} We registered five predictions before computing any of the
-quantities involved, and all five hold (Figure~\ref{fig:theory}). The
-predicted $\kappa(\bar H)$ follows the exact spectrum across all $48$ small
-eigenvalues, not only the smallest. It equals the exact value at four
-checkpoints of training on a cohort whose $A_0$ was saved, and, in a version
-that takes the cohort's consensus subspace as $W_0$ and needs no saved start,
-on all twelve shared cohorts and five task-count and rank configurations:
-across the $21$ configurations the ratio lies between $0.9990$ and $1.0005$.
+We registered five predictions before computing any of the quantities
+involved. All five hold, as Figure~\ref{fig:theory} shows. Panel (a) gives all
+$64$ eigenvalues of $\bar H$ for one layer of a Llama-3.1-8B cohort. On the
+shared cohort $16$ sit at $1$. The other $48$ follow the eigenvalues of
+$\Sigma_X$ that Proposition~\ref{prop:drift} predicts (line). On the
+independent cohort all $64$ sit near $1/T$. The predicted $\kappa(\bar H)$
+thus follows the exact spectrum across all $48$ small eigenvalues, not only
+the smallest. Panel (d) gives predicted over exact $\kappa(\bar H)$ in $21$
+configurations. The prediction equals the exact value at four checkpoints of
+training on a cohort whose $A_0$ was saved. A version that takes the
+consensus subspace of the cohort as $W_0$ needs no saved start. It matches on
+all twelve shared cohorts and on five task-count and rank configurations.
+Across the $21$ configurations the ratio lies between $0.9990$ and $1.0005$.
 This agreement checks that a second-order expansion is accurate at the
-measured tilts; it is not an independent prediction. The evidence for the
-orders in item~3 is the rescaling test: over five factors $s$ from $0.05$ to
-$1$, the exact log-log slopes are $-2.00$ for $\kappa$ and $-1.01$ for the
-amplification, inside the registered bands $[-2.2, -1.8]$ and
-$[-1.2, -0.8]$, which exclude the rival $s^{-2}$ form for the amplification.
-During training both quantities fall as the adapters drift, $\kappa$ from
-$2.7\times10^{4}$ to $1.1\times10^{4}$ and the amplification from $61$ to $44$.
+measured tilts; it is not an independent prediction.
 
-\paragraph{Out of sample.} Item~3 implies a scalar law,
-$\kappa(\bar H) \approx C_\kappa / t^2$ and amplification $\approx C_a / t$,
-where $t$ is the median spectral norm of the tilt. We fixed $C_\kappa$ and
-$C_a$ on four shared Llama-3.1-8B cohorts and committed them before training
-the seven cohorts of \S\ref{subsec:tr}, which with a baseline cohort give eight
-test cohorts. The law predicts $\kappa$ within a factor of $2$ on all eight,
-over a range from $1.2\times10^{3}$ to $5.5\times10^{4}$ (threshold: six of
-eight), and the amplification within $1.25$ on seven (threshold: seven). The
-one miss is the cohort whose $A_0$ was scaled by $0.25$: its amplification is
-$7.5$ against a predicted $13.7$, and on it adapter-only RegMean leaves an
-excess of only $0.022$ nats, while a cohort with the same $\kappa$ and an
-amplification of $15.9$ leaves $0.34$. To reach the $\kappa$ of independent
-cohorts, $1.55$, would take a tilt $27$ times the largest any regime produced.
-The claim is limited to one base model and to changes of training that keep a
-shared start.
+Panels (b) and (c) test the orders in item~3. They rescale the displacements
+of a shared cohort by a factor $s$. Over five factors from $0.05$ to $1$, the
+exact log-log slopes are $-2.00$ for $\kappa$ and $-1.01$ for the
+amplification. Both lie inside the registered bands $[-2.2, -1.8]$ and
+$[-1.2, -0.8]$. The band for the amplification excludes the rival $s^{-2}$
+form, which panel (c) shows dashed. During training both quantities fall as
+the adapters drift: $\kappa$ from $2.7\times10^{4}$ to $1.1\times10^{4}$ and
+the amplification from $61$ to $44$.
 
-\paragraph{Scope.} The proposition is a leading-order expansion checked
-numerically, not a bound with explicit constants, and it describes the shared
-regime only; in the independent regime the amplification equals $T$ by a
-separate identity. It explains the conditioning a solver would face. Whether a
-given solver faces it is the question of \S\ref{sec:merging}.
+Item~3 implies a scalar law, $\kappa(\bar H) \approx C_\kappa / t^2$ and
+amplification $\approx C_a / t$, where $t$ is the median spectral norm of the
+tilt. We fixed $C_\kappa$ and $C_a$ on four shared Llama-3.1-8B cohorts. We
+committed them before training the seven cohorts of Section~\ref{subsec:tr},
+which with a baseline cohort give eight test cohorts. The law predicts
+$\kappa$ within a factor of $2$ on all eight, over a range from
+$1.2\times10^{3}$ to $5.5\times10^{4}$ (threshold: six of eight). It predicts
+the amplification within a factor of $1.25$ on seven (threshold: seven). The
+one miss is the cohort whose $A_0$ was scaled by $0.25$. Its amplification is
+$7.5$ against a predicted $13.7$. On it adapter-only RegMean leaves an excess
+of only $0.022$ nats, while a cohort with the same $\kappa$ and an
+amplification of $15.9$ leaves $0.34$. Reaching the $\kappa$ of independent
+cohorts, $1.55$, would take a tilt $27$ times the largest that any regime
+produced. The claim is limited to one base model and to changes of training
+that keep a shared start.
+
+The proposition is a leading-order expansion checked numerically, not a bound
+with explicit constants. It describes the shared regime only; in the
+independent regime the amplification equals $T$ by a separate identity. It
+explains the conditioning that a solver would face. Section~\ref{sec:merging}
+asks which solvers face it.

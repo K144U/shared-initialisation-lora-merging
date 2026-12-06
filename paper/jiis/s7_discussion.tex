@@ -1,79 +1,85 @@
+\subsection{What to do in practice}\label{subsec:practice}
+
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.92\textwidth]{nc/figures/fig_decision.pdf}
-\caption{What to do before merging a LoRA cohort. The audit is
-Algorithm~\ref{alg:audit}, and $0.9$ is its threshold for a collapsed cohort.
-Only merges on the path to the right are affected by a shared
-initialisation.}
+\includegraphics[width=0.82\textwidth]{nc/figures/fig_decision.pdf}
+\caption{What to do before merging a LoRA cohort.}
 \label{fig:decision}
 \end{figure}
 
-\paragraph{What to do in practice.} The results reduce to three cases
-(Figure~\ref{fig:decision}).
+Figure~\ref{fig:decision} reduces the results to three cases. Its audit is
+Algorithm~\ref{alg:audit}, with $0.9$ as the threshold for a collapsed
+cohort. Only merges on the path to the right are affected by a shared
+initialisation.
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
 \item Merges that average or sparsify the updates, with or without aligning
-  them first, and solvers whose matrix is built from data or is diagonal, do
-  not depend on the initialisation. No action is needed. Averaging with equal
-  weights is a strong default: in our evaluation it was within $3$ GSM8K
-  points of the best of $20$ rules.
-\item Merges that solve a least-squares problem built from the adapters alone,
-  such as adapter-only RegMean, WUDI-Merging and our encoder, need the audit
-  first. On a collapsed cohort, add an isotropic ridge to the closed-form
-  solvers, start near $\lambda = 0.01$ and sweep it on held-out data, and do
-  not rely on RegMean's shipped $\alpha$. We found no repair for WUDI as
-  published: running it ten times longer made it worse on three bases. On
-  public cohorts these solvers also fail for other reasons
-  (\S\ref{subsec:rule}), so their output needs checking in any case.
+  them first, do not depend on the initialisation. Neither do solvers whose
+  matrix is built from data or is diagonal. No action is needed. Averaging
+  with equal weights is a strong default: in our evaluation it was within $3$
+  GSM8K points of the best of $20$ rules.
+\item Merges that solve a least-squares problem built from the adapters
+  alone need the audit first. Examples are adapter-only RegMean, WUDI-Merging
+  and our encoder. On a collapsed cohort we recommend adding an isotropic
+  ridge to the closed-form solvers. A good start is $\lambda = 0.01$, swept on
+  held-out data; RegMean's shipped $\alpha$ is too weak. We found no repair
+  for WUDI as published: running it ten times longer made it worse on three
+  bases. On public cohorts these solvers also fail for other reasons
+  (Section~\ref{subsec:rule}), so their output needs checking in any case.
 \item Merges that combine the $A$ and $B$ factors separately, such as PEFT's
-  \texttt{add\_\allowbreak weighted\_\allowbreak adapter} and LoraHub, are not equivalent to averaging
-  even on a shared cohort, and at weight $1$ PEFT's \texttt{dare\_ties} broke
-  on shared cohorts. Compare them with averaging before use.
+  \texttt{add\_\allowbreak weighted\_\allowbreak adapter} and LoraHub, are not
+  equivalent to averaging even on a shared cohort. At weight $1$, PEFT's
+  \texttt{dare\_ties} broke on shared cohorts. We recommend comparing them
+  with averaging before use.
 \end{itemize}
-Adapters are collapsed in several common situations: several tasks fine-tuned
-with Unsloth or LLaMA-Factory at default settings, tasks each trained on from
-one existing adapter, and PiSSA, OLoRA or MiLoRA initialisation, whatever the
-seeds. Designs that share $A$ deliberately, such as HydraLoRA or federated
-LoRA with a frozen or shared $A$, are collapsed by construction. A different
-seed per task avoids only the first case.
+Adapters are collapsed in several common situations. Several tasks
+fine-tuned with Unsloth or LLaMA-Factory at default settings form a collapsed
+cohort. So do tasks each trained on from one existing adapter. PiSSA, OLoRA
+and MiLoRA initialisation collapse a cohort whatever the seeds. Designs that
+share $A$ deliberately, such as HydraLoRA or federated LoRA with a frozen or
+shared $A$, are collapsed by construction. A different seed per task avoids
+only the first case.
 
-\paragraph{What we cannot explain.} On CLIP ViT-B/32, published WUDI merges
+\subsection{What we cannot explain}\label{subsec:unexplained}
+
+Four results remain unexplained. On CLIP ViT-B/32, published WUDI merges
 shared cohorts better than independent ones, the opposite of its behaviour on
 language models. PEFT's \texttt{dare\_ties} fails on shared cohorts on three
 bases. Scaling the initial $A$ by $0.25$ leaves a cohort collapsed, yet
-adapter-only RegMean then does less damage than on an independent cohort, at
-the same $\kappa(\bar H)$ as a cohort where it does a great deal of damage
-(\S\ref{sec:theory}); this points to the amplification rather than the
-condition number as what a solver responds to, but it rests on two cohorts.
-Solver failures on public cohorts are unexplained too.
+adapter-only RegMean then does less damage than on an independent cohort. It
+does so at the same $\kappa(\bar H)$ as a cohort where it does a great deal of
+damage (Section~\ref{sec:theory}). This points to the amplification, not the
+condition number, as what a solver responds to, but it rests on two cohorts.
+Finally, the solver failures on public cohorts are unexplained too.
+Table~\ref{S-tab:failed} of the supplement lists every registered prediction
+that failed.
 
-\paragraph{Relation to our earlier work.} An earlier
-preprint~\citep{pathak2026rd} reported that our closed-form encoder had the
-lowest worst-task loss of ten methods. That advantage came from the shared
-initialisation of its cohorts, and we withdraw the claim, together with its
-claim that worst-task NLL tracks the downstream ranking of methods. The
-registered predictions that failed, here and in the preprint, are listed in
-the supplement (Table~\ref{S-tab:failed}).
+\subsection{Limitations}\label{subsec:limitations}
 
-\paragraph{Limitations.} The controlled experiments use four base models of 7
-to 9 billion parameters and four tasks, and the translation adapter did not
-learn its task (it is matched across the two kinds of cohort). Several adapters
-do not beat their base model on their own benchmark (the GSM8K adapter on three
-of four bases), so no merge we ran clearly beats the base model on GSM8K, and
-our results concern which merges break, not which merges gain. The seed
-ablation, the task-count and rank sweep and the out-of-sample test of the
-scalar law use one base. The vision replication uses one model, and DoRA was
-measured in geometry only. Several results come from the first evaluation
-only (Table~\ref{tab:exposure}), and the ridge $\lambda^\star$ selected there
-was chosen on the evaluation sets it was scored on, so gains reported for a
-tuned ridge are optimistic; the second evaluation selects every scale on a
-separate half. In the first evaluation the shared cohorts, and only they, had
-seen about $13\%$ of the Alpaca and $11\%$ of the Magicoder evaluation
-prompts in training, an advantage that works against our findings; the second
-evaluation removes those prompts. Even with $1024$ new tokens, some damaged
-merges still ran past the limit on more than $5\%$ of GSM8K answers ($54$ of
-$532$ GSM8K runs); the base models, the adapters and averaging never did. The value
-of $\kappa(\bar H)$ depends on the projector model of curvature, while the
-principal cosines, which the audit uses, do not. The library reading is of
-pinned versions, and defaults can change. Finally, most collapsed public
-cohorts are versions of one model rather than tasks one would merge
-(\S\ref{subsec:public}).
+The controlled experiments use four base models of 7 to 9 billion parameters
+and four tasks. The translation adapter did not learn its task; it is matched
+across the two kinds of cohort. Several adapters do not beat their base model
+on their own benchmark, among them the GSM8K adapter on three of four bases.
+No merge we ran therefore clearly beats the base model on GSM8K. Our results
+concern which merges break, not which merges gain. The seed ablation, the
+task-count and rank sweep and the out-of-sample test of the scalar law use one
+base. The vision replication uses one model. DoRA was measured in geometry
+only.
+
+Several results come from the first evaluation only, as
+Table~\ref{tab:exposure} marks. The ridge $\lambda^\star$ selected there was
+chosen on the same evaluation sets it was scored on, so gains reported for a
+tuned ridge are optimistic. The second evaluation selects every scale on a
+separate half. In the first evaluation only the shared cohorts had
+seen about $13\%$ of the Alpaca and $11\%$ of the Magicoder evaluation prompts
+in training. That advantage works against our findings. The second evaluation
+removes those prompts. Even with $1024$ new tokens, $94$ of $532$ GSM8K runs
+had more than $5\%$ of their answers cut, all of them merges. Forty of these
+are broken merges that score at most $0.10$. The other $54$ score higher and
+fail a check we had registered. The base models and the adapters were cut on
+at most $1.4\%$ of answers. Averaging was never cut on more than $5\%$.
+
+The value of $\kappa(\bar H)$ depends on the projector model of curvature;
+the principal cosines, which the audit uses, do not. The library reading is of
+pinned versions. Defaults can change. Finally, most collapsed public cohorts
+are versions of one model, not tasks one would merge
+(Section~\ref{subsec:public}).

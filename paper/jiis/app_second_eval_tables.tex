@@ -2,7 +2,7 @@
 \begin{table}[tbp]
 \centering
 \small
-\caption{The predictions registered for the second evaluation and their outcome, as the analysis script decided them.}
+\caption{The predictions registered for the second evaluation.}
 \label{tab:second-decisions}
 \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}Xl}
 \toprule
@@ -11,7 +11,7 @@
 F1 & PEFT \texttt{linear} at $c=1$ equals the dense mean on shared cohorts (within 0.02 nats in 11 of 12) & fails \\
 F2 & PEFT \texttt{linear} is worse on independent cohorts by $\ge 0.05$ nats on 3 of 4 bases, with less than half that gap for the product mean & fails \\
 F3 & at least 4 of the 5 PEFT rules are worse on independent cohorts on 3 of 4 bases & fails \\
-F4 & on independent cohorts PEFT \texttt{linear} is $\ge 5$ GSM8K points below averaging on 3 of 4 bases, and within 3 on shared cohorts & fails \\
+F4 & on independent cohorts PEFT \texttt{linear} is $\ge 5$ GSM8K points below averaging on 3 of 4 bases and within 3 on shared cohorts & fails \\
 W1 & dense published WUDI is $\ge 10$ GSM8K points lower on shared cohorts on 3 of 4 bases & holds \\
 W2 & the dense plain sum differs by less than 10 points on 3 of 4 bases & holds \\
 S1 & with 1024 tokens at most 5\% of answers are cut in every run above 0.10 & fails \\
@@ -23,7 +23,7 @@ S2 & on independent cohorts rank-16 WUDI never beats averaging by more than 3 po
 \begin{table}[tbp]
 \centering
 \scriptsize
-\caption{Worst-task NLL excess (nats) in the second evaluation, on the reporting half (examples 0 to 499), mean over three shared / three independent cohorts, at the selected scale; the last column gives the scales selected (Llama, Mistral, Qwen, Yi; shared cohorts first).}
+\caption{Worst-task NLL excess in the second evaluation.}
 \label{tab:second-nll}
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{lccccccccl}
@@ -58,7 +58,7 @@ PEFT \texttt{magnitude\_prune} & 0.110 & 0.237 & 0.086 & 0.166 & 0.024 & 0.131 &
 \begin{table}[tbp]
 \centering
 \scriptsize
-\caption{GSM8K accuracy in the second evaluation, mean over three shared / three independent cohorts, at the scale each rule selected on held-out examples. Reference rows: the base model and the task's own adapter.}
+\caption{GSM8K accuracy in the second evaluation.}
 \label{tab:second-gsm8k}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccccccc}
@@ -96,7 +96,7 @@ PEFT \texttt{magnitude\_prune} & 0.743 & 0.787 & 0.309 & 0.497 & 0.801 & 0.849 &
 \begin{table}[tbp]
 \centering
 \scriptsize
-\caption{HumanEval accuracy in the second evaluation, mean over three shared / three independent cohorts, at the scale each rule selected on held-out examples. Reference rows: the base model and the task's own adapter.}
+\caption{HumanEval accuracy in the second evaluation.}
 \label{tab:second-humaneval}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccccccc}

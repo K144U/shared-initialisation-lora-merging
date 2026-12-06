@@ -1,57 +1,63 @@
-% Moved verbatim from the Neurocomputing main text (paper/nc/s6_merging.tex) to
-% the JIIS supplement on 2026-12-07, to fit the 25-page limit. Numbers are
-% from the first evaluation (256 new tokens).
+% Moved from the Neurocomputing main text (paper/nc/s6_merging.tex) to the JIIS
+% supplement on 2026-12-07, to fit the 25-page limit, and rewritten in plain
+% style the same day. Numbers are from the first evaluation (256 new tokens).
 
-This appendix keeps three analyses of the first evaluation that the main text summarises in a sentence each. Accuracies here use the first evaluation's limit of $256$ new tokens.
+This appendix keeps three analyses of the first evaluation that the main text
+summarises in a sentence each. Accuracies here use the limit of the first
+evaluation, $256$ new tokens.
 
 \subsection{Where each merge puts its energy}\label{app:energy}
+
+For the other methods the mechanism can be checked without any forward pass,
+because every merge is arithmetic on the adapter factors.
+Figure~\ref{fig:mechanism} shows this check. Each point is one method on one
+base. Filled markers are the shared cohort and open markers the independent
+one. The horizontal axis gives the norm of the merged update relative to the
+mean task update. The vertical axis gives the share of its squared norm in the
+bottom quarter of the spectrum of $\bar H$, the ill-conditioned directions.
+``The same solvers with a ridge'' are adapter-only RegMean at
+$\lambda = 0.13$ and our encoder at $\lambda = 0.05$.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{nc/figures/fig4_mechanism.pdf}
-\caption{Where each merged solution puts its energy, on the four bases. Each
-point is one method on one base; filled markers are the shared cohort, open
-markers the independent one. Horizontal: norm of the merged update relative to
-the mean task update. Vertical: share of its squared norm in the bottom quarter
-of $\bar H$'s spectrum, the ill-conditioned directions. ``The same solvers with
-a ridge'' are adapter-only RegMean at $\lambda = 0.13$ and our encoder at
-$\lambda = 0.05$.}
+\caption{Where each merged solution puts its energy, on the four bases.}
 \label{fig:mechanism}
 \end{figure}
 
-For the other methods the mechanism can be checked without any forward pass,
-because every merge is arithmetic on the adapter factors
-(Figure~\ref{fig:mechanism}). On shared cohorts, every averaging and
-sparsifying merge is at most $2.2$ times the norm of the mean task update.
-It puts almost none of its energy (less than $0.001$) in the bottom quarter
-of $\bar H$'s spectrum. The two unregularised solvers built from the adapter
-factors are $35$ to $57$ times the mean update and put $73$ to $80\%$ of
-their energy there. Among these methods, they are the only ones that
-enter the ill-conditioned directions, and a ridge brings them back down beside
-the heuristics. On independent cohorts every method puts $0.20$ to $0.32$ of
-its energy in the bottom quarter, close to what a direction unrelated to the
-spectrum gives. WUDI is the exception to this picture (main text, \S\ref{subsec:wudi}): it
-is amplified on shared cohorts without concentrating in those directions.
-
+On shared cohorts, every averaging and sparsifying merge is at most $2.2$
+times the norm of the mean task update. It puts almost none of its energy
+(less than $0.001$) in the bottom quarter of the spectrum. The two
+unregularised solvers built from the adapter factors are $35$ to $57$ times
+the mean update. They put $73$ to $80\%$ of their energy there. Among these
+methods they are the only ones that enter the ill-conditioned directions. A
+ridge brings them back down beside the heuristics. On independent cohorts
+every method puts $0.20$ to $0.32$ of its energy in the bottom quarter. This
+is close to what a direction unrelated to the spectrum gives. WUDI is the
+exception to this picture (Section~\ref{subsec:wudi}). It is amplified on
+shared cohorts without concentrating in those directions.
 
 \subsection{Accuracy of every method in the first evaluation}\label{app:firstacc}
 
-Figure~\ref{fig:exposure} shows the downstream accuracy of every method of the first evaluation on shared against independent cohorts. The main text's Table~\ref{tab:exposure} summarises it, and the second evaluation (Appendix~\ref{app:second}) re-scores the methods it covers.
+Figure~\ref{fig:exposure} shows the downstream accuracy of every method of the
+first evaluation, on shared against independent cohorts. Table~\ref{tab:exposure}
+of the main text summarises it. The second evaluation
+(Appendix~\ref{app:second}) scores again the methods it covers. Each point is
+one method on one base model: the mean over three cohorts of each kind, with
+bars of one standard deviation across cohorts. Points on the diagonal are
+unaffected by the initialisation. Every published method shown lies on or near
+it. Adapter-only RegMean at its shipped setting ($\alpha = 0.9$) lies far
+below it. Arrows go from that setting to the same solver with a ridge of
+$\lambda = 0.01$ on the same base. The ridge recovers most of the GSM8K loss
+on three bases but not on Mistral. WUDI is shown in Figure~\ref{fig:wudi} of
+the main text.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{nc/figures/fig5_accuracy.pdf}
-\caption{Downstream accuracy on shared against independent cohorts. Each point
-is one method on one base model, the mean over three cohorts of each kind, with bars
-of one standard deviation across cohorts. Points on the diagonal are unaffected
-by the initialisation. Every published method shown lies on or near it;
-adapter-only RegMean at its shipped setting ($\alpha = 0.9$) lies far below it.
-Arrows go from that setting to the same solver with a ridge of
-$\lambda = 0.01$ on the same base, which recovers most of the GSM8K loss on
-three bases and not on Mistral. WUDI is in the main text, Figure~\ref{fig:wudi}.}
+\caption{Downstream accuracy on shared against independent cohorts.}
 \label{fig:exposure}
 \end{figure}
-
 
 \subsection{Why RegMean's shipped regulariser does not fix it}\label{app:default}
 
@@ -59,31 +65,32 @@ RegMean scales the off-diagonal entries of each Gram by $\alpha$, by default
 $0.9$. Up to an overall factor of $\alpha$ that cancels in the solve, this is
 equivalent to adding $\frac{1-\alpha}{\alpha}\operatorname{diag}(G)$. That is
 a shrinkage whose size is set by the scale of the data, not by the
-conditioning. It was designed for activation Grams, and here we apply it
-outside that use. On the adapter Grams it has the average size of an
-isotropic ridge of $5.8\times10^{-4}$ to $6.8\times10^{-4}$, the same on both
-kinds of cohort to within $0.5\%$ (Figure~\ref{fig:ridge}, bottom row). On
-independent cohorts that amount leaves a condition number of $1.2\times10^{3}$ to
-$1.4\times10^{3}$. On shared cohorts it leaves $6.6\times10^{3}$ to
-$9.1\times10^{3}$, while $\lambda = 0.01$ brings the same layers to about
-$1.5\times10^{2}$. The shipped setting applies the same amount whatever the
-regime. That amount is ample on a separated cohort and an order of magnitude too small
-on a collapsed one, and nothing in the method signals the difference. A user
-can lower $\alpha$; the default does not.
+conditioning. It was designed for activation Grams; here we apply it outside
+that use. On the adapter Grams it has the average size of an isotropic ridge
+of $5.8\times10^{-4}$ to $6.8\times10^{-4}$. This size is the same on both
+kinds of cohort within $0.5\%$, as the bottom row of Figure~\ref{fig:ridge}
+shows. On independent cohorts that amount leaves a condition number of
+$1.2\times10^{3}$ to $1.4\times10^{3}$. On shared cohorts it leaves
+$6.6\times10^{3}$ to $9.1\times10^{3}$. A ridge of $\lambda = 0.01$ brings the
+same layers to about $1.5\times10^{2}$. The shipped setting applies the same
+amount whatever the regime. That amount is ample on a separated cohort and an
+order of magnitude too small on a collapsed one. Nothing in the method signals
+the difference. A user can lower $\alpha$; the default does not.
+
+Figure~\ref{fig:ridge} shows adapter-only RegMean against an added isotropic
+ridge $\lambda$, per base model, on one shared and one independent cohort. The
+top row gives the worst-task NLL excess. Circles mark the selected
+$\lambda^\star$. The point at $\lambda = 10^{-6}$ is not joined to the rest,
+because no grid point lies between. The bottom row gives the condition number
+of the adapter Gram. Stars mark RegMean's shipped $\alpha = 0.9$. They are
+placed at the isotropic ridge of the same average size, $(1-\alpha)/\alpha$
+times the mean diagonal of the Gram (dotted). That size is the same for both
+kinds of cohort. On the shared cohort it leaves a higher condition number than
+an isotropic ridge of that size would.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{nc/figures/fig6_ridge.pdf}
-\caption{Adapter-only RegMean against an added isotropic ridge $\lambda$, per
-base model, on one shared and one independent cohort. \textbf{Top:} worst-task
-NLL excess; circles mark the selected $\lambda^\star$, and the point at
-$\lambda = 10^{-6}$ is not joined to the rest because no grid point lies
-between. \textbf{Bottom:} condition number of the adapter Gram. Stars mark
-RegMean's shipped $\alpha = 0.9$, placed at the isotropic ridge of the same
-average size, $(1-\alpha)/\alpha$ times the mean diagonal of the Gram (dotted). That
-size is the same for both kinds of cohort, and on the shared cohort it
-leaves a higher
-condition number than an isotropic ridge of that size would.}
+\caption{Adapter-only RegMean against an added isotropic ridge.}
 \label{fig:ridge}
 \end{figure}
-

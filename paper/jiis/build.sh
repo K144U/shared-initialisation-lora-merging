@@ -25,7 +25,10 @@ run() {  # run <root>
 roots="jiis"
 [ -f jiis_supplement.tex ] && roots="jiis jiis_supplement"
 for r in $roots; do run "$r"; done
-for r in $roots; do bibtex "$r" >/dev/null || { echo "bibtex failed on $r" >&2; exit 1; }; done
+for r in $roots; do  # a root that cites nothing (the supplement) has no bibliography
+  grep -q '\\citation' "$r.aux" || continue
+  bibtex "$r" >/dev/null || { echo "bibtex failed on $r" >&2; exit 1; }
+done
 for pass in 1 2; do for r in $roots; do run "$r"; done; done
 
 for r in $roots; do

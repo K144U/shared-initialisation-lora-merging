@@ -1,0 +1,77 @@
+# Reference audit: JIIS version (paper/jiis.tex and paper/jiis_supplement.tex)
+
+Date: 2026-12-07. Written by the paper-done pass. Covers all 39 entries cited in the main
+text. The supplement cites nothing.
+
+## How the entries were checked
+
+- `refcheck.py` (paper-done skill) looked up every entry in Crossref (by DOI, else by title) or arXiv.
+- Conference papers without DOIs (ICLR, ICML, COLM, TMLR) are not in Crossref. They were
+  checked with an OpenAlex title search (no API key and no e-mail address sent) and, where
+  noted, on the venue page. DBLP returned a bot-check page and was not used.
+- All 38 references of the earlier Neurocomputing version had already been checked one by one
+  in commit 6b6105a. The two added since (`li2026atlas`, `domerging2025`) were read in full,
+  as was WUDI-Merging (`cheng2025wudi`), whose method the paper reruns.
+- "Checked against" says whether the citing sentence was compared with the abstract or with
+  the full text of the source.
+
+## What was fixed in this pass
+
+0. **The earlier Zenodo preprint (`pathak2026rd`) is no longer cited.** The authors decided on
+   2026-12-07 to treat this as a new paper. The four places that cited it (the introduction,
+   Section 6.4, the former Section 7.3 and supplement App. B) were rewritten without it.
+
+1. **arXiv numbers printed without dots.** Springer's `spbasic.bst` runs `remove.dots` on the
+   journal field, so "arXiv:2406.01775" came out as "arXiv:240601775" in every arXiv entry.
+   The JIIS copy of the style (`paper/jiis/spbasic.bst`) no longer strips dots from journal names.
+   It also no longer prints the `eprint` field, which repeated the arXiv number and left a
+   dangling comma after conference entries.
+2. `domerging2025`: "Zheng, Shenghe and others" replaced by all eight authors from the arXiv record.
+3. `zhang2023lorafa`: arXiv has since retitled the paper. The bib keeps the v1 title and now cites v1.
+4. `unsloth2026`: the URL was printed twice; the duplicate `url` field was removed.
+
+Nothing was found that changes what a citing sentence claims.
+
+## Entries
+
+| key | year | venue | what was checked / fixed | checked against | how it is used (first use) |
+|---|---|---|---|---|---|
+| `aharon2026audit` | 2026 | arXiv preprint arXiv:2611.10684 | arXiv record: authors, title and year match | abstract | s2_background: "[cite] audit public adapters for provenance before merging them for continual learning." |
+| `buyukakyuz2024olora` | 2024 | arXiv preprint arXiv:2406.01775 | arXiv record: authors, title and year match | abstract | s2_background: "PiSSA [cite], OLoRA [cite] and MiLoRA [cite] compute A from the base weight." |
+| `cao2026collapse` | 2026 | arXiv preprint arXiv:2603.09463 | arXiv record: authors, title and year match | abstract | s2_background: "[cite] report that parameter-space conflict metrics predict little about when merging fails." |
+| `cheng2025wudi` | 2025 | Proceedings of the 42nd International Conference on Machine  | PMLR 267:10121-10143, checked on the PMLR page | full text | s1_intro: "Merge them into one model with a published method, WUDI-Merging [cite], run as its authors run it." |
+| `della2024` | 2024 | arXiv preprint arXiv:2406.11617 | arXiv record: authors, title and year match | abstract | s2_background: "They include task arithmetic [cite], TIES [cite], DARE [cite], DELLA [cite] and the quantised TVQ [cite]." |
+| `domerging2025` | 2025 | arXiv preprint arXiv:2505.15875 | arXiv record; 'and others' replaced by all eight authors (fixed) | full text | s2_background: "[cite] report that this costs accuracy." |
+| `engl1996regularization` | 1996 | Kluwer Academic Publishers | Kluwer 1996 original edition; Crossref lists the 2000 reprint, so the year was kept | abstract | s2_background: "Near coincidence the problem is ill-posed in the sense of Hadamard [cite]." |
+| `frankle2020lmc` | 2020 | Proceedings of the 37th International Conference on Machine  | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s2_background: "[cite] showed that networks trained from the same weights end in minima joined by a low-loss path." |
+| `gargiulo2025tsv` | 2025 | Proceedings of the IEEE/CVF Conference on Computer Vision an | Crossref record matches authors, title, venue and pages (DOI 10.1109/cvpr52734.2025.01742, not added to the bib) | abstract | s1_intro: "Some act on the subspaces of the updates, by aligning them (KnOTS [cite]) or by whitening them (TSV-M [cite])." |
+| `guo2025fedsalora` | 2025 | International Conference on Learning Representations (ICLR) | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s2_background: "Federated variants freeze A (FFA-LoRA [cite]) or share only A across clients (FedSA-LoRA [cite])." |
+| `hu2022lora` | 2022 | International Conference on Learning Representations (ICLR) | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s1_intro: "We have since withdrawn that claim.} Low-rank adaptation (LoRA) [cite] makes it cheap to train many specialised versions of one base model." |
+| `huang2024lorahub` | 2024 | Conference on Language Modeling (COLM) | COLM 2024, OpenAlex and the COLM proceedings | abstract | s1_intro: "Libraries such as PEFT [cite] and LoraHub [cite] also merge the two LoRA factors separately." |
+| `ilharco2023task` | 2023 | International Conference on Learning Representations (ICLR) | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s1_intro: "Merging several of them gives one set of weights that serves all their tasks, without retraining and often without the training data [cite]." |
+| `jin2023regmean` | 2023 | International Conference on Learning Representations (ICLR) | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s1_intro: "Merging several of them gives one set of weights that serves all their tasks, without retraining and often without the training data [cite]." |
+| `kim2025tvq` | 2025 | Proceedings of the IEEE/CVF International Conference on Comp | Crossref record matches authors, title, venue and pages (DOI 10.1109/iccv51701.2025.01870, not added to the bib) | abstract | s2_background: "They include task arithmetic [cite], TIES [cite], DARE [cite], DELLA [cite] and the quantised TVQ [cite]." |
+| `li2026atlas` | 2026 | arXiv preprint arXiv:2610.12728 | arXiv record; the citing sentence checked against the full text | full text | s2_background: "[cite] show that it is exact when the adapters share a factor." |
+| `lorm2024` | 2025 | International Conference on Learning Representations (ICLR) | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s2_background: "RegMean++ [cite] and LoRM [cite] extend the closed form." |
+| `lu2026geometry` | 2026 | Findings of the Association for Computational Linguistics: { | Crossref DOI record matches | abstract | s2_background: "[cite] study the representation geometry of LoRA merges." |
+| `matena2022fisher` | 2022 | Advances in Neural Information Processing Systems (NeurIPS) | Crossref record matches authors, title, venue and pages (DOI 10.52202/068431-1287, not added to the bib) | abstract | s2_background: "Fisher merging [cite] weights each parameter by a diagonal Fisher estimate." |
+| `meng2024pissa` | 2024 | Advances in Neural Information Processing Systems (NeurIPS) | Crossref record matches authors, title, venue and pages (DOI 10.52202/079017-3846, not added to the bib) | abstract | s1_intro: "The collapse also arises without a shared seed, from PiSSA initialisation [cite] and from training every task on from one adapter (Section~X)." |
+| `neyshabur2020transfer` | 2020 | Advances in Neural Information Processing Systems | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s2_background: "[cite] found that models fine-tuned from one checkpoint stay in one basin." |
+| `panariello2025core` | 2025 | Advances in Neural Information Processing Systems (NeurIPS) | Crossref record matches authors, title, venue and pages (DOI 10.52202/085713-2066, not added to the bib) | abstract | s5_prevalence: "A later merging paper [cite] uses that language cohort as its benchmark." |
+| `peft2022` | 2022 | \url{https://github.com/huggingface/peft} | GitHub repository, answers | abstract | s1_intro: "Libraries such as PEFT [cite] and LoraHub [cite] also merge the two LoRA factors separately." |
+| `regmeanpp2025` | 2026 | Transactions on Machine Learning Research (TMLR) | TMLR 2026, OpenReview record (published 2026-04-26) | abstract | s2_background: "RegMean++ [cite] and LoRM [cite] extend the closed form." |
+| `stoica2025knots` | 2025 | The Thirteenth International Conference on Learning Represen | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s1_intro: "Some act on the subspaces of the updates, by aligning them (KnOTS [cite]) or by whitening them (TSV-M [cite])." |
+| `sun2024ffalora` | 2024 | International Conference on Learning Representations (ICLR) | Crossref returned an unrelated paper; ICLR 2024 record found by OpenAlex title search | abstract | s2_background: "Federated variants freeze A (FFA-LoRA [cite]) or share only A across clients (FedSA-LoRA [cite])." |
+| `tam2024mats` | 2024 | Transactions on Machine Learning Research (TMLR) | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s1_intro: "Its matrix is built from data in RegMean [cite] and MaTS [cite]." |
+| `tang2026crowded` | 2026 | arXiv preprint arXiv:2604.16826 | arXiv record: authors, title and year match | abstract | s2_background: "[cite] find that interference in LoRA merges concentrates in a few shared directions of B." |
+| `tian2024hydralora` | 2024 | Advances in Neural Information Processing Systems (NeurIPS) | Crossref record matches authors, title, venue and pages (DOI 10.52202/079017-0304, not added to the bib) | abstract | s2_background: "HydraLoRA [cite] uses one A for several B heads." |
+| `unsloth2026` | 2026 | \url{https://github.com/unslothai/unsloth} | GitHub repository, answers; version 2026.5.2 as read in Section 5.2; duplicate URL removed (fixed) | abstract | s5_prevalence: "Unsloth [cite] (2026.5.2) gives get\_peft\_model a default random\_state of 3407." |
+| `wang2025milora` | 2025 | Proceedings of the 2025 Conference of the Nations of the Ame | Crossref DOI record matches | abstract | s2_background: "PiSSA [cite], OLoRA [cite] and MiLoRA [cite] compute A from the base weight." |
+| `wortsman2022soups` | 2022 | Proceedings of the 39th International Conference on Machine  | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s2_background: "[cite] showed that averaging such models improves accuracy." |
+| `yadav2023ties` | 2023 | Advances in Neural Information Processing Systems (NeurIPS) | Crossref record matches authors, title, venue and pages (DOI 10.52202/075280-0310, not added to the bib) | abstract | s1_intro: "Examples are task arithmetic [cite], TIES [cite] and DARE [cite]." |
+| `yu2024dare` | 2024 | Proceedings of the 41st International Conference on Machine  | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s1_intro: "Examples are task arithmetic [cite], TIES [cite] and DARE [cite]." |
+| `zhang2023lorafa` | 2023 | arXiv preprint arXiv:2308.03303v1 | arXiv retitled later versions; the bib keeps the v1 title and cites v1 (fixed: arXiv:2308.03303v1) | abstract | s2_background: "LoRA-FA [cite] freezes a random A, which is shared only when the seed is." |
+| `zhang2025lori` | 2025 | Conference on Language Modeling (COLM) | COLM 2025, OpenAlex and the COLM proceedings | abstract | s2_background: "LoRI [cite] and OSRM [cite] constrain the subspace of each task before training so that merges interfe" |
+| `zhang2025osrm` | 2025 | Proceedings of the 63rd Annual Meeting of the Association fo | arXiv record: authors, title and year match | abstract | s2_background: "LoRI [cite] and OSRM [cite] constrain the subspace of each task before training so that merges interfere less." |
+| `zheng2024llamafactory` | 2024 | Proceedings of the 62nd Annual Meeting of the Association fo | Crossref DOI record matches | abstract | s5_prevalence: "LLaMA-Factory [cite] sets the training seed, 42 by default, before the model is loaded." |
+| `zhu2024asymmetry` | 2024 | Proceedings of the 41st International Conference on Machine  | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s2_background: "[cite] found that a random untrained A performs almost as well as a trained one." |

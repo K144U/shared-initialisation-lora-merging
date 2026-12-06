@@ -42,10 +42,7 @@ def mean(v):
 
 def acc_table(bench, name, label):
     out = [r"\begin{table}[tbp]", r"\centering", r"\scriptsize",
-           rf"\caption{{{name} accuracy in the second evaluation, mean over three "
-           r"shared / three independent cohorts, at the scale each rule selected on "
-           r"held-out examples. Reference rows: the base model and the task's own "
-           r"adapter.}",
+           rf"\caption{{{name} accuracy in the second evaluation.}}",
            rf"\label{{{label}}}", r"\setlength{\tabcolsep}{3pt}",
            r"\begin{tabular}{l" + "c" * 8 + "}", r"\toprule",
            " & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{BL[b]}}}" for b in BASES) + r" \\",
@@ -70,10 +67,7 @@ def acc_table(bench, name, label):
 
 def nll_table():
     out = [r"\begin{table}[tbp]", r"\centering", r"\scriptsize",
-           r"\caption{Worst-task NLL excess (nats) in the second evaluation, on the "
-           r"reporting half (examples 0 to 499), mean over three shared / three independent cohorts, at "
-           r"the selected scale; the last column gives the scales selected "
-           r"(Llama, Mistral, Qwen, Yi; shared cohorts first).}",
+           r"\caption{Worst-task NLL excess in the second evaluation.}",
            r"\label{tab:second-nll}", r"\setlength{\tabcolsep}{2.5pt}",
            r"\begin{tabular}{l" + "c" * 8 + "l}", r"\toprule",
            " & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{BL[b]}}}" for b in BASES) + r" & scale \\",
@@ -96,7 +90,7 @@ def decisions_table():
               "on 3 of 4 bases, with less than half that gap for the product mean",
         "F3": "at least 4 of the 5 PEFT rules are worse on independent cohorts on 3 of 4 bases",
         "F4": "on independent cohorts PEFT \\texttt{linear} is $\\ge 5$ GSM8K points below "
-              "averaging on 3 of 4 bases, and within 3 on shared cohorts",
+              "averaging on 3 of 4 bases and within 3 on shared cohorts",
         "W1": "dense published WUDI is $\\ge 10$ GSM8K points lower on shared cohorts "
               "on 3 of 4 bases",
         "W2": "the dense plain sum differs by less than 10 points on 3 of 4 bases",
@@ -104,8 +98,7 @@ def decisions_table():
         "S2": "on independent cohorts rank-16 WUDI never beats averaging by more than 3 points",
     }
     out = [r"\begin{table}[tbp]", r"\centering", r"\small",
-           r"\caption{The predictions registered for the second evaluation and their "
-           r"outcome, as the analysis script decided them.}",
+           r"\caption{The predictions registered for the second evaluation.}",
            r"\label{tab:second-decisions}",
            r"\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}Xl}", r"\toprule",
            r"& prediction & outcome \\", r"\midrule"]
