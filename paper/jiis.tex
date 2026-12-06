@@ -1,7 +1,8 @@
 % Journal of Intelligent Information Systems (Springer) build root, 2026-12-07.
 % JIIS asks for Springer's LaTeX macro package (svjour3) with the option
 % "smallcondensed", at most 25 pages including references, tables and figures,
-% an abstract of 150 to 250 words, 4 to 6 keywords, and no subfolders in the
+% an abstract of 150 to 250 words, 4 to 6 keywords, numbered citations in
+% square brackets, full DOI links, and no subfolders in the
 % uploaded source (jiis/make_submission.py flattens the tree). The appendices
 % go to a separate supplementary PDF (jiis_supplement.tex).
 %
@@ -10,7 +11,9 @@
 \documentclass[smallcondensed]{svjour3}
 \smartqed
 
-\usepackage[authoryear,round]{natbib}
+% JIIS: "Reference citations in the text should be identified by numbers in
+% square brackets"; the list is numbered. \citet still gives "Author et al. [n]".
+\usepackage[numbers,square,sort&compress]{natbib}
 \input{jiis/preamble_jiis}
 \usepackage{microtype}
 \usepackage{xurl}
@@ -79,6 +82,8 @@ initialisation \and evaluation \and conditioning}
 
 \input{jiis/declarations}
 
+% JIIS: "please always include DOIs as full DOI links"
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\mbox{https://doi.org/}\nolinkurl{#1}}}
 \bibliographystyle{jiis/spbasic}
 \bibliography{references}
 

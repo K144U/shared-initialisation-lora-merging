@@ -4,7 +4,7 @@
 JIIS takes LaTeX source without subfolders. This script writes:
 
   01_manuscript.pdf              the main paper as built by build.sh
-  02_online_resource_1.pdf       the supplement (upload as "Supplementary material")
+  ESM_1.pdf                       Online Resource 1, the supplement (JIIS: name ESM files "ESM_1.pdf", ...)
   03_latex_source_flat.zip       every file in one folder: jiis.tex, the section
                                  files, the class, the style, the .bbl and the figures
   abstract.txt, cover_letter.txt plain text for the submission form
@@ -135,7 +135,7 @@ def main() -> int:
             z.write(p, p.name)
     shutil.rmtree(src)
     shutil.copy(PAPER / "jiis.pdf", OUT / "01_manuscript.pdf")
-    shutil.copy(PAPER / "jiis_supplement.pdf", OUT / "02_online_resource_1.pdf")
+    shutil.copy(PAPER / "jiis_supplement.pdf", OUT / "ESM_1.pdf")
 
     abstract = re.sub(r"(?m)^%.*\n", "", (HERE / "abstract.tex").read_text(encoding="utf-8"))
     abstract = " ".join(abstract.split())

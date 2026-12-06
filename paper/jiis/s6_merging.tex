@@ -87,13 +87,13 @@ kinds of cohort by at most $5.2$ GSM8K points on every base. The damage is
 done by the optimisation on a collapsed cohort. On shared cohorts Adam drives
 the merged update to $8.6$ to $12.5$ times the norm of the mean update. A
 quarter of its squared norm lies outside the row space of the $A_t$, where the
-loss cannot see it (Appendix~\ref{S-app:wudi-diag} of the supplement). The
+loss cannot see it (Appendix~\ref{S-app:wudi-diag} of Online Resource~1). The
 closed form fails as predicted, dense and truncated. Its NLL ratios are $4.4$
 to $126$ and it scores at most $0.147$ on GSM8K on shared cohorts. The first
 evaluation gave the same picture, with NLL ratios of $4.7$ to $47.6$ and GSM8K
 scores of $0.034$ against $0.695$ on Llama. Our prediction that the published
 procedure would be protected therefore failed on all four bases
-(Table~\ref{S-tab:wudi} of the supplement). WUDI reports no error in either
+(Table~\ref{S-tab:wudi} of Online Resource~1). WUDI reports no error in either
 case.
 
 \subsection{Only solvers built from the adapters fail}\label{subsec:results}
@@ -168,7 +168,7 @@ selection picked $c = 2$ on shared cohorts and $c = 1$ on independent ones. On
 Llama a larger scale lowers accuracy for every merge: averaging scores $0.78$
 at $c = 1$ and $0.58$ at $c = 4$. In the first evaluation the same merges
 passed a registered equivalence test, within $3$ points on GSM8K and $5$ on
-HumanEval (Appendix~\ref{S-app:merging} of the supplement).
+HumanEval (Appendix~\ref{S-app:merging} of Online Resource~1).
 
 Solvers built from data are unaffected. RegMean with real activation Grams at
 its published setting shows no effect beyond the noise threshold. MaTS with
@@ -196,8 +196,8 @@ larger ridge. We also ran a closed-form solver of our own, which we call our enc
 computes the exact interpolator $\tauH = \bar D\,\bar H^{+}$ directly. It fails in the same way and scores
 $0.000$ on both benchmarks on Mistral. A float64 recomputation of both solvers
 agrees with float32 within $0.1\%$ in the ratio of the two kinds of cohort.
-Rounding error is therefore not the cause (Appendix~\ref{S-app:precision} of
-the supplement).
+Rounding error is therefore not the cause (Appendix~\ref{S-app:precision} of Online
+Resource~1).
 
 RegMean's shipped regulariser does not fix the problem. RegMean scales the
 off-diagonal entries of each Gram by $\alpha = 0.9$. This amounts to a
@@ -206,7 +206,7 @@ conditioning. On the adapter Grams it acts like an isotropic ridge of about
 $6\times10^{-4}$ on both kinds of cohort. That leaves a condition number of
 about $10^{3}$ on independent cohorts and $7\times10^{3}$ to $9\times10^{3}$
 on shared ones. A ridge of $\lambda = 0.01$ brings the same layers to about
-$1.5\times10^{2}$ (Appendix~\ref{S-app:merging} of the supplement). In the
+$1.5\times10^{2}$ (Appendix~\ref{S-app:merging} of Online Resource~1). In the
 first evaluation the shipped setting scored at most $0.17$ on GSM8K on shared
 cohorts.
 
@@ -277,7 +277,7 @@ $0.747$). Averaging and TIES agree within two points. WUDI's closed form fails
 cannot explain it. The collapse is visible on translation. On the shared
 cohort a tuned ridge beats no ridge by $2.9$ to $55.1$ chrF points for our
 encoder. On IFEval it is not visible, because the instruction adapter barely
-beats the base model there (Appendix~\ref{S-app:alltasks} of the supplement).
+beats the base model there (Appendix~\ref{S-app:alltasks} of Online Resource~1).
 
 \subsection{The rule and what it leaves open}\label{subsec:rule}
 
@@ -285,12 +285,12 @@ A ridge repairs the closed-form solvers on most bases, but the amount needed
 does not track the conditioning. We tried three data-free rules for choosing
 it: a target condition number, generalised cross-validation and the L-curve.
 All three failed the criteria we set in advance
-(Appendix~\ref{S-subsec:lambda} of the supplement). On public cohorts,
+(Appendix~\ref{S-subsec:lambda} of Online Resource~1). On public cohorts,
 unregularised adapter-only RegMean at least doubles the excess of averaging on
 $5$ of $6$ collapsed cohorts. It also does so on $11$ of $13$ separated ones
 (Fisher's exact test, $p = 0.78$). Solvers built from the adapters therefore
 fail on public adapters for reasons beyond the collapse
-(Appendix~\ref{S-subsec:against}).
+(Appendix~\ref{S-subsec:against} of Online Resource~1).
 
 Across the methods we tested, the collapse reaches exactly the merges that
 solve a least-squares problem whose matrix is built from the adapters alone.
