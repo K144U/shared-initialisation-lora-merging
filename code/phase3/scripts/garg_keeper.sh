@@ -7,17 +7,19 @@
 # 1. all 8 Part F adapters trained -> gen_garg.py units, 4 unit lanes (offline)
 # 2. all 36 adapters trained       -> gen_garg.py eval, 1 eval lane (online),
 #                                     measure_garg.py as a CPU job
-set -u
 cd "$HOME/projects/rdmerge_v3" || exit 3
+# no set -u before the profile and conda: they read unset variables (pbs_v3.sh)
 source /etc/profile >/dev/null 2>&1
 module load anaconda3/anaconda >/dev/null 2>&1
 source activate /home/sanjay.g/projects/rdmerge/.conda/envs/rdmerge
+set -u
 export PYTHONNOUSERSITE=1 RDMERGE_ROOT=$PWD
 T=results/phase3/lora_train_garg
 log() { echo "[$(date '+%F %T')] $*"; }
 n_f() { ls $T/*_flores_seed1fx.json $T/*_flores_indep1fx.json 2>/dev/null | wc -l; }
 n_all() { ls $T/*.json 2>/dev/null | wc -l; }
 
+log "keeper started, Part F $(n_f)/8, all $(n_all)/36"
 until [ "$(n_f)" -ge 8 ]; do sleep 300; done
 log "Part F adapters: $(n_f)/8"
 python code/phase3/scripts/gen_garg.py units || { log "gen units failed"; exit 1; }
