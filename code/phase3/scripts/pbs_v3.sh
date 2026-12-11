@@ -26,7 +26,13 @@ source activate /home/sanjay.g/projects/rdmerge/.conda/envs/rdmerge
 set -u
 export PYTHONNOUSERSITE=1
 export HF_HOME=$PROJECT_ROOT/cache/hf_home
-export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1        # models and data are local files
+# Models and data are local files. ONLINE=1 (prereg_garg: training and the old
+# harness stream WMT19 from the Hub) lifts this for that job only.
+if [ "${ONLINE:-0}" = 1 ]; then
+  export HF_HUB_OFFLINE=0 HF_DATASETS_OFFLINE=0
+else
+  export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1
+fi
 export TOKENIZERS_PARALLELISM=false
 export PYTHONPATH=$PROJECT_ROOT/code/phase3
 export PROTECT_USERS="${PROTECT_USERS-STUDENT-ACCOUNT}"
