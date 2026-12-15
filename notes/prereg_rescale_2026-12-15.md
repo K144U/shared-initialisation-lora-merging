@@ -120,4 +120,22 @@ The diagnostics of the second evaluation point in two directions:
 
 ## Deviations
 
-(none yet)
+**2026-12-16. Each scale is scored on a fresh merge.** The first run (commit
+617a4f9, jobs 19797-19804) failed the reproduction gate on 14 of 96 (unit, rule)
+pairs, by up to 0.18 nats, all on merges whose worst excess is above 1 nat. The
+diagnosis is in `notes/rescale_gate_diagnosis_2026-12-15.md`. The merge is
+deterministic, and the first scoring after it reproduces the second evaluation
+bit for bit. Scoring the same merged weights again in the same process does not,
+although no parameter changes. The second evaluation scored c = 1 first after
+each merge; `run_rescale_cell.py` scored it fifth. From the commit after this
+one, the runner merges afresh, with the same calls, arguments and seeds, before
+scoring each scale and again before the accuracy at the selected scale. Every
+number is then the first pass over its own merge. The gate, its tolerance, the
+predictions and `analyze_rescale.py` are unchanged. The first run's outputs move
+to `results/phase3/rescale_run1/` and its smoke test to
+`results/phase3/rescale_smoke_run1/`; they are not read before the new run
+passes the gate. The jobs now prefer the least busy card
+(`ORCH_PREFER_IDLE=1`); in the diagnosis, first-pass scores were identical
+across cards. Seen before this entry: the c = 1 values and the ten selected
+scales listed in the diagnosis note, and the smoke test's selections on 16
+examples. No excess below c = 1, ratio, accuracy or decision has been seen.
