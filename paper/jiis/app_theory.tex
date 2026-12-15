@@ -34,8 +34,62 @@ complement on $V_0^\perp$,
 Its rank is at most $(T-1)r$, because the centred tilts sum to zero. With
 $Tr \le d$ and the tilts in general position this rank is attained. So
 $\bar H$ has $Tr$ nonzero eigenvalues. Of these, $r$ are near $1$ and $(T-1)r$
-equal those of $\Sigma_X = \tfrac1T YY^\top$ to leading order. Hence
-$\kappa(\bar H) \approx 1/\lambda^{+}_{\min}(\Sigma_X) = T/\sigma_{\min}(Y)^2$.
+are close to those of $\Sigma_X = \tfrac1T YY^\top$.
+
+An absolute error of $O(\|X\|^4)$ does not settle the condition number. On
+trained cohorts $\lambda^{+}_{\min}(\Sigma_X)$ is smaller than $\|X\|^4$: the
+product $t^4\kappa$ is $18$ to $563$ over the regimes of
+Table~\ref{tab:appC-regimes}. Item~1 therefore rests on a relative bound.
+Write $\xi = \|X\| = \max_t \|X_t\|_2 < 1$ and $x = \|\bar X\|_2 \le \xi$.
+Number the $(T-1)r$ small nonzero eigenvalues of $\bar H$ and the nonzero
+eigenvalues of $\Sigma_X$ in increasing order. Then
+\[
+  L\,\lambda_k(\Sigma_X) \;\le\; \lambda_k(\bar H) \;\le\; \lambda_k(\Sigma_X),
+  \qquad
+  L = \frac{1 - \xi^4/(1-\xi^2)}{(1+\xi^2)(1+x^2)},
+\]
+and the top $r$ eigenvalues of $\bar H$ lie in $[1/(1+\xi^2), 1]$. Hence
+\[
+  \frac{1}{1+\xi^2} \;\le\; \kappa(\bar H)\,\lambda^{+}_{\min}(\Sigma_X)
+  \;\le\; \frac{1}{L},
+\]
+so $\kappa(\bar H) = (1 + O(\xi^2))/\lambda^{+}_{\min}(\Sigma_X)
+= (1 + O(\xi^2))\,T/\sigma^{+}_{\min}(Y)^2$, where $\sigma^{+}_{\min}$ is the
+smallest nonzero singular value. The relative error does not depend on how
+unevenly $\Sigma_X$ spreads its eigenvalues. The lower bound is informative
+while $\xi < 0.79$.
+
+To prove the bound, let $F = [W_0 + X_1, \dots, W_0 + X_T]$ and
+$D = \operatorname{blkdiag}(C_t^{1/2})$. Then $\bar H = \tfrac1T F D^2 F^\top$.
+Its nonzero eigenvalues are those of $\tfrac1T D F^\top F D$. By Ostrowski's
+theorem~\citep{horn2013matrix} they equal $\theta_k \lambda_k(\tfrac1T F^\top F)$
+with $\theta_k$ between the extreme eigenvalues of $D^2$, so in
+$[1/(1+\xi^2), 1]$. The nonzero eigenvalues of $\tfrac1T F^\top F$ are those of
+$G = \tfrac1T F F^\top$. In the decomposition above,
+\[
+  G = \begin{pmatrix} I & \bar X^\top \\ \bar X & \Sigma_X + \bar X \bar X^\top \end{pmatrix}
+    = \mathcal{L} \begin{pmatrix} I & 0 \\ 0 & \Sigma_X \end{pmatrix} \mathcal{L}^\top,
+  \qquad
+  \mathcal{L} = \begin{pmatrix} I & 0 \\ \bar X & I \end{pmatrix}.
+\]
+So $G$ has the eigenvalues of
+$K = \bigl(\begin{smallmatrix} P & \bar X^\top \Sigma_X^{1/2} \\ \Sigma_X^{1/2} \bar X & \Sigma_X \end{smallmatrix}\bigr)$
+with $P = I + \bar X^\top \bar X \succeq I$. By Cauchy interlacing the top $r$
+eigenvalues of $K$ are at least $1$. For $0 \le \mu < 1$ the block
+$P - \mu I$ is positive definite. By Haynsworth's inertia
+formula~\citep{haynsworth1968inertia} the number of eigenvalues of $K$ below
+$\mu$ is then the number of negative eigenvalues of
+$\Sigma_X^{1/2} Q(\mu) \Sigma_X^{1/2} - \mu I$, where
+$Q(\mu) = I - \bar X (P - \mu I)^{-1} \bar X^\top$. Since
+$(P - \mu I)^{-1} \succeq P^{-1}$, we have
+$Q(\mu) \preceq (I + \bar X \bar X^\top)^{-1} \preceq I$, which gives
+$\lambda_k(K) \le \lambda_k(\Sigma_X)$. Since $P - \mu I \succeq (1-\mu) P$,
+we have $Q(\mu) \succeq \frac{1/(1+x^2) - \mu}{1 - \mu}\, I$. For
+$\mu \le \|\Sigma_X\| \le \xi^2$ this is at least
+$\frac{1 - \xi^4/(1-\xi^2)}{1+x^2}\, I$, which gives the lower bound on
+$\lambda_k(K)$. Multiplying by $\theta_k$ and using $\|\bar H\| \le 1$
+completes the proof. A random search over small cohorts found no violation
+that survived recomputation at $120$ digits.
 
 \subsection{The interpolator}
 
@@ -49,8 +103,10 @@ $bY = [M_1 - \bar M, \dots, M_T - \bar M]$. In the span of the tilts its
 minimum-norm solution is $b = [M_t - \bar M]_t\,Y^{+}$. Minimising
 $\|a\|^2 + \|b\|^2$ jointly couples $a$ and $b$ through $\bar X$. Dropping
 that coupling is the only approximation in item~2. It costs a relative
-$O(\|\bar X\|)$, which vanishes for the consensus choice of $W_0$ used in the
-test that needs no saved start.
+$O(\|\bar X\|)$. The cost is exactly zero for the consensus choice of $W_0$
+used in the test that needs no saved start. That $W_0$ spans an invariant
+subspace of $\bar H$, so $aW_0^\top + b$ lies in $\range(\bar H)$ and equals
+$\tauH$. $\bar X$ itself does not vanish; it is $O(\|X\|^3)$.
 
 \subsection{Scaling}
 
@@ -65,8 +121,8 @@ amplification therefore scales as $s^{-1}$.
 
 We built synthetic cohorts with $d = 512$, $r = 16$ and $T = 4$, with
 isotropic displacements and with low-rank anisotropic ones. On both the
-formulas match the exact quantities within $0.3\%$. At the same
+formulas match the exact quantities within $0.5\%$. At the same
 $\varepsilon$, the anisotropic case gives $\kappa \sim 10^{5}$ to $10^{6}$
-and the isotropic case $\kappa \sim 5\times10^{2}$. This is why uneven
-displacements explain the measured conditioning
+and the isotropic case $\kappa \sim 5\times10^{2}$. This is how uneven
+displacements can explain the measured conditioning
 (Section~\ref{sec:theory}).

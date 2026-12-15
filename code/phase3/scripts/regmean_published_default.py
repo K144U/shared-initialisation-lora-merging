@@ -24,7 +24,11 @@ conditioning and solution norm, not NLL: no merge is evaluated here, and no
 claim about task loss is made from it.
 
 Usage:
-  python code/phase3/scripts/regmean_published_default.py [--bases ...]
+  python code/phase3/scripts/regmean_published_default.py [--bases ...] [--layers N]
+
+The paper's numbers (app_moved.tex, Figure 6) use --layers 4, the first four
+LoRA layers in sorted order (layer 0's k, o, q and v projections), as the
+stored result always has.
 """
 from __future__ import annotations
 
@@ -65,12 +69,17 @@ def a_factors(base: str, cohort: str) -> dict[str, list[torch.Tensor]]:
 def stats(As: list[torch.Tensor]) -> dict:
     """Conditioning of the RegMean system under each regulariser.
 
-    The Gram is summed over tasks exactly as the merge builds it. Its rank is
-    at most T*r, far below the input dimension, so the unregularised system is
+    The Gram is the mean over tasks, (1/T) sum_t A_t^T A_t, because that is
+    the matrix the merge adds lambda to: every merge passes weights 1/T to
+    merging/regmean.py (run_eval_cell.py, run_cohort_cell.py). Until
+    2026-12-16 this function used the plain sum, which put every lambda here a
+    factor T away from the merges' lambda; that run is kept as
+    results/phase3/regmean_published_default_summed_gram.json. The rank is at
+    most T*r, far below the input dimension, so the unregularised system is
     singular rather than merely ill-conditioned; that is why the comparison is
     between regularisers and never against lambda = 0.
     """
-    G = sum(A.T @ A for A in As)
+    G = sum(A.T @ A for A in As) / len(As)
     d = G.shape[0]
     eig = torch.linalg.eigvalsh(G)
     scale = float(eig.max())

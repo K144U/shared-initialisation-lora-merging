@@ -206,7 +206,9 @@ best $\lambda$ of the sweep. On Llama, Qwen and Yi that is worse than the
 minimal ridge. The L-curve found no interior corner. On every base and kind of
 cohort its median choice was $1.3\times10^{-8}$, at the lower edge of a grid
 that starts at $10^{-8}$. A data-free way to set the ridge remains open. We
-recommend starting at $0.01$ and sweeping on held-out data.
+recommend starting at $0.01$ and sweeping on held-out data. That value is about
+seven times the mean diagonal of the Gram at PEFT's initialisation scale; for
+adapters initialised at another scale it should be scaled with that diagonal.
 
 \subsection{Merges of public cohorts}\label{subsec:against}
 

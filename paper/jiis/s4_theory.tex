@@ -24,11 +24,13 @@ bases.
 \begin{proposition}[First-order conditioning of a shared cohort]
 \label{prop:drift}
 Let $Y = [X_1 - \bar X, \dots, X_T - \bar X] \in \R^{d\times Tr}$ collect the
-centred tilts and $\Sigma_X = \tfrac1T Y Y^\top$. To leading order in the tilt,
+centred tilts, $\Sigma_X = \tfrac1T Y Y^\top$ and $\|X\| = \max_t \|X_t\|_2$.
+Assume $Tr \le d$ and tilts in general position. To leading order in $\|X\|$,
 \begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
 \item $\bar H$ has $r$ eigenvalues $1 - O(\|X\|^2)$ and $(T-1)r$ eigenvalues
-  equal to the nonzero eigenvalues of $\Sigma_X$, so
-  $\kappa(\bar H) \approx 1/\lambda_{\min}^{+}(\Sigma_X)$;
+  equal to the nonzero eigenvalues of $\Sigma_X$ up to a factor
+  $1 + O(\|X\|^2)$, so
+  $\kappa(\bar H) = (1 + O(\|X\|^2))/\lambda_{\min}^{+}(\Sigma_X)$;
 \item the exact interpolator is $\tauH \approx a\,W_0^\top + b$ with
   $b = [M_1 - \bar M, \dots, M_T - \bar M]\, Y^{+}$ and $a = \bar M - b\bar X$;
 \item under a uniform rescaling of the displacements $E_t \mapsto sE_t$,
@@ -76,9 +78,10 @@ form, which panel (c) shows dashed. During training both quantities fall as
 the adapters drift: $\kappa$ from $2.7\times10^{4}$ to $1.1\times10^{4}$ and
 the amplification from $61$ to $44$.
 
-Item~3 implies a scalar law, $\kappa(\bar H) \approx C_\kappa / t^2$ and
+Item~3 suggests a scalar law, $\kappa(\bar H) \approx C_\kappa / t^2$ and
 amplification $\approx C_a / t$, where $t$ is the median spectral norm of the
-tilt. We fixed $C_\kappa$ and $C_a$ on four shared Llama-3.1-8B cohorts and
+tilt. It assumes that changes to training alter the size of the displacements
+more than their shape. We fixed $C_\kappa$ and $C_a$ on four shared Llama-3.1-8B cohorts and
 committed them before training the seven cohorts of Section~\ref{subsec:tr},
 which with a baseline give eight test cohorts. The law predicts
 $\kappa$ within a factor of $2$ on all eight, over a range from
@@ -92,7 +95,8 @@ cohorts, $1.55$, would take a tilt $27$ times the largest that any regime
 produced. The claim is limited to one base model and to changes of training
 that keep a shared start.
 
-The proposition is a leading-order expansion checked numerically, not a bound
-with explicit constants. It describes the shared regime only.
+Item~1 holds with explicit constants, which the appendix derives. Items~2
+and~3 are leading-order expansions checked numerically. The proposition
+describes the shared regime only.
 Section~\ref{sec:merging} asks which solvers face the conditioning it
 explains.

@@ -41,9 +41,10 @@ cohort separated. Yet adapter-only RegMean leaves a worst-task excess of
 $0.45$ to $10.5$ nats on it, against $0.026$ to $0.155$ on independent cohorts
 (Table~\ref{S-tab:appC-hetero} of Online Resource~1). As registered for this
 outcome, the statistic became the maximum over pairs, with the thresholds
-unchanged. No edit of the $A$ factors that keeps each adapter's behaviour can
-repair a cohort: replacing $A_t$ by $QA_t$ requires $B_t \mapsto B_tQ^{-1}$
-and leaves the row space, the cosines and $\bar H$ unchanged.
+unchanged. When each $B_t$ has full rank $r$, no edit of the $A$ factors that
+keeps each adapter's behaviour can repair a cohort: the only such edits replace
+$A_t$ by $QA_t$ and $B_t$ by $B_tQ^{-1}$, which leaves the row space, the
+cosines and $\bar H$ unchanged.
 
 \subsection{Two popular fine-tuning stacks collapse cohorts by default}\label{subsec:libraries}
 

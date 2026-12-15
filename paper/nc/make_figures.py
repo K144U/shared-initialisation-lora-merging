@@ -426,7 +426,7 @@ def fig5_ridge():
             ax.xaxis.set_major_locator(matplotlib.ticker.LogLocator(numticks=4))
         top.set_title(BL[b], loc="left", color=INK, fontsize=7.6, pad=3)
         top.set_ylim(0.004, 30)
-        bot.set_ylim(15, 5e6)
+        bot.set_ylim(5, 5e6)  # mean Gram since 2026-12-16: kappa at lambda = 0.01 is ~12 on independent cohorts
         bot.set_xlabel(r"ridge $\lambda$")
         if j == 0:
             top.set_ylabel("worst-task NLL excess")

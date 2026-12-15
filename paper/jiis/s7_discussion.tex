@@ -20,7 +20,8 @@ initialisation.
 \item Merges that solve a least-squares problem built from the adapters
   alone (adapter-only RegMean, WUDI-Merging, our encoder) need the audit
   first. On a collapsed cohort we recommend an isotropic ridge for the
-  closed-form solvers, starting at $\lambda = 0.01$ and swept on held-out
+  closed-form solvers, starting at $\lambda = 0.01$ at PEFT's initialisation
+  scale and swept on held-out
   data; RegMean's shipped $\alpha$ is too weak. We found no repair
   for WUDI as published: running it ten times longer made it worse on three
   bases. On public cohorts they also fail for other reasons

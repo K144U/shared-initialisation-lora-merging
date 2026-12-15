@@ -52,8 +52,8 @@ For each linear layer, WUDI-Merging minimises
 \end{equation}
 where $D_t = s\,B_tA_t$ is the update of task $t$ and $s$ is the LoRA scaling.
 The matrix of this least-squares problem is
-$\sum_t D_t^\top D_t / \|D_t\|_F^2$. For a LoRA update its range is the row
-space of the $A_t$, which is exactly the subspace the collapse shrinks. We ran
+$\sum_t D_t^\top D_t / \|D_t\|_F^2$. When every $B_t$ has full rank its range
+is the sum of the row spaces of the $A_t$, exactly the subspace the collapse shrinks. We ran
 the authors' procedure as their code runs it (Adam, learning rate $10^{-5}$,
 $300$ steps, started at $\sum_t D_t$). We also ran the closed form of their
 Eq.~(20) with $\omega = 10^{-6}$. Each was run dense and truncated to rank $r$.
@@ -166,8 +166,8 @@ the adapters fall far below it, together with one factor-wise rule
 
 Averaging and sparsifying merges are unaffected. Across seven such merges and
 four bases, the worst-task excess differs between the two kinds of cohort by
-at most $0.016$ nats (ratios $0.90$ to $1.47$). The exposed solvers have
-ratios of $3.9$ to $126$. On GSM8K and HumanEval the two kinds of cohort agree
+at most $0.016$ nats (ratios $0.90$ to $1.47$). The solvers built from the
+adapters have ratios of $1.8$ to $126$. On GSM8K and HumanEval the two kinds of cohort agree
 within $5$ points in $52$ of $56$ comparisons. Two of the four exceptions are
 small: TIES and DARE+TIES on Yi are $6.3$ and $6.1$ HumanEval points lower on
 shared cohorts. The other two, TIES on Llama ($23$ and $19$ points lower), come
@@ -191,7 +191,9 @@ Section~\ref{subsec:rule} is therefore stated for least-squares merges alone.
 
 Solvers built from the adapter factors fail. The data-free form of RegMean
 replaces each activation Gram by $A_t^\top A_t$. We constructed this variant;
-it is the natural one when only adapter files are available. With a minimal
+it is the natural one when only adapter files are available. The ridge
+$\lambda$ is added to the mean Gram $\frac1T\sum_t A_t^\top A_t$, whose diagonal
+averages about $1.4\times10^{-3}$ at PEFT's initialisation scale. With a minimal
 ridge ($\lambda = 10^{-6}$) its worst-task excess is $4.9$, $68$, $9.2$ and
 $1.8$ times larger on shared cohorts. On shared cohorts it scores at most
 $0.503$ on GSM8K, against $0.253$ to $0.779$ on independent ones. On Yi the NLL
@@ -210,8 +212,8 @@ Resource~1).
 
 RegMean's shipped regulariser ($\alpha = 0.9$ on the off-diagonal entries of
 each Gram) does not fix the problem. On the adapter Grams it acts like an
-isotropic ridge of about $6\times10^{-4}$ on both kinds of cohort, an order of
-magnitude too small on a collapsed one (Appendix~\ref{S-app:default} of
+isotropic ridge of about $1.6\times10^{-4}$ on both kinds of cohort, $60$ to
+$70$ times smaller than the $\lambda = 0.01$ that we recommend for a collapsed one (Appendix~\ref{S-app:default} of
 Online Resource~1). In the first evaluation it scored at most $0.17$ on GSM8K
 on shared cohorts.
 
