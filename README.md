@@ -229,15 +229,36 @@ export RDMERGE_ROOT=$(pwd)
 This is the measurement the paper asks you to run first, and it is deliberately
 cheap: CPU only, from adapter weight files, about a minute per cohort.
 
+`audit_cohort.py` is Algorithm 1 of the paper and runs on any PEFT LoRA
+adapters that share a base model: give it the adapter folders (or their
+`.safetensors` files) of the cohort you mean to merge.
+
+```
+# any cohort of PEFT LoRA adapters on one base model
+python code/phase3/scripts/audit_cohort.py path/to/adapter_a path/to/adapter_b path/to/adapter_c
+# our own Llama-3.1-8B cohort (the trained adapters are available on request)
+python code/phase3/scripts/audit_cohort.py artifacts/lora/llama31_8b/{gsm8k,alpaca,magicoder,flores}/seed1 --sample 8
+```
+
+It reads only the `A` factors, prints the median principal cosine of every pair
+of adapters, and returns COLLAPSED (some pair above 0.9), SEPARATED (every pair
+below 0.5) or INDETERMINATE. `--sample 8` reads eight modules spread over the
+model, as the paper did; the default reads all of them; `--json` writes the
+result to a file. A collapsed verdict means a least-squares merge built from
+the adapters alone (adapter-only RegMean, WUDI-Merging) is likely to fail. A
+separated verdict does not make such a merge safe.
+
+The paper's geometry and conditioning tables use the per-cohort script and its
+siblings `geometry_T4_vs_T3.py` and `floor_conditioning.py`, so every number in
+them is reproducible without GPU access:
+
 ```
 python code/phase3/scripts/measure_subspace_geometry.py --cohort seed1
 python code/phase3/scripts/measure_subspace_geometry.py --cohort indep1
 ```
 
 `seed1` is a shared-initialisation cohort and `indep1` an independently
-initialised one. The paper's geometry and conditioning tables are built from
-this script and its siblings `geometry_T4_vs_T3.py` and `floor_conditioning.py`,
-so every number in them is reproducible without GPU access.
+initialised one.
 
 The prevalence study over public cohorts is `audit_public_cohorts.py`, which
 runs its metadata phase and fixes every inclusion decision before downloading

@@ -1,0 +1,63 @@
+{
+ "n_adapters": 4,
+ "n_modules": 128,
+ "modules_sample": null,
+ "max_pair_cosine": 0.04734575083702405,
+ "n_collapsed_pairs": 0,
+ "n_pairs": 6,
+ "verdict": "SEPARATED",
+ "thresholds": {
+  "collapsed_above": 0.9,
+  "separated_below": 0.5
+ },
+ "pairs": [
+  {
+   "pair": [
+    "artifacts\\lora\\mistral_7b\\gsm8k\\indep1",
+    "artifacts\\lora\\mistral_7b\\alpaca\\indep1"
+   ],
+   "median_cosine": 0.047001118594545706,
+   "median_relative_A_distance": 1.4115687394752507
+  },
+  {
+   "pair": [
+    "artifacts\\lora\\mistral_7b\\gsm8k\\indep1",
+    "artifacts\\lora\\mistral_7b\\magicoder\\indep1"
+   ],
+   "median_cosine": 0.04687551883642746,
+   "median_relative_A_distance": 1.4129887888592672
+  },
+  {
+   "pair": [
+    "artifacts\\lora\\mistral_7b\\gsm8k\\indep1",
+    "artifacts\\lora\\mistral_7b\\flores\\indep1"
+   ],
+   "median_cosine": 0.046433237392304046,
+   "median_relative_A_distance": 1.4126116756025002
+  },
+  {
+   "pair": [
+    "artifacts\\lora\\mistral_7b\\alpaca\\indep1",
+    "artifacts\\lora\\mistral_7b\\magicoder\\indep1"
+   ],
+   "median_cosine": 0.04734575083702405,
+   "median_relative_A_distance": 1.4151375225393639
+  },
+  {
+   "pair": [
+    "artifacts\\lora\\mistral_7b\\alpaca\\indep1",
+    "artifacts\\lora\\mistral_7b\\flores\\indep1"
+   ],
+   "median_cosine": 0.0469400540533069,
+   "median_relative_A_distance": 1.4153817688456085
+  },
+  {
+   "pair": [
+    "artifacts\\lora\\mistral_7b\\magicoder\\indep1",
+    "artifacts\\lora\\mistral_7b\\flores\\indep1"
+   ],
+   "median_cosine": 0.04692086998820801,
+   "median_relative_A_distance": 1.4141468398494037
+  }
+ ]
+}

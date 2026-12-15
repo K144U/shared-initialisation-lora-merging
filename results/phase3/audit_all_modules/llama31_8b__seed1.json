@@ -1,0 +1,63 @@
+{
+ "n_adapters": 4,
+ "n_modules": 128,
+ "modules_sample": null,
+ "max_pair_cosine": 0.9957506844721421,
+ "n_collapsed_pairs": 6,
+ "n_pairs": 6,
+ "verdict": "COLLAPSED",
+ "thresholds": {
+  "collapsed_above": 0.9,
+  "separated_below": 0.5
+ },
+ "pairs": [
+  {
+   "pair": [
+    "artifacts\\lora\\llama31_8b\\gsm8k\\seed1",
+    "artifacts\\lora\\llama31_8b\\alpaca\\seed1"
+   ],
+   "median_cosine": 0.9957506844721421,
+   "median_relative_A_distance": 0.19109474903024207
+  },
+  {
+   "pair": [
+    "artifacts\\lora\\llama31_8b\\gsm8k\\seed1",
+    "artifacts\\lora\\llama31_8b\\magicoder\\seed1"
+   ],
+   "median_cosine": 0.9943269810667992,
+   "median_relative_A_distance": 0.20905513215337987
+  },
+  {
+   "pair": [
+    "artifacts\\lora\\llama31_8b\\gsm8k\\seed1",
+    "artifacts\\lora\\llama31_8b\\flores\\seed1"
+   ],
+   "median_cosine": 0.9950438348696056,
+   "median_relative_A_distance": 0.19216941883531863
+  },
+  {
+   "pair": [
+    "artifacts\\lora\\llama31_8b\\alpaca\\seed1",
+    "artifacts\\lora\\llama31_8b\\magicoder\\seed1"
+   ],
+   "median_cosine": 0.994374624772149,
+   "median_relative_A_distance": 0.21419817547474618
+  },
+  {
+   "pair": [
+    "artifacts\\lora\\llama31_8b\\alpaca\\seed1",
+    "artifacts\\lora\\llama31_8b\\flores\\seed1"
+   ],
+   "median_cosine": 0.994986793587405,
+   "median_relative_A_distance": 0.19475197434191566
+  },
+  {
+   "pair": [
+    "artifacts\\lora\\llama31_8b\\magicoder\\seed1",
+    "artifacts\\lora\\llama31_8b\\flores\\seed1"
+   ],
+   "median_cosine": 0.9934568758361784,
+   "median_relative_A_distance": 0.21115412737183004
+  }
+ ]
+}
