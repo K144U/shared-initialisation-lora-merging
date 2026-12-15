@@ -93,11 +93,15 @@ def main() -> int:
     root = flatten((PAPER / "jiis.tex").read_text(encoding="utf-8"), labels, figures)
     inputs = re.findall(r"\\input\{([^}]*)\}", root)
     (src / "jiis.tex").write_text(root, encoding="utf-8", newline="\n")
-    for name in inputs:
-        t = (HERE / f"{name}.tex").read_text(encoding="utf-8")
-        t = flatten(t, labels, figures)
-        if re.search(r"\\input\{jiis/", t):
-            sys.exit(f"{name}.tex has a nested \\input; extend the script")
+    queue, done = list(inputs), set()
+    while queue:  # section files may \input generated tables (tab_seeds_qwen)
+        name = queue.pop(0)
+        if name in done:
+            continue
+        done.add(name)
+        raw = (HERE / f"{name}.tex").read_text(encoding="utf-8")
+        queue += re.findall(r"\\input\{jiis/([^}]*)\}", raw)
+        t = flatten(raw, labels, figures)
         (src / f"{name}.tex").write_text(t, encoding="utf-8", newline="\n")
     for name in ("svjour3.cls", "svglov3.clo", "spbasic.bst"):
         shutil.copy(HERE / name, src / name)
