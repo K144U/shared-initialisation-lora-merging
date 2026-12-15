@@ -1,0 +1,61 @@
+{
+ "claim": "E1.S5 r=2 d=3",
+ "kind": "le",
+ "seed": 0,
+ "verdict": "PASS",
+ "inputs": {
+  "A0": "Mat(2x3, any)",
+  "E": "Mat(2x3, any)"
+ },
+ "trials": 20000,
+ "valid": 5090,
+ "skipped": 14910,
+ "nonfinite": 0,
+ "errors": 0,
+ "random_fails": 0,
+ "local_starts": 8,
+ "local_evals": 16000,
+ "atol": 1e-07,
+ "rtol": 1e-07,
+ "elapsed_s": 11.327,
+ "counterexample": null,
+ "tightest": {
+  "inputs": {
+   "A0": [
+    [
+     0.0680868958501229,
+     0.7569776461323182,
+     -0.35906268817473963
+    ],
+    [
+     0.08131237641301578,
+     0.9040045474077277,
+     -0.4288050579532631
+    ]
+   ],
+   "E": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "families": {
+   "A0": "ill-conditioned",
+   "E": "diag"
+  },
+  "lhs": 3.584919537149851e-10,
+  "rhs": 0.0,
+  "score": 0.0035849195371498513,
+  "phase": "local"
+ },
+ "first_error": null,
+ "first_nonfinite": null,
+ "numpy": "2.4.6"
+}

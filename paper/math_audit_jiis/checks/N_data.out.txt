@@ -1,0 +1,12 @@
+OK  D1 21 configurations (s4 l.64): 21
+OK  D1 ratio between 0.9990 and 1.0005 (s4 l.66-67): 0.998991 to 1.000547
+OK  D2 slopes -2.00 and -1.01, inside [-2.2,-1.8] and [-1.2,-0.8] (s4 l.71-74): -1.99987, -1.00616; five factors ['0.05', '0.1', '0.2', '0.5', '1.0']
+OK  D3 kappa 2.7e4 -> 1.1e4, amplification 61 -> 44 (s4 l.75-77): 26670 -> 10864; 61.38 -> 44.33
+   selection file: 46 records, 45 match the 45 of the re-read; not in the 45: ['mudasir13cs__Qwen--Qwen2.5-VL-3B-Instruct']
+OK  D4 17 collapsed, 27 separated, 1 between, of 45 (s5 l.92-95): {'collapsed': 17, 'separated': 27, 'intermediate': 1}
+OK  D4 separated median cosine 0.076; the one between at 0.868 (s5 l.94-95): 0.0758; [0.8681]
+OK  D5 five unreadable, 40 reproduced within 0.003 (s5 l.99-100): 5, 40, max |diff| 0.00289
+   transitions first read -> max pair, on the 40: {('collapsed', 'collapsed'): 16, ('separated', 'separated'): 21, ('intermediate', 'between'): 1, ('separated', 'between'): 1, ('separated', 'collapsed'): 1}; the 5 unreadable were {'separated': 4, 'collapsed': 1}
+OK  D5 one more collapsed, one indeterminate, none left the class; 18 of 45 (s5 l.100-102): 18 of 45 = 40.0% (the unreadable keep their first class)
+
+0 mismatches: []

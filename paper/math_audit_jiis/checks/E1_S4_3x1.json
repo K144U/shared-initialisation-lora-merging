@@ -1,0 +1,69 @@
+{
+ "claim": "E1.S4 d=3 r=1",
+ "kind": "eq",
+ "seed": 0,
+ "verdict": "PASS",
+ "inputs": {
+  "Z": "Mat(3x1, any)",
+  "Q": "Mat(3x3, orth)"
+ },
+ "trials": 20000,
+ "valid": 19846,
+ "skipped": 154,
+ "nonfinite": 0,
+ "errors": 0,
+ "random_fails": 0,
+ "local_starts": 7,
+ "local_evals": 14000,
+ "atol": 1e-08,
+ "rtol": 1e-06,
+ "elapsed_s": 7.805,
+ "counterexample": null,
+ "tightest": {
+  "inputs": {
+   "Z": [
+    [
+     0.0
+    ],
+    [
+     0.0
+    ],
+    [
+     0.0
+    ]
+   ],
+   "Q": [
+    [
+     -0.502189954480172,
+     -0.2759127027348482,
+     -0.8195592901607273
+    ],
+    [
+     0.8646171875110423,
+     -0.1431426259745053,
+     -0.4816090818180429
+    ],
+    [
+     0.015568194490656776,
+     -0.950464291332754,
+     0.31044365385948347
+    ]
+   ]
+  },
+  "families": {
+   "Z": "diag",
+   "Q": "orthonormal"
+  },
+  "lhs": [
+   1.1322028658389851e-15
+  ],
+  "rhs": [
+   0.0
+  ],
+  "score": 1.132202865838985e-07,
+  "phase": "random"
+ },
+ "first_error": null,
+ "first_nonfinite": null,
+ "numpy": "2.4.6"
+}

@@ -1,0 +1,40 @@
+OK  N1 17/45 = 37.8% (s5 l.92): 37.78%
+OK  N1 18/45 = 40.0% (s5 l.102): 40.00%
+OK  N1 17 + 27 + 1 = 45 (s5 l.92-95): 17 collapsed, 27 separated, 1 between
+OK  N1 40 + 5 = 45 (s5 l.99-100): 40 re-read, 5 unreadable
+OK  N1 6 + 12 = 18 (s5 l.106-109): distinct-task and version cohorts
+OK  N2 9,216 cosines (s3 l.141): 4 bases x 3 cohorts x C(4,2) pairs x 8 layers x 16 cosines
+OK  N2 64 = Tr, 48 = (T-1)r (s1 l.48, s4 l.61-63): T=4, r=16
+OK  N2 sqrt(T) = 2 (s3 l.146): 
+OK  N2 56 comparisons (s6 l.171): 7 merges x 4 bases x 2 benchmarks
+OK  N2 28 GSM8K comparisons (Table 3): 7 merges x 4 bases
+OK  N2 52 + 4 = 56 (s6 l.171-176): two Yi HumanEval, two Llama TIES
+OK  N2 24 cohorts (s6 l.28): 4 bases x (3 shared + 3 independent)
+OK  N2 16 precision medians (app_merging l.113): 4 bases x 2 kinds x 2 solvers
+OK  N2 40 lean comparisons (app_merging l.88): 5 heuristics x 4 bases x 2 benchmarks
+OK  N2 94 = 40 + 54 (s7 l.67-69): 
+OK  N2 nine seed-2/seed-3 combinations (app_campaign l.282): 3 draws x 3 draws
+OK  N2 T(T-1) = 12 cross terms at T = 4 (s6 l.226): 
+OK  N3 Fisher one-sided p = 0.78 (s6 l.304): p = 0.7781 = 754/969
+OK  N3 sign test p = 0.0017 (app_merging l.87): one-sided 0.00083, two-sided 0.00166
+OK  N4 law row baseline: C_k/t^2 = 1.145e+04 (table 1.15e+04), C_a/t = 43.6 (table 43.6); ratios 0.969 / 1.059 (table 0.96 / 1.06)
+OK  N4 law row lr/3: C_k/t^2 = 4.278e+04 (table 4.26e+04), C_a/t = 84.2 (table 84.0); ratios 1.293 / 1.081 (table 1.3 / 1.08)
+OK  N4 law row lr x3: C_k/t^2 = 2323 (table 2.32e+03), C_a/t = 19.6 (table 19.6); ratios 0.534 / 0.811 (table 0.54 / 0.81)
+OK  N4 law row 1 epoch: C_k/t^2 = 2.319e+04 (table 2.33e+04), C_a/t = 62 (table 62.1); ratios 0.931 / 0.989 (table 0.93 / 0.99)
+OK  N4 law row 4 epochs: C_k/t^2 = 4592 (table 4.6e+03), C_a/t = 27.6 (table 27.6); ratios 1.050 / 1.012 (table 1.05 / 1.01)
+OK  N4 law row A lr x4: C_k/t^2 = 1.136e+04 (table 1.14e+04), C_a/t = 43.4 (table 43.4); ratios 0.951 / 1.060 (table 0.95 / 1.06)
+OK  N4 law row LoRA+: C_k/t^2 = 1.154e+04 (table 1.15e+04), C_a/t = 43.7 (table 43.7); ratios 0.945 / 1.052 (table 0.95 / 1.05)
+OK  N4 law row A0 x0.25: C_k/t^2 = 1126 (table 1.13e+03), C_a/t = 13.7 (table 13.7); ratios 1.075 / 0.549 (table 1.08 / 0.55)
+OK  N4 kappa within a factor 2 on all eight (s4 l.84): 8 of 8
+OK  N4 amplification within 1.25 on seven (s4 l.86): 7 of 8
+OK  N4 range 1.2e3 to 5.5e4 (s4 l.85): 1.21e+03 to 5.53e+04
+OK  N4 a tilt 27 times the largest (s4 l.91): sqrt(C_k/1.55) = 22.26; / t_max 0.826 = 26.95; independent cohorts measure t = 15.0 to 22.5 (same table)
+OK  N4 'same kappa, amplification 15.9, leaves 0.34' (s4 l.89-90): lr x3: kappa 1.24e3 vs A0x0.25 1.21e3, amplification 15.9, RegMean excess 0.340
+OK  N5 WUDI published ratios 3.9 to 45.3 (l.71 vs Table 3): 
+OK  N5 adapter RegMean ratios 1.8 to 68 (l.195 vs Table 3): 
+OK  N5 WUDI GSM8K ranges (l.73-74 vs Table 3): 
+BAD N5 'The exposed solvers have ratios of 3.9 to 126' (s6 l.169-170): Table 3 rows give 1.8 to 126 (adapter-only RegMean 1.8 to 68, encoder 2.5 to 66)
+OK  N5 abstract 0.69 and 0.03 (= 0.688, 0.029): 
+OK  N5 Table 2 shared cosines exceed 0.99, independent about 0.05 (abstract): 
+
+1 mismatches: ["N5 'The exposed solvers have ratios of 3.9 to 126' (s6 l.169-170)"]

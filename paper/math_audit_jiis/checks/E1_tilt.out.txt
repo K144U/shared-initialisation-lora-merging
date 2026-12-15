@@ -1,0 +1,100 @@
+S1 (W0 + X)(W0^T A^T) - A^T  -> 0
+S2 W0^T X                    -> 0
+S3 (W0+X)^T(W0+X) - (I+X^T X)-> 0
+claim: E1.S4 d=2 r=1   kind: eq   seed: 0
+inputs: Z ~ Mat(2x1, any), Q ~ Mat(2x2, orth)
+random search: 20000 trials | valid 19934 | skipped 66 | non-finite 0 | errors 0
+local search: 7 starts, 14000 evaluations
+time: 8.0 s
+RESULT: no counterexample found
+  largest relative difference 1.09e-07 (lhs = 1.094560321e-15, rhs = 0)
+  families there: Z=zero, Q=orthonormal
+  This is evidence, not proof: record the step as TESTED at most.
+claim: E1.S4 d=3 r=1   kind: eq   seed: 0
+inputs: Z ~ Mat(3x1, any), Q ~ Mat(3x3, orth)
+random search: 20000 trials | valid 19846 | skipped 154 | non-finite 0 | errors 0
+local search: 7 starts, 14000 evaluations
+time: 7.8 s
+RESULT: no counterexample found
+  largest relative difference 1.13e-07 (lhs = 1.132202866e-15, rhs = 0)
+  families there: Z=diag, Q=orthonormal
+  This is evidence, not proof: record the step as TESTED at most.
+claim: E1.S4 d=4 r=2   kind: eq   seed: 0
+inputs: Z ~ Mat(4x2, any), Q ~ Mat(4x4, orth)
+random search: 20000 trials | valid 19640 | skipped 360 | non-finite 0 | errors 0
+local search: 8 starts, 16000 evaluations
+time: 10.8 s
+RESULT: no counterexample found
+  largest relative difference 1.98e-07 (lhs = [2.361662e-16 1.979343e-15], rhs = [0. 0.])
+  families there: Z=diag, Q=orthonormal
+  This is evidence, not proof: record the step as TESTED at most.
+claim: E1.S4 d=6 r=3   kind: eq   seed: 0
+inputs: Z ~ Mat(6x3, any), Q ~ Mat(6x6, orth)
+random search: 20000 trials | valid 19311 | skipped 689 | non-finite 0 | errors 0
+local search: 8 starts, 16000 evaluations
+time: 11.5 s
+RESULT: no counterexample found
+  largest relative difference 1.93e-07 (lhs = [1.500539e-16 8.601489e-16 1.931352e-15], rhs = [0. 0. 0.])
+  families there: Z=diag, Q=orthonormal
+  This is evidence, not proof: record the step as TESTED at most.
+claim: E1.S4 d=9 r=4   kind: eq   seed: 0
+inputs: Z ~ Mat(9x4, any), Q ~ Mat(9x9, orth)
+random search: 20000 trials | valid 18975 | skipped 1025 | non-finite 0 | errors 0
+local search: 8 starts, 16000 evaluations
+time: 9.7 s
+RESULT: no counterexample found
+  largest relative difference 1.59e-07 (lhs = [1.123445e-16 1.823896e-16 2.934510e-16 1.589064e-15], rhs = [0. 0. 0. 0.])
+  families there: Z=diag, Q=orthonormal
+  This is evidence, not proof: record the step as TESTED at most.
+claim: E1.S5 r=1 d=2   kind: le   seed: 0
+inputs: A0 ~ Mat(1x2, any), E ~ Mat(1x2, any)
+random search: 20000 trials | valid 9892 | skipped 10108 | non-finite 0 | errors 0
+local search: 8 starts, 16000 evaluations
+time: 6.4 s
+RESULT: no counterexample found
+  tightest case: relative margin 1.09e-08 (lhs = 1.085970208e-15, rhs = 0)
+  families there: A0=gauss, E=zero
+  The two sides (nearly) coincide there: the bound is attained or tight. If the paper claims a strict inequality, examine this case.
+  This is evidence, not proof: record the step as TESTED at most.
+WARNING: 10108 of 20000 inputs were outside the hypotheses. Build samplers that satisfy them directly, or this search is weak.
+claim: E1.S5 r=1 d=4   kind: le   seed: 0
+inputs: A0 ~ Mat(1x4, any), E ~ Mat(1x4, any)
+random search: 20000 trials | valid 9647 | skipped 10353 | non-finite 0 | errors 0
+local search: 8 starts, 16000 evaluations
+time: 7.0 s
+RESULT: no counterexample found
+  tightest case: relative margin 8.81e-09 (lhs = 8.807550016e-16, rhs = 0)
+  families there: A0=repeated-sv, E=zero
+  The two sides (nearly) coincide there: the bound is attained or tight. If the paper claims a strict inequality, examine this case.
+  This is evidence, not proof: record the step as TESTED at most.
+WARNING: 10353 of 20000 inputs were outside the hypotheses. Build samplers that satisfy them directly, or this search is weak.
+claim: E1.S5 r=2 d=3   kind: le   seed: 0
+inputs: A0 ~ Mat(2x3, any), E ~ Mat(2x3, any)
+random search: 20000 trials | valid 5090 | skipped 14910 | non-finite 0 | errors 0
+local search: 8 starts, 16000 evaluations
+time: 11.3 s
+RESULT: no counterexample found
+  tightest case: relative margin 0.00358 (lhs = 3.584919537e-10, rhs = 0)
+  families there: A0=ill-conditioned, E=diag
+  This is evidence, not proof: record the step as TESTED at most.
+WARNING: 14910 of 20000 inputs were outside the hypotheses. Build samplers that satisfy them directly, or this search is weak.
+claim: E1.S5 r=2 d=6   kind: le   seed: 0
+inputs: A0 ~ Mat(2x6, any), E ~ Mat(2x6, any)
+random search: 20000 trials | valid 5497 | skipped 14503 | non-finite 0 | errors 0
+local search: 8 starts, 16000 evaluations
+time: 10.9 s
+RESULT: no counterexample found
+  tightest case: relative margin 0.00291 (lhs = 2.905328673e-10, rhs = 0)
+  families there: A0=ill-conditioned, E=zero
+  This is evidence, not proof: record the step as TESTED at most.
+WARNING: 14503 of 20000 inputs were outside the hypotheses. Build samplers that satisfy them directly, or this search is weak.
+claim: E1.S5 r=3 d=8   kind: le   seed: 0
+inputs: A0 ~ Mat(3x8, any), E ~ Mat(3x8, any)
+random search: 20000 trials | valid 4884 | skipped 15116 | non-finite 0 | errors 0
+local search: 8 starts, 16000 evaluations
+time: 8.4 s
+RESULT: no counterexample found
+  tightest case: relative margin 0.00237 (lhs = 2.374312207e-10, rhs = 0)
+  families there: A0=ill-conditioned, E=diag
+  This is evidence, not proof: record the step as TESTED at most.
+WARNING: 15116 of 20000 inputs were outside the hypotheses. Build samplers that satisfy them directly, or this search is weak.

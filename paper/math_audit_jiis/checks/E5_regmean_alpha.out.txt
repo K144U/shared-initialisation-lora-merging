@@ -1,0 +1,12 @@
+S1 alpha G + (1-alpha) diag G - alpha (G + (1-alpha)/alpha diag G) = Matrix([[0, 0, 0], [0, 0, 0], [0, 0, 0]])
+S1 RegMean solve with all Grams scaled by 0.9 vs unscaled: max diff 8.9e-16
+S2 code, merge:    ['w = float(weights[ti])', 'denom = denom + w * g', 'denom = denom + ridge * torch.eye(']
+S2 code, default weights in run_eval_cell.py: ['weights = cfg.get("weights", [1.0 / n_tasks] * n_tasks)']
+S2 code, analysis: ['G = sum(A.T @ A for A in As)']
+S2 configs with method regmean: 30; weights seen: ['default 1/T']
+S2 d=4096: (1-a)/a * mean diag, SUM Gram = 5.787e-04; MEAN Gram (what the merge's lambda acts on) = 1.447e-04
+S2 d=3584: (1-a)/a * mean diag, SUM Gram = 6.614e-04; MEAN Gram (what the merge's lambda acts on) = 1.653e-04
+S2 shared      lambda=0.0006: kappa(G_sum + lambda I) = 2.42e+03; kappa(G_mean + lambda I) = 606
+S2 shared      lambda=0.01: kappa(G_sum + lambda I) = 146; kappa(G_mean + lambda I) = 37.3
+S2 independent lambda=0.0006: kappa(G_sum + lambda I) = 692; kappa(G_mean + lambda I) = 174
+S2 independent lambda=0.01: kappa(G_sum + lambda I) = 42.4; kappa(G_mean + lambda I) = 11.4

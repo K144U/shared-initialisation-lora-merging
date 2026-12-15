@@ -1,0 +1,5 @@
+cells 40; non-zero 38; favour shared 29
+sign test two-sided p = 0.00166
+relabelings 160000; mean lean -0.741 points; two-sided p = 0.00732
+per-base mean d (points): {llama31_8b: -1.04, mistral_7b: -0.42, qwen25_7b: -1.09, yi15_9b: -0.41}
+all stated values reproduced: True

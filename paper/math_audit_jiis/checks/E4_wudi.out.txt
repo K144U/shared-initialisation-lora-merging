@@ -1,0 +1,10 @@
+S1 gradient formula vs central differences, 60 random cases: max relative error 8.2e-09
+S2 full-rank B: rank M = 12, dim of the sum of row spaces = 12, ||M - Pi M|| = 6.5e-16;  rank-deficient B_1: rank M = 11
+S3 orthogonal row spaces: L(sum D_t) = 8.2e-31 (relative to L(0) = 104.59)
+S4 |L(tau + Z) - L(tau)| / L(tau) for Z outside the row spaces: 1.3e-16
+S5 ||sum D_t|| / ||Dbar|| = 4.000000000000 (T = 4)
+S6 shared    adam: share of ||tau||^2 outside the row spaces 3.59e-01; ||tau||/||Dbar|| 3.54; L(tau)/L(sum) 0.286
+S6 shared    gd  : share of ||tau||^2 outside the row spaces 2.01e-30; ||tau||/||Dbar|| 1.99; L(tau)/L(sum) 0.345
+S6 separated adam: share of ||tau||^2 outside the row spaces 5.80e-02; ||tau||/||Dbar|| 4.64; L(tau)/L(sum) 0.000
+S6 separated gd  : share of ||tau||^2 outside the row spaces 6.82e-31; ||tau||/||Dbar|| 4.46; L(tau)/L(sum) 0.002
+S7 gradient of L + omega sum w_t ||tau - D_t||^2 at the code's closed form: 4.3e-16 (relative)

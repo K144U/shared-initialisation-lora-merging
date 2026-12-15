@@ -1,0 +1,97 @@
+{
+ "claim": "P1.bound d=3 r=1 T=2",
+ "kind": "violation",
+ "seed": 0,
+ "verdict": "COUNTEREXAMPLE",
+ "inputs": {
+  "s": "Real[0.001, 0.95]",
+  "Z0": "Mat(3x1, any)",
+  "Z1": "Mat(3x1, any)"
+ },
+ "trials": 20000,
+ "valid": 19308,
+ "skipped": 692,
+ "nonfinite": 0,
+ "errors": 0,
+ "random_fails": 78,
+ "local_starts": 0,
+ "local_evals": 0,
+ "atol": 1e-09,
+ "rtol": 1e-07,
+ "elapsed_s": 6.922,
+ "counterexample": {
+  "inputs": {
+   "s": 0.95,
+   "Z0": [
+    [
+     0.020823405781919192
+    ],
+    [
+     -0.025438799477333914
+    ],
+    [
+     -0.010583114355298075
+    ]
+   ],
+   "Z1": [
+    [
+     0.08204439952524341
+    ],
+    [
+     -0.027738632882375828
+    ],
+    [
+     0.017666236788270527
+    ]
+   ]
+  },
+  "families": {
+   "s": "special",
+   "Z0": "gauss",
+   "Z1": "gauss"
+  },
+  "lhs": 1.2168758053776363e-06,
+  "rhs": null,
+  "score": 1.2168758053776363e-06,
+  "phase": "random"
+ },
+ "tightest": {
+  "inputs": {
+   "s": 0.95,
+   "Z0": [
+    [
+     0.020823405781919192
+    ],
+    [
+     -0.025438799477333914
+    ],
+    [
+     -0.010583114355298075
+    ]
+   ],
+   "Z1": [
+    [
+     0.08204439952524341
+    ],
+    [
+     -0.027738632882375828
+    ],
+    [
+     0.017666236788270527
+    ]
+   ]
+  },
+  "families": {
+   "s": "special",
+   "Z0": "gauss",
+   "Z1": "gauss"
+  },
+  "lhs": 1.2168758053776363e-06,
+  "rhs": null,
+  "score": 1.2168758053776363e-06,
+  "phase": "random"
+ },
+ "first_error": null,
+ "first_nonfinite": null,
+ "numpy": "2.4.6"
+}

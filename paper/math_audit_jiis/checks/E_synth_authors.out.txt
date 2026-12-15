@@ -1,0 +1,3 @@
+eps=0.13 aniso=False: kappa 5.221e+02 ratio 0.997 (consensus 1.000) | amp 28.86 ratio 1.000 (consensus 1.000)
+eps=0.13 aniso=True: kappa 7.759e+05 ratio 1.000 (consensus 0.998) | amp 914.47 ratio 1.000 (consensus 1.000)
+eps=0.05 aniso=True: kappa 5.092e+06 ratio 1.000 (consensus 1.000) | amp 2405.88 ratio 1.000 (consensus 1.000)

@@ -1,0 +1,16 @@
+S1 relative gradient of sum ||w P_t - D_t||^2 at tauH: 2.2e-12; largest relative decrease under 400 random perturbations: 0.0e+00 (<= 0 means none)
+S2 coincident: ||Hbar - P|| = 3.5e-16, ||tauH - Dbar||/||Dbar|| = 8.6e-16
+S3 orthogonal d=8 r=2 T=4: nonzero eigenvalues of Hbar in [0.250000, 0.250000] (1/T = 0.250000); amplification Frobenius 4.000000, spectral 4.000000 (T = 4)
+S3 orthogonal d=64 r=16 T=4: nonzero eigenvalues of Hbar in [0.250000, 0.250000] (1/T = 0.250000); amplification Frobenius 4.000000, spectral 4.000000 (T = 4)
+S3 orthogonal d=40 r=5 T=8: nonzero eigenvalues of Hbar in [0.125000, 0.125000] (1/T = 0.125000); amplification Frobenius 8.000000, spectral 8.000000 (T = 8)
+S4 exact T=2 r=1: singular values [0, sqrt(2)]
+S4 exact T=3 r=2: singular values [0, 0, 0, 0, sqrt(3), sqrt(3)]
+S4 exact T=4 r=2: singular values [0, 0, 0, 0, 0, 0, 2, 2]
+S4 numeric T=4 r=16: top 16 = 2.000000000000..2.000000000000, rest <= 7.8e-16
+S5 gauge: max |dW| = 4.4e-15, max |dHbar| = 7.8e-16, max |dcos| = 3.1e-16
+S6 B1 A1 == B1 A1' (behaviour kept): True; cosines with A2 before [1, 1], after [0, 1]
+S7 d=4096 r=16: relative distance 1.4141 +- 0.0015 (sqrt 2 = 1.4142)
+S7 d=3584 r=16: relative distance 1.4140 +- 0.0027 (sqrt 2 = 1.4142)
+S7 d=4096 r=8: relative distance 1.4143 +- 0.0032 (sqrt 2 = 1.4142)
+S7 d=512 r=4: relative distance 1.4118 +- 0.0135 (sqrt 2 = 1.4142)
+S8 operation count: T**2*d*r**2 + 5*T**2*r**3 + T*d*r**2 - 5*T*r**3  ->  leading term in d: (T**2*r**2 + T*r**2)/(T**2*r**2) * T^2 r^2 d as d grows (the T*d*r^2 QR term is lower order in T)

@@ -1,0 +1,31 @@
+item 2 on synthetic cohorts (d=512, r=16, T=4, m=64)
+ kind  eps   W0         S1 D=DP   S2 interp  S2 vs w_hat  S4 w_hat interp  S4 tau=w_hat Pi  ||Xbar||  rel.err(w_hat)  err/||Xbar||  amp_hat/amp
+ iso   0.05  saved      5.2e-16   3.3e-13    min-norm     4.9e-14          5.7e-13          0.0312    3.38e-04        0.011         1.0000
+ iso   0.05  consensus  5.2e-16   3.3e-13    min-norm     5.4e-14          5.7e-13          0.0000    4.75e-13        0.000         1.0000
+ iso   0.13  saved      5.3e-16   5.0e-14    min-norm     8.8e-15          9.6e-14          0.0807    2.21e-03        0.027         1.0000
+ iso   0.13  consensus  5.3e-16   5.0e-14    min-norm     8.2e-15          9.6e-14          0.0002    8.25e-14        0.000         1.0000
+ iso   0.30  saved      4.6e-16   9.0e-15    min-norm     2.3e-15          1.8e-14          0.1833    1.18e-02        0.064         1.0001
+ iso   0.30  consensus  4.6e-16   9.0e-15    min-norm     2.5e-15          1.8e-14          0.0024    1.53e-14        0.000         1.0000
+ aniso 0.05  saved      5.0e-16   2.1e-10    min-norm     7.1e-11          4.4e-10          0.0484    4.12e-07        0.000         1.0000
+ aniso 0.05  consensus  5.0e-16   2.1e-10    min-norm     6.9e-11          4.4e-10          0.0002    3.41e-10        0.000         1.0000
+ aniso 0.13  saved      4.7e-16   8.0e-12    min-norm     1.0e-11          9.5e-11          0.1315    2.71e-06        0.000         1.0000
+ aniso 0.13  consensus  4.7e-16   8.0e-12    min-norm     1.0e-11          9.5e-11          0.0045    8.24e-11        0.000         1.0000
+ aniso 0.30  saved      5.3e-16   2.0e-12    min-norm     1.9e-12          2.0e-11          0.2720    1.40e-05        0.000         1.0000
+ aniso 0.30  consensus  5.3e-16   2.0e-12    min-norm     1.8e-12          2.0e-11          0.0368    1.84e-11        0.000         1.0000
+
+S5 consensus W0: ||Xbar|| against xi = max ||X_t|| under E -> sE
+   log-log slope of ||Xbar|| on xi: 3.00 (3 means Xbar = O(xi^3)); at the largest s: xi = 0.087, ||Xbar|| = 1.26e-04
+
+item 3: rescale E_t -> s E_t with B_t fixed (anisotropic cohort, eps=0.13)
+   S6 slope of ||X_t(s) - s X_t'|| on s (small s): 2.00 (2 means O(s^2))
+   s        kappa       amp      local slope kappa  local slope amp
+   0.0100  7.6784e+09   95936.39     -2.000             -1.000
+   0.0178  2.4281e+09   53950.00     -2.000             -1.000
+   0.0316  7.6784e+08   30339.25     -2.000             -1.000
+   0.0562  2.4281e+08   17061.84     -2.000             -1.000
+   0.1000  7.6785e+07    9595.19     -2.000             -1.000
+   0.1778  2.4282e+07    5396.01     -2.000             -1.000
+   0.3162  7.6786e+06    3033.98     -2.000             -1.002
+   0.5623  2.4282e+06    1704.54     -2.000             -1.007
+   1.0000  7.6791e+05     954.88                              
+   fitted slopes over s in [0.05, 1] (the paper's range): kappa -2.000, amp -1.001

@@ -1,0 +1,229 @@
+A_toy  Hbar nonzero eigenvalues: [(x**2 + 1)/(delta**2 + x**2 + 1), delta**2/(delta**2 + x**2 + 1)]
+A_toy  exact kappa = (x**2 + 1)/delta**2   predicted 1/lambda_min^+(Sigma_X) = delta**(-2)
+A_toy  predicted/exact = 1/(x**2 + 1)
+A_toy  x=0.26, delta=0.01: ||X||^4 = 4.583e-03  vs  lambda_min^+(Sigma_X) = 1.0e-04  (ratio 46); relative error of the prediction = 0.068
+A_toy  x=0.26, delta=0.001: ||X||^4 = 4.570e-03  vs  lambda_min^+(Sigma_X) = 1.0e-06  (ratio 4570); relative error of the prediction = 0.068
+A_toy  x=0.5, delta=0.01: ||X||^4 = 6.255e-02  vs  lambda_min^+(Sigma_X) = 1.0e-04  (ratio 626); relative error of the prediction = 0.250
+A_toy  consensus W0: 1/lambda_min^+(Sigma_X) = (1+x^2)/delta^2 = exact kappa
+A_regime baseline  t = 0.259, kappa = 1.11e+04: t^4 = 4.50e-03, lambda_min ~ 1/kappa = 9.01e-05, t^4 * kappa = 50
+A_regime lr/3      t = 0.134, kappa = 5.53e+04: t^4 = 3.22e-04, lambda_min ~ 1/kappa = 1.81e-05, t^4 * kappa = 18
+A_regime lr x3     t = 0.575, kappa = 1.24e+03: t^4 = 1.09e-01, lambda_min ~ 1/kappa = 8.06e-04, t^4 * kappa = 136
+A_regime 1 epoch   t = 0.182, kappa = 2.16e+04: t^4 = 1.10e-03, lambda_min ~ 1/kappa = 4.63e-05, t^4 * kappa = 24
+A_regime 4 epochs  t = 0.409, kappa = 4.82e+03: t^4 = 2.80e-02, lambda_min ~ 1/kappa = 2.07e-04, t^4 * kappa = 135
+A_regime A lr x4   t = 0.260, kappa = 1.08e+04: t^4 = 4.57e-03, lambda_min ~ 1/kappa = 9.26e-05, t^4 * kappa = 49
+A_regime LoRA+     t = 0.258, kappa = 1.09e+04: t^4 = 4.43e-03, lambda_min ~ 1/kappa = 9.17e-05, t^4 * kappa = 48
+A_regime A0 x0.25  t = 0.826, kappa = 1.21e+03: t^4 = 4.66e-01, lambda_min ~ 1/kappa = 8.26e-04, t^4 * kappa = 563
+claim: P1.bound d=3 r=1 T=2   kind: violation   seed: 0
+inputs: s ~ Real[0.001, 0.95], Z0 ~ Mat(3x1, any), Z1 ~ Mat(3x1, any)
+random search: 20000 trials | valid 19308 | skipped 692 | non-finite 0 | errors 0
+time: 6.9 s
+RESULT: COUNTEREXAMPLE FOUND
+  failing random trials: 78 of 19308 valid (0.404%)
+  lhs = 1.216875805e-06, relative violation 1.22e-06
+  families: s=special, Z0=gauss, Z1=gauss
+  s = 0.95
+  Z0 = [[ 0.020823]
+        [-0.025439]
+        [-0.010583]]
+  Z1 = [[ 0.082044]
+        [-0.027739]
+        [ 0.017666]]
+  Next: confirm it in exact or high-precision arithmetic, then shrink it (smaller sizes, simpler numbers) before reporting.
+claim: P1.bound d=4 r=1 T=3   kind: violation   seed: 0
+inputs: s ~ Real[0.001, 0.95], Z0 ~ Mat(4x1, any), Z1 ~ Mat(4x1, any), Z2 ~ Mat(4x1, any)
+random search: 20000 trials | valid 19874 | skipped 126 | non-finite 0 | errors 0
+time: 9.8 s
+RESULT: COUNTEREXAMPLE FOUND
+  failing random trials: 204 of 19874 valid (1.03%)
+  lhs = 2.91395839e-06, relative violation 2.91e-06
+  families: s=special, Z0=gauss, Z1=gauss, Z2=ill-conditioned
+  s = 0.95
+  Z0 = [[311.393555]
+        [-25.307322]
+        [-86.054983]
+        [-55.947588]]
+  Z1 = [[ 64.092121]
+        [-36.043989]
+        [ 80.346968]
+        [ 57.874182]]
+  Z2 = [[-1.402772e-05]
+        [ 3.455057e-05]
+        [ 6.209203e-05]
+        [-1.153103e-05]]
+  Next: confirm it in exact or high-precision arithmetic, then shrink it (smaller sizes, simpler numbers) before reporting.
+claim: P1.bound d=3 r=1 T=4   kind: violation   seed: 0
+inputs: s ~ Real[0.001, 0.95], Z0 ~ Mat(3x1, any), Z1 ~ Mat(3x1, any), Z2 ~ Mat(3x1, any), Z3 ~ Mat(3x1, any)
+random search: 20000 trials | valid 19975 | skipped 25 | non-finite 0 | errors 0
+time: 10.2 s
+RESULT: COUNTEREXAMPLE FOUND
+  failing random trials: 1 of 19975 valid (0.00501%)
+  lhs = 2.491477761e-09, relative violation 2.49e-09
+  families: s=near-ends, Z0=repeated-sv, Z1=diag, Z2=diag, Z3=diag
+  s = 0.9494957394
+  Z0 = [[-5.719809e-05]
+        [ 1.526897e-04]
+        [ 1.253413e-04]]
+  Z1 = [[0.081683]
+        [0.      ]
+        [0.      ]]
+  Z2 = [[-0.007269]
+        [ 0.      ]
+        [ 0.      ]]
+  Z3 = [[-0.]
+        [ 0.]
+        [ 0.]]
+  Next: confirm it in exact or high-precision arithmetic, then shrink it (smaller sizes, simpler numbers) before reporting.
+claim: P1.bound d=5 r=2 T=2   kind: violation   seed: 0
+inputs: s ~ Real[0.001, 0.95], Z0 ~ Mat(5x2, any), Z1 ~ Mat(5x2, any)
+random search: 20000 trials | valid 19610 | skipped 390 | non-finite 0 | errors 0
+time: 6.8 s
+RESULT: COUNTEREXAMPLE FOUND
+  failing random trials: 3383 of 19610 valid (17.3%)
+  lhs = 3.537841712e-06, relative violation 3.54e-06
+  families: s=special, Z0=ill-conditioned, Z1=diag
+  s = 0.95
+  Z0 = [[ 0.011149  0.077878]
+        [ 0.057318  0.174412]
+        [ 0.007182 -0.066979]
+        [-0.00644   0.018647]
+        [-0.002874 -0.095491]]
+  Z1 = [[0.093151 0.      ]
+        [0.       0.027881]
+        [0.       0.      ]
+        [0.       0.      ]
+        [0.       0.      ]]
+  Next: confirm it in exact or high-precision arithmetic, then shrink it (smaller sizes, simpler numbers) before reporting.
+claim: P1.bound d=6 r=2 T=3   kind: violation   seed: 0
+inputs: s ~ Real[0.001, 0.95], Z0 ~ Mat(6x2, any), Z1 ~ Mat(6x2, any), Z2 ~ Mat(6x2, any)
+random search: 20000 trials | valid 19950 | skipped 50 | non-finite 0 | errors 0
+time: 8.3 s
+RESULT: COUNTEREXAMPLE FOUND
+  failing random trials: 1626 of 19950 valid (8.15%)
+  lhs = 3.682659231e-06, relative violation 3.68e-06
+  families: s=special, Z0=sparse, Z1=repeated-sv, Z2=sparse
+  s = 0.001
+  Z0 = [[  0.         0.      ]
+        [  0.         0.      ]
+        [  0.         0.      ]
+        [  0.        55.305678]
+        [  0.       -67.188684]
+        [  0.         0.      ]]
+  Z1 = [[ 1.109284e-04 -7.580355e-05]
+        [ 1.171681e-04 -2.886567e-04]
+        [ 7.979497e-05 -3.054328e-04]
+        [-2.690429e-04 -2.692767e-04]
+        [-3.326742e-04  2.229374e-04]
+        [-3.551362e-04 -1.923788e-04]]
+  Z2 = [[ 0.        0.      ]
+        [ 0.        0.      ]
+        [ 0.        0.      ]
+        [ 0.        0.      ]
+        [-0.009167  0.      ]
+        [ 0.        0.      ]]
+  Next: confirm it in exact or high-precision arithmetic, then shrink it (smaller sizes, simpler numbers) before reporting.
+claim: P1.bound d=8 r=2 T=4   kind: violation   seed: 0
+inputs: s ~ Real[0.001, 0.95], Z0 ~ Mat(8x2, any), Z1 ~ Mat(8x2, any), Z2 ~ Mat(8x2, any), Z3 ~ Mat(8x2, any)
+random search: 20000 trials | valid 19994 | skipped 6 | non-finite 0 | errors 0
+time: 10.8 s
+RESULT: COUNTEREXAMPLE FOUND
+  failing random trials: 1797 of 19994 valid (8.99%)
+  lhs = 3.293560897e-06, relative violation 3.29e-06
+  families: s=special, Z0=diag, Z1=rank-1, Z2=rank-1, Z3=gauss
+  s = 0.001
+  Z0 = [[-0.  0.]
+        [ 0.  0.]
+        [ 0.  0.]
+        [ 0.  0.]
+        [ 0.  0.]
+        [ 0.  0.]
+        [ 0.  0.]
+        [ 0.  0.]]
+  Z1 = [[-4.631585e-04  1.706690e-03]
+        [-4.220297e-04  1.555135e-03]
+        [-9.649316e-04  3.555671e-03]
+        [-6.897453e-04  2.541638e-03]
+        [-4.901015e-04  1.805972e-03]
+        [-4.206331e-04  1.549988e-03]
+        [-2.470326e-04  9.102889e-04]
+        [ 7.181061e-05 -2.646145e-04]]
+  Z2 = [[-0.772462  6.13514 ]
+        [-2.157604 17.136386]
+        [-1.298589 10.313813]
+        [-1.365411 10.84453 ]
+        [ 0.056547 -0.449118]
+        [-3.944662 31.329777]
+        [ 0.630289 -5.005955]
+        [ 1.21501  -9.649999]]
+  Z3 = [[-1.466112e-02 -3.502282e-02]
+        [ 3.073993e-02 -9.238203e-05]
+        [ 1.785962e-02 -2.262465e-02]
+        [-5.714182e-02 -3.187449e-02]
+        [-3.310365e-02  7.702875e-03]
+        [ 1.492526e-02 -8.305878e-02]
+        [-2.952420e-03 -1.499561e-02]
+        [ 8.471400e-03 -6.732774e-03]]
+  Next: confirm it in exact or high-precision arithmetic, then shrink it (smaller sizes, simpler numbers) before reporting.
+claim: P1.bound d=9 r=3 T=3   kind: violation   seed: 0
+inputs: s ~ Real[0.001, 0.95], Z0 ~ Mat(9x3, any), Z1 ~ Mat(9x3, any), Z2 ~ Mat(9x3, any)
+random search: 20000 trials | valid 19965 | skipped 35 | non-finite 0 | errors 0
+time: 10.5 s
+RESULT: COUNTEREXAMPLE FOUND
+  failing random trials: 2498 of 19965 valid (12.5%)
+  lhs = 3.427260882e-06, relative violation 3.43e-06
+  families: s=interior, Z0=ill-conditioned, Z1=zero, Z2=sparse
+  s = 0.2275690484
+  Z0 = [[ 4.194385e-04 -9.012573e-04 -3.522782e-04]
+        [-5.498103e-04  1.181060e-03  4.615706e-04]
+        [-1.381995e-04  2.964451e-04  1.157668e-04]
+        [-6.562452e-04  1.410586e-03  5.514686e-04]
+        [ 1.203131e-05 -2.557500e-05 -9.927500e-06]
+        [-6.877980e-04  1.482041e-03  5.802010e-04]
+        [-2.466482e-04  5.246837e-04  2.039215e-04]
+        [-1.880620e-04  4.020770e-04  1.567131e-04]
+        [ 9.068469e-05 -1.956159e-04 -7.663261e-05]]
+  Z1 = [[0. 0. 0.]
+        [0. 0. 0.]
+        [0. 0. 0.]
+        [0. 0. 0.]
+        [0. 0. 0.]
+        [0. 0. 0.]
+        [0. 0. 0.]
+        [0. 0. 0.]
+        [0. 0. 0.]]
+  Z2 = [[ 0.        0.        0.      ]
+        [ 0.        0.        0.      ]
+        [-0.167001  0.        0.      ]
+        [ 0.        0.        0.      ]
+        [ 0.        0.        0.      ]
+        [ 0.        0.        0.      ]
+        [ 0.        0.        0.      ]
+        [ 0.        0.        0.      ]
+        [-0.466752  0.        0.      ]]
+  Next: confirm it in exact or high-precision arithmetic, then shrink it (smaller sizes, simpler numbers) before reporting.
+
+C  synthetic cohorts, d=512 r=16 T=4 (the appendix's setting)
+   kind  a0       eps   W0         xi     ||Xbar||  kappa_exact  pred/exact  min,max lam_k(Hbar)/lam_k(Sigma)  L(bound)  ||S-Sigma||/lam_min(Sigma)
+   iso   gauss    0.05  saved      0.063  0.031    3.676e+03    0.9993      0.9966, 0.9982                0.995     0.0
+   iso   gauss    0.05  consensus  0.054  0.000    3.676e+03    0.9999      0.9974, 0.9987                0.997     0.0
+   iso   gauss    0.13  saved      0.159  0.077    5.156e+02    0.9960      0.9777, 0.9870                0.969     0.1
+   iso   gauss    0.13  consensus  0.136  0.000    5.156e+02    0.9998      0.9833, 0.9904                0.982     0.1
+   iso   gauss    0.30  saved      0.380  0.183    9.611e+01    0.9791      0.8908, 0.9372                0.825     0.5
+   iso   gauss    0.30  consensus  0.321  0.002    9.611e+01    0.9983      0.9156, 0.9556                0.896     0.3
+   iso   kaiming  0.05  saved      0.064  0.031    3.709e+03    0.9994      0.9964, 0.9981                0.995     0.0
+   iso   kaiming  0.05  consensus  0.056  0.000    3.709e+03    0.9999      0.9973, 0.9986                0.997     0.0
+   iso   kaiming  0.13  saved      0.162  0.079    5.132e+02    0.9954      0.9765, 0.9881                0.968     0.1
+   iso   kaiming  0.13  consensus  0.142  0.000    5.132e+02    0.9989      0.9815, 0.9915                0.980     0.1
+   iso   kaiming  0.30  saved      0.380  0.181    9.833e+01    0.9813      0.8887, 0.9368                0.826     0.5
+   iso   kaiming  0.30  consensus  0.322  0.002    9.833e+01    0.9990      0.9123, 0.9537                0.895     0.4
+   aniso gauss    0.05  saved      0.144  0.048    4.763e+06    1.0000      0.9835, 1.0000                0.977     315.0
+   aniso gauss    0.05  consensus  0.109  0.000    4.763e+06    0.9996      0.9904, 0.9997                0.988     188.8
+   aniso gauss    0.13  saved      0.369  0.123    7.700e+05    1.0000      0.8981, 1.0000                0.848     2129.6
+   aniso gauss    0.13  consensus  0.280  0.004    7.700e+05    0.9967      0.9391, 0.9984                0.921     1257.6
+   aniso gauss    0.30  saved      0.936  0.308    1.397e+05    1.0000      0.5911, 1.0000                -2.520     9642.0
+   aniso gauss    0.30  consensus  0.678  0.047    1.397e+05    0.9943      0.7358, 0.9955                0.416     5108.4
+   aniso kaiming  0.05  saved      0.147  0.048    4.903e+06    1.0000      0.9825, 1.0000                0.976     418.1
+   aniso kaiming  0.05  consensus  0.116  0.000    4.903e+06    0.9998      0.9889, 0.9998                0.987     269.2
+   aniso kaiming  0.13  saved      0.393  0.132    6.904e+05    1.0000      0.8884, 1.0000                0.828     2272.3
+   aniso kaiming  0.13  consensus  0.293  0.004    6.904e+05    0.9983      0.9352, 0.9987                0.914     1304.3
+   aniso kaiming  0.30  saved      0.875  0.315    1.575e+05    1.0001      0.5918, 1.0000                -0.774     11223.1
+   aniso kaiming  0.30  consensus  0.650  0.037    1.575e+05    0.9898      0.7253, 0.9964                0.484     6155.5

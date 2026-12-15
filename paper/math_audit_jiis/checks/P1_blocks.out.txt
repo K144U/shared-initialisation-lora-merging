@@ -1,0 +1,21 @@
+S2 W0^T P W0 - C            -> 0
+S2 P_perp P W0 - X C        -> 0
+S2 P_perp P P_perp - X C X^T-> 0
+S5 T=2: lhs - rhs -> 0
+S5 T=3: lhs - rhs -> 0
+S5 T=4: lhs - rhs -> 0
+S5 T=5: lhs - rhs -> 0
+S5 T=6: lhs - rhs -> 0
+S5 T=7: lhs - rhs -> 0
+S5 T=8: lhs - rhs -> 0
+S1 max deviation of (W0+X)C(W0+X)^T from the projector onto V_t: 6.66e-16
+orders d=8 r=2 T=3 iso: C slope 4.00  H00 slope 2.00  H10 slope 3.00  H11 slope 4.00  S slope 4.00   (claimed 4, 2, 3, 4, 4)
+orders d=8 r=2 T=3 aniso: C slope 4.00  H00 slope 2.00  H10 slope 3.00  H11 slope 4.00  S slope 4.00   (claimed 4, 2, 3, 4, 4)
+orders d=40 r=4 T=4 iso: C slope 4.00  H00 slope 2.00  H10 slope 3.00  H11 slope 4.00  S slope 4.00   (claimed 4, 2, 3, 4, 4)
+orders d=40 r=4 T=4 aniso: C slope 4.00  H00 slope 2.00  H10 slope 3.00  H11 slope 4.00  S slope 4.00   (claimed 4, 2, 3, 4, 4)
+orders d=96 r=8 T=4 iso: C slope 4.00  H00 slope 2.00  H10 slope 3.00  H11 slope 4.00  S slope 4.00   (claimed 4, 2, 3, 4, 4)
+orders d=96 r=8 T=4 aniso: C slope 4.00  H00 slope 2.00  H10 slope 3.00  H11 slope 4.00  S slope 4.00   (claimed 4, 2, 3, 4, 4)
+S7 d=8 r=2 T=4: rank Y = 6 (bound (T-1)r = 6, d-r = 6); nonzero eigenvalues of Hbar = 8 (Tr = 8)
+S7 d=12 r=3 T=4: rank Y = 9 (bound (T-1)r = 9, d-r = 9); nonzero eigenvalues of Hbar = 12 (Tr = 12)
+S7 d=64 r=16 T=4: rank Y = 48 (bound (T-1)r = 48, d-r = 48); nonzero eigenvalues of Hbar = 64 (Tr = 64)
+S7 d=40 r=4 T=10: rank Y = 36 (bound (T-1)r = 36, d-r = 36); nonzero eigenvalues of Hbar = 40 (Tr = 40)

@@ -1,0 +1,53 @@
+{
+ "claim": "E1.S5 r=1 d=4",
+ "kind": "le",
+ "seed": 0,
+ "verdict": "PASS",
+ "inputs": {
+  "A0": "Mat(1x4, any)",
+  "E": "Mat(1x4, any)"
+ },
+ "trials": 20000,
+ "valid": 9647,
+ "skipped": 10353,
+ "nonfinite": 0,
+ "errors": 0,
+ "random_fails": 0,
+ "local_starts": 8,
+ "local_evals": 16000,
+ "atol": 1e-07,
+ "rtol": 1e-07,
+ "elapsed_s": 6.98,
+ "counterexample": null,
+ "tightest": {
+  "inputs": {
+   "A0": [
+    [
+     -0.00013115736276472686,
+     0.00018543554233030178,
+     -0.00021174701084692216,
+     -5.453747659562882e-07
+    ]
+   ],
+   "E": [
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "families": {
+   "A0": "repeated-sv",
+   "E": "zero"
+  },
+  "lhs": 8.807550015726115e-16,
+  "rhs": 0.0,
+  "score": 8.807550015726115e-09,
+  "phase": "local"
+ },
+ "first_error": null,
+ "first_nonfinite": null,
+ "numpy": "2.4.6"
+}

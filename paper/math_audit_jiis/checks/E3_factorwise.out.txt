@@ -1,0 +1,10 @@
+S1 PEFT 0.18.1 linear, w=0.1111, s=4.0: ||merged - w s (sum B)(sum A)|| / ||.|| = 1.1e-07; merged scaling 1.0
+S1 PEFT 0.18.1 linear, w=0.2500, s=4.0: ||merged - w s (sum B)(sum A)|| / ||.|| = 0.0e+00; merged scaling 1.0
+S1 PEFT 0.18.1 linear, w=1.0000, s=4.0: ||merged - w s (sum B)(sum A)|| / ||.|| = 0.0e+00; merged scaling 1.0
+S2 T=2: LoraHub - PEFT(w=c^2) = 0;  S3: identical A at w=1/T^2 minus mean = 0;  S4: 2 cross terms (T(T-1) = 2)
+S2 T=3: LoraHub - PEFT(w=c^2) = 0;  S3: identical A at w=1/T^2 minus mean = 0;  S4: 6 cross terms (T(T-1) = 6)
+S2 T=4: LoraHub - PEFT(w=c^2) = 0;  S3: identical A at w=1/T^2 minus mean = 0;  S4: 12 cross terms (T(T-1) = 12)
+S2 T=5: LoraHub - PEFT(w=c^2) = 0;  S3: identical A at w=1/T^2 minus mean = 0;  S4: 20 cross terms (T(T-1) = 20)
+S2 T=6: LoraHub - PEFT(w=c^2) = 0;  S3: identical A at w=1/T^2 minus mean = 0;  S4: 30 cross terms (T(T-1) = 30)
+S5 PEFT 0.19.1 divides each pruned factor by the density and applies the same routine to the A and the B factors: True
+S5 PEFT 0.18.1 computes torch.div(...) and discards the result (rescale is a no-op): True

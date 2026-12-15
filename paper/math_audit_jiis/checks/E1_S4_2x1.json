@@ -1,0 +1,59 @@
+{
+ "claim": "E1.S4 d=2 r=1",
+ "kind": "eq",
+ "seed": 0,
+ "verdict": "PASS",
+ "inputs": {
+  "Z": "Mat(2x1, any)",
+  "Q": "Mat(2x2, orth)"
+ },
+ "trials": 20000,
+ "valid": 19934,
+ "skipped": 66,
+ "nonfinite": 0,
+ "errors": 0,
+ "random_fails": 0,
+ "local_starts": 7,
+ "local_evals": 14000,
+ "atol": 1e-08,
+ "rtol": 1e-06,
+ "elapsed_s": 8.029,
+ "counterexample": null,
+ "tightest": {
+  "inputs": {
+   "Z": [
+    [
+     0.0
+    ],
+    [
+     0.0
+    ]
+   ],
+   "Q": [
+    [
+     -0.9449682925845246,
+     -0.32716192628404545
+    ],
+    [
+     -0.32716192628404545,
+     0.9449682925845252
+    ]
+   ]
+  },
+  "families": {
+   "Z": "zero",
+   "Q": "orthonormal"
+  },
+  "lhs": [
+   1.0945603214418746e-15
+  ],
+  "rhs": [
+   0.0
+  ],
+  "score": 1.0945603214418745e-07,
+  "phase": "local"
+ },
+ "first_error": null,
+ "first_nonfinite": null,
+ "numpy": "2.4.6"
+}

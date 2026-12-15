@@ -1,0 +1,7 @@
+P1_bound_3x1x2.json: d=3 r=1 T=2 xi=0.95  smallest nonzero lam(Sigma)=0.168  at 60 digits: upper 3.17e-22, lower -1.0, top -0.0936 -> BOUND VIOLATED
+P1_bound_3x1x4.json: d=3 r=1 T=4 xi=0.9495  smallest nonzero lam(Sigma)=0.169  at 60 digits: upper 4.88e-22, lower -1.0, top -0.0986 -> BOUND VIOLATED
+P1_bound_4x1x3.json: d=4 r=1 T=3 xi=0.95  smallest nonzero lam(Sigma)=0.017  at 60 digits: upper 7.57e-22, lower -1.0, top -0.173 -> BOUND VIOLATED
+P1_bound_5x2x2.json: d=5 r=2 T=2 xi=0.95  smallest nonzero lam(Sigma)=0.00151  at 60 digits: upper 5.79e-22, lower -1.0, top -0.00151 -> BOUND VIOLATED
+P1_bound_6x2x3.json: d=6 r=2 T=3 xi=0.001  smallest nonzero lam(Sigma)=1.98e-18  at 60 digits: upper -2.79e-17, lower -3.33e-7, top -2.01e-15 -> bound HOLDS (float64 artefact)
+P1_bound_8x2x4.json: d=8 r=2 T=4 xi=0.001  smallest nonzero lam(Sigma)=8.36e-50  at 60 digits: upper -1.8e-19, lower -2.5e-7, top -6.96e-13 -> bound HOLDS (float64 artefact)
+P1_bound_9x3x3.json: d=9 r=3 T=3 xi=0.2276  smallest nonzero lam(Sigma)=2.79e-18  at 60 digits: upper 1.11e-21, lower -0.0188, top -1.06e-13 -> BOUND VIOLATED
