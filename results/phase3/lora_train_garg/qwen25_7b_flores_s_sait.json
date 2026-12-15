@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "git_sha": "c2787230da73b1f8c4c3d37a7ae5a8dd3b18bf1a",
+    "hostname": "jiit-gpu01",
+    "cuda_visible_devices": "3",
+    "pbs_jobid": "19166.jiit-master",
+    "wallclock_iso": "2026-12-11T04:20:37+0100",
+    "wallclock_unix": 1796959237.8365722,
+    "config_hash": "1a357215698a4f89",
+    "config": {
+      "base_model": "/home/sanjay.g/projects/rdmerge_v3/models/Qwen2.5-7B-Instruct",
+      "task": {
+        "name": "translation",
+        "dataset": "wmt/wmt19",
+        "config": "de-en",
+        "split_train": "train",
+        "split_eval": "validation",
+        "n_train": 7500,
+        "n_eval": 200,
+        "src_lang": "en",
+        "tgt_lang": "de",
+        "streaming": true
+      },
+      "lora": {
+        "r": 16,
+        "alpha": 32,
+        "dropout": 0.05,
+        "target_modules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj"
+        ]
+      },
+      "train": {
+        "epochs": 2,
+        "lr": 5e-05,
+        "batch_size": 8,
+        "grad_accum": 4,
+        "max_seq_length": 2048,
+        "warmup_ratio": 0.03,
+        "optim": "adamw_torch",
+        "logging_steps": 10,
+        "dataset_num_proc": 1,
+        "min_free_gb": 40
+      },
+      "output": {
+        "adapter_dir": "artifacts/lora_regimes/qwen25_7b/flores/s_sait",
+        "results_path": "results/phase3/lora_train_garg/qwen25_7b_flores_s_sait.json"
+      },
+      "seeds": {
+        "global": 104,
+        "train": 104,
+        "init": 1,
+        "data": 20260518
+      },
+      "save_init_weights": true
+    }
+  },
+  "metrics": {
+    "task": "translation",
+    "base_model": "/home/sanjay.g/projects/rdmerge_v3/models/Qwen2.5-7B-Instruct",
+    "train_runtime_s": 661.7197678089142,
+    "first_loss": 1.8735782623291015,
+    "last_loss": 1.0319631576538086,
+    "n_log_steps": 47,
+    "loss_history": [
+      1.8735782623291015,
+      1.5875091552734375,
+      1.22024507522583,
+      1.1432863235473634,
+      1.1087998390197753,
+      1.0956218719482422,
+      1.0895195960998536,
+      1.0949695587158204,
+      1.0744295120239258,
+      1.0582967758178712,
+      1.0581963539123536,
+      1.0897698402404785,
+      1.0486055374145509,
+      1.0978751182556152,
+      1.087741756439209,
+      1.04118013381958,
+      1.0603266716003419,
+      1.0760906219482422,
+      1.0585402488708495,
+      1.0344249725341796,
+      1.0633200645446776,
+      1.0357805252075196,
+      1.0377126693725587,
+      1.0245962142944336,
+      1.0503963470458983,
+      1.0273664474487305,
+      1.0770485877990723,
+      1.0138314247131348,
+      1.0137321472167968,
+      1.0264209747314452,
+      1.0012827873229981,
+      1.037235927581787,
+      1.044029998779297,
+      1.0568621635437012,
+      1.0066156387329102,
+      1.0402623176574708,
+      1.0197980880737305,
+      1.0350396156311035,
+      1.008646011352539,
+      1.0149749755859374,
+      1.034071922302246,
+      1.0293257713317872,
+      1.0185044288635254,
+      1.0289554595947266,
+      1.0411303520202637,
+      1.001941204071045,
+      1.0319631576538086
+    ],
+    "adapter_size_mb": 38.52863311767578,
+    "nll_tau_on_eval": 0.7942053263779881,
+    "n_train": 7500,
+    "n_eval": 200,
+    "adapter_dir": "/home/sanjay.g/projects/rdmerge_v3/artifacts/lora_regimes/qwen25_7b/flores/s_sait"
+  },
+  "wallclock_seconds": 710.3607358932495,
+  "env": {
+    "hf_home": "/home/sanjay.g/projects/rdmerge_v3/cache/hf_home",
+    "cuda_visible_devices": "3",
+    "pbs_jobid": "19166.jiit-master",
+    "hostname": "jiit-gpu01"
+  }
+}

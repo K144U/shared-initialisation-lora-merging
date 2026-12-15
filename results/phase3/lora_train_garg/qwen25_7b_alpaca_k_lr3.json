@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "git_sha": "c2787230da73b1f8c4c3d37a7ae5a8dd3b18bf1a",
+    "hostname": "jiit-gpu01",
+    "cuda_visible_devices": "3",
+    "pbs_jobid": "19166.jiit-master",
+    "wallclock_iso": "2026-12-11T04:08:15+0100",
+    "wallclock_unix": 1796958495.5352538,
+    "config_hash": "758cdba9706b0a9d",
+    "config": {
+      "base_model": "/home/sanjay.g/projects/rdmerge_v3/models/Qwen2.5-7B-Instruct",
+      "task": {
+        "name": "alpaca",
+        "dataset": "yahma/alpaca-cleaned",
+        "config": null,
+        "split_train": "train",
+        "split_eval": "train",
+        "n_train": 7500,
+        "n_eval": 200,
+        "prompt_field": "instruction",
+        "answer_field": "output"
+      },
+      "lora": {
+        "r": 16,
+        "alpha": 32,
+        "dropout": 0.05,
+        "target_modules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj"
+        ]
+      },
+      "train": {
+        "epochs": 2,
+        "lr": 0.00015000000000000001,
+        "batch_size": 8,
+        "grad_accum": 4,
+        "max_seq_length": 2048,
+        "warmup_ratio": 0.03,
+        "optim": "adamw_torch",
+        "logging_steps": 10,
+        "dataset_num_proc": 1,
+        "min_free_gb": 40
+      },
+      "output": {
+        "adapter_dir": "artifacts/lora_regimes/qwen25_7b/alpaca/k_lr3",
+        "results_path": "results/phase3/lora_train_garg/qwen25_7b_alpaca_k_lr3.json"
+      },
+      "seeds": {
+        "global": 1,
+        "train": 1,
+        "init": 1,
+        "data": 20260518
+      },
+      "save_init_weights": true
+    }
+  },
+  "metrics": {
+    "task": "alpaca",
+    "base_model": "/home/sanjay.g/projects/rdmerge_v3/models/Qwen2.5-7B-Instruct",
+    "train_runtime_s": 1009.4260747432709,
+    "first_loss": 1.3005029678344726,
+    "last_loss": 0.9104193687438965,
+    "n_log_steps": 47,
+    "loss_history": [
+      1.3005029678344726,
+      0.9473406791687011,
+      0.9691052436828613,
+      0.9229930877685547,
+      0.9875859260559082,
+      0.9322789192199707,
+      0.9417890548706055,
+      0.9822265625,
+      0.9546698570251465,
+      0.9129145622253418,
+      0.9622056007385253,
+      0.937501049041748,
+      0.9115673065185547,
+      0.9384855270385742,
+      0.9433670043945312,
+      0.9056831359863281,
+      0.892677116394043,
+      0.9510912895202637,
+      0.9592915534973144,
+      0.9108513832092285,
+      0.9403482437133789,
+      0.8964762687683105,
+      0.963716697692871,
+      0.8856191635131836,
+      0.9159499168395996,
+      0.9346430778503418,
+      0.9219468116760254,
+      0.9005167961120606,
+      0.8797562599182129,
+      0.9140254974365234,
+      0.9149231910705566,
+      0.9244863510131835,
+      0.9070181846618652,
+      0.9366538047790527,
+      0.9495949745178223,
+      0.9052748680114746,
+      0.934781551361084,
+      0.910583209991455,
+      0.9147814750671387,
+      0.9232805252075196,
+      0.9218436241149902,
+      0.9124130249023438,
+      0.9031503677368165,
+      0.8702478408813477,
+      0.930543327331543,
+      0.8999745368957519,
+      0.9104193687438965
+    ],
+    "adapter_size_mb": 38.52863311767578,
+    "nll_tau_on_eval": 0.9439500872389849,
+    "n_train": 7500,
+    "n_eval": 200,
+    "adapter_dir": "/home/sanjay.g/projects/rdmerge_v3/artifacts/lora_regimes/qwen25_7b/alpaca/k_lr3"
+  },
+  "wallclock_seconds": 1049.9943525791168,
+  "env": {
+    "hf_home": "/home/sanjay.g/projects/rdmerge_v3/cache/hf_home",
+    "cuda_visible_devices": "3",
+    "pbs_jobid": "19166.jiit-master",
+    "hostname": "jiit-gpu01"
+  }
+}

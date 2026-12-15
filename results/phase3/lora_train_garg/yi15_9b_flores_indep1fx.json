@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "git_sha": "c2787230da73b1f8c4c3d37a7ae5a8dd3b18bf1a",
+    "hostname": "jiit-gpu01",
+    "cuda_visible_devices": "6",
+    "pbs_jobid": "19165.jiit-master",
+    "wallclock_iso": "2026-12-11T01:50:21+0100",
+    "wallclock_unix": 1796950221.6263294,
+    "config_hash": "705a825d961585ce",
+    "config": {
+      "base_model": "/home/sanjay.g/projects/rdmerge_v3/models/Yi-1.5-9B-Chat",
+      "task": {
+        "name": "translation",
+        "dataset": "wmt/wmt19",
+        "config": "de-en",
+        "split_train": "train",
+        "split_eval": "validation",
+        "n_train": 7500,
+        "n_eval": 200,
+        "src_lang": "en",
+        "tgt_lang": "de",
+        "streaming": true,
+        "stream_shuffle_buffer": 50000
+      },
+      "lora": {
+        "r": 16,
+        "alpha": 32,
+        "dropout": 0.05,
+        "target_modules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj"
+        ]
+      },
+      "train": {
+        "epochs": 2,
+        "lr": 5e-05,
+        "batch_size": 8,
+        "grad_accum": 4,
+        "max_seq_length": 2048,
+        "warmup_ratio": 0.03,
+        "optim": "adamw_torch",
+        "logging_steps": 10,
+        "dataset_num_proc": 1,
+        "min_free_gb": 35
+      },
+      "output": {
+        "adapter_dir": "artifacts/lora/yi15_9b/flores/indep1fx",
+        "results_path": "results/phase3/lora_train_garg/yi15_9b_flores_indep1fx.json"
+      },
+      "seeds": {
+        "global": 104,
+        "train": 104,
+        "data": 20260518
+      }
+    }
+  },
+  "metrics": {
+    "task": "translation",
+    "base_model": "/home/sanjay.g/projects/rdmerge_v3/models/Yi-1.5-9B-Chat",
+    "train_runtime_s": 776.2152183055878,
+    "first_loss": 1.491201114654541,
+    "last_loss": 0.5974531173706055,
+    "n_log_steps": 47,
+    "loss_history": [
+      1.491201114654541,
+      1.1279627799987793,
+      0.9044327735900879,
+      0.859431266784668,
+      0.826194953918457,
+      0.8180044174194336,
+      0.7773087024688721,
+      0.7031797409057617,
+      0.76271071434021,
+      0.7195547580718994,
+      0.7802064895629883,
+      0.7971772670745849,
+      0.7102700710296631,
+      0.6419425487518311,
+      0.7774499893188477,
+      0.6624418735504151,
+      0.7177719116210938,
+      0.6506358623504639,
+      0.742693281173706,
+      0.7101140022277832,
+      0.7283592224121094,
+      0.6991104125976563,
+      0.7068178653717041,
+      0.6640948295593262,
+      0.6657323360443115,
+      0.6468366146087646,
+      0.6344047069549561,
+      0.5971021175384521,
+      0.613743782043457,
+      0.6880735874176025,
+      0.6703682899475097,
+      0.6412162780761719,
+      0.6071082592010498,
+      0.6691748619079589,
+      0.6583170413970947,
+      0.5776741027832031,
+      0.6156569480895996,
+      0.6344313144683837,
+      0.647638463973999,
+      0.658152723312378,
+      0.6559610843658448,
+      0.6199481010437011,
+      0.6473228931427002,
+      0.629612922668457,
+      0.6312905788421631,
+      0.647397804260254,
+      0.5974531173706055
+    ],
+    "adapter_size_mb": 75.04920959472656,
+    "nll_tau_on_eval": 0.7716538494612949,
+    "n_train": 7500,
+    "n_eval": 200,
+    "adapter_dir": "/home/sanjay.g/projects/rdmerge_v3/artifacts/lora/yi15_9b/flores/indep1fx"
+  },
+  "wallclock_seconds": 820.5179162025452,
+  "env": {
+    "hf_home": "/home/sanjay.g/projects/rdmerge_v3/cache/hf_home",
+    "cuda_visible_devices": "6",
+    "pbs_jobid": "19165.jiit-master",
+    "hostname": "jiit-gpu01"
+  }
+}

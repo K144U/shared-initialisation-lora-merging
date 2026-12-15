@@ -1,0 +1,127 @@
+{
+  "meta": {
+    "git_sha": "c2787230da73b1f8c4c3d37a7ae5a8dd3b18bf1a",
+    "hostname": "jiit-gpu01",
+    "cuda_visible_devices": "1",
+    "pbs_jobid": "19168.jiit-master",
+    "wallclock_iso": "2026-12-11T01:49:56+0100",
+    "wallclock_unix": 1796950196.9761696,
+    "config_hash": "6433cf23cb3388af",
+    "config": {
+      "base_model": "/home/sanjay.g/projects/rdmerge_v3/models/Yi-1.5-9B-Chat",
+      "task": {
+        "name": "translation",
+        "dataset": "wmt/wmt19",
+        "config": "de-en",
+        "split_train": "train",
+        "split_eval": "validation",
+        "n_train": 7500,
+        "n_eval": 200,
+        "src_lang": "en",
+        "tgt_lang": "de",
+        "streaming": true,
+        "stream_shuffle_buffer": 50000
+      },
+      "lora": {
+        "r": 16,
+        "alpha": 32,
+        "dropout": 0.05,
+        "target_modules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj"
+        ]
+      },
+      "train": {
+        "epochs": 2,
+        "lr": 5e-05,
+        "batch_size": 8,
+        "grad_accum": 4,
+        "max_seq_length": 2048,
+        "warmup_ratio": 0.03,
+        "optim": "adamw_torch",
+        "logging_steps": 10,
+        "dataset_num_proc": 1,
+        "min_free_gb": 35
+      },
+      "output": {
+        "adapter_dir": "artifacts/lora/yi15_9b/flores/seed1fx",
+        "results_path": "results/phase3/lora_train_garg/yi15_9b_flores_seed1fx.json"
+      },
+      "seeds": {
+        "global": 1,
+        "train": 1
+      }
+    }
+  },
+  "metrics": {
+    "task": "translation",
+    "base_model": "/home/sanjay.g/projects/rdmerge_v3/models/Yi-1.5-9B-Chat",
+    "train_runtime_s": 781.0889940261841,
+    "first_loss": 1.4074378967285157,
+    "last_loss": 0.7413017272949218,
+    "n_log_steps": 47,
+    "loss_history": [
+      1.4074378967285157,
+      1.206002140045166,
+      0.9260854721069336,
+      0.865323829650879,
+      0.7828228950500489,
+      0.779662799835205,
+      0.8302730560302735,
+      0.8269072532653808,
+      0.8602842330932617,
+      0.7944977283477783,
+      0.8267127990722656,
+      0.8343043327331543,
+      0.747832202911377,
+      0.7958995819091796,
+      0.8144033432006836,
+      0.7503035545349122,
+      0.8012960433959961,
+      0.8239270210266113,
+      0.737550926208496,
+      0.8086148262023926,
+      0.7943156242370606,
+      0.7831416606903077,
+      0.7309802532196045,
+      0.7347107887268066,
+      0.7659018993377685,
+      0.7379619598388671,
+      0.7276432037353515,
+      0.6984017848968506,
+      0.7793360710144043,
+      0.7460632801055909,
+      0.7754387855529785,
+      0.7051169872283936,
+      0.7226108551025391,
+      0.759090805053711,
+      0.7759672164916992,
+      0.7117483139038085,
+      0.6740602016448974,
+      0.748936653137207,
+      0.7237580776214599,
+      0.7456765651702881,
+      0.7363906383514405,
+      0.7225900650024414,
+      0.7487624168395997,
+      0.7799939155578614,
+      0.7265840530395508,
+      0.7548754215240479,
+      0.7413017272949218
+    ],
+    "adapter_size_mb": 75.04920959472656,
+    "nll_tau_on_eval": 0.7255311516778604,
+    "n_train": 7500,
+    "n_eval": 200,
+    "adapter_dir": "/home/sanjay.g/projects/rdmerge_v3/artifacts/lora/yi15_9b/flores/seed1fx"
+  },
+  "wallclock_seconds": 825.004786491394,
+  "env": {
+    "hf_home": "/home/sanjay.g/projects/rdmerge_v3/cache/hf_home",
+    "cuda_visible_devices": "1",
+    "pbs_jobid": "19168.jiit-master",
+    "hostname": "jiit-gpu01"
+  }
+}
