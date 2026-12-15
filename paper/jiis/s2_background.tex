@@ -89,18 +89,17 @@ solver divides by numbers close to zero. We also report the
 relative to the mean update. Both are computed from the adapter weights alone.
 
 If the subspaces coincide, every $P_t$ equals one projector $P$. Then
-$\bar H = P$ and $\tauH = \bar D$, the mean update. Tasks that ask for
-different outputs on the same inputs cannot all be satisfied. The
-pseudoinverse returns their least-squares compromise. A collapsed cohort lies
-close to this case. Its subspaces differ only by small tilts that training
-added to a common start. An interpolator still exists, but it reproduces the
-differences between tasks through the differences between the tilts. It
-therefore grows without bound as the tilts shrink
+$\bar H = P$ and $\tauH = \bar D$, the mean update: the least-squares
+compromise between tasks that ask for different outputs on the same inputs. A
+collapsed cohort lies close to this case. Its subspaces differ only by small
+tilts that training added to a common start. An interpolator still exists, but
+it reproduces the differences between tasks through the differences between
+the tilts, so it grows without bound as the tilts shrink
 (Section~\ref{sec:theory}). Near coincidence the problem is ill-posed in the
 sense of Hadamard~\citep{engl1996regularization}. Solving it more accurately
 does not help, because the large solution is what the problem asks for. A
 ridge, the standard treatment~\citep{engl1996regularization}, adds a small
-multiple of the identity before inverting. It damps the directions in which
-the tilts differ. Averaging forms the mean update without inverting anything.
-That mean update is the least-squares answer at the limit that a collapsed
-cohort approaches.
+multiple of the identity before inverting and so damps the directions in
+which the tilts differ. Averaging forms the mean update without inverting
+anything; that mean update is the least-squares answer at the limit that a
+collapsed cohort approaches.

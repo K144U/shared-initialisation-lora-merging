@@ -2,20 +2,22 @@
 Merging low-rank adapters (LoRA) of one base model can fail without warning.
 On Llama-3.1-8B the published WUDI-Merging method scores 0.69 on the GSM8K
 benchmark for some sets of four adapters and 0.03 for others, trained on the
-same tasks with the same hyperparameters. We show that one rarely reported
-detail decides which outcome a user gets: whether the adapters started from
+same tasks with the same hyperparameters. One rarely reported detail
+decides which outcome a user gets: whether the adapters started from
 one random draw of the LoRA A factor or from independent draws. A single
 training seed gives a shared draw. So do the defaults of two popular
-fine-tuning libraries and PiSSA initialisation. With a shared draw the input subspaces of the adapters nearly
-coincide: their median principal cosine exceeds 0.99 on four models, against
-0.05 for independent draws. A first-order theory explains why the matrix that
-some merges invert then becomes badly conditioned. An audit that reads only the
-adapter files finds this collapse in at least 18 of 45 public LoRA cohorts. We
-evaluated 20 merge rules on 24 cohorts, with scales chosen on held-out
-examples and no evaluation prompt seen in training. Merges
-that solve a least-squares problem built from the adapters alone fail on
-collapsed cohorts. Averaging, sparsifying and data-built merges are unaffected. Averaging
-with equal weights stays within 3 GSM8K points of the best rule on every base
-model. Merges that combine the LoRA factors separately also depend on the
-initialisation, but not in the way we predicted. The one-minute audit
-tells a user whether such a solver is safe to use.
+fine-tuning libraries and PiSSA initialisation. With a shared draw the input
+subspaces of the adapters nearly coincide: their median principal cosine
+exceeds 0.99 on four models, against 0.05 for independent draws. A
+first-order theory explains why the matrix that some merges invert then
+becomes badly conditioned. An audit that reads only the adapter files finds
+this collapse in at least 18 of 45 public LoRA cohorts, six of which hold
+distinct tasks. We evaluated 20 merge rules on 24 cohorts, with scales chosen
+on held-out examples and no evaluation prompt seen in training. The
+least-squares merges we tested that are built from the adapters alone fail on
+collapsed cohorts, WUDI-Merging among them. Averaging and sparsifying merges
+are unaffected. So were data-built solvers in an earlier evaluation. Merges
+that combine the LoRA factors separately also depend on the initialisation,
+though not as we predicted. A collapsed audit verdict predicts that an
+adapter-built solver will fail; a separated one does not guarantee that it
+works.

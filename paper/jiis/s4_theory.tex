@@ -1,9 +1,8 @@
 Section~\ref{sec:collapse} measured a rise of four orders of magnitude in
 $\kappa(\bar H)$ and a ten-fold rise in the size of the interpolator. This
 section derives both from one assumption: the $A$ factor of each adapter is a
-small displacement of a common start. We then test the derivation against the
-adapters. Finally we test a scalar law derived from it on training regimes
-that the law was not calibrated on.
+small displacement of a common start. It then tests a scalar law derived from
+it on training regimes that the law was not calibrated on.
 
 \subsection{A first-order expansion}\label{subsec:expansion}
 
@@ -38,17 +37,15 @@ centred tilts and $\Sigma_X = \tfrac1T Y Y^\top$. To leading order in the tilt,
 \end{enumerate}
 \end{proposition}
 
-The derivation (Appendix~\ref{S-app:theory} of Online Resource~1) expands each
-projector to second order in $X_t$. It then takes the Schur complement of
-$\bar H$ on the orthogonal complement of the starting subspace. In words: the
-subspaces share $r$ directions almost exactly. Those directions are well
-conditioned. Everything else a merge must resolve lives in the small
-differences between the tilts. The condition number is therefore set by the
+The derivation is in Appendix~\ref{S-app:theory} of Online Resource~1. In
+words: the subspaces share $r$ well-conditioned directions almost exactly.
+Everything else a merge must resolve lives in the small differences between
+the tilts. The condition number is therefore set by the
 \emph{smallest} singular value of the spread of the displacements, not by
 their size. On synthetic cohorts with the measured displacement of $13\%$,
 isotropic displacements give $\kappa \approx 5\times10^{2}$ and low-rank ones
-give $10^{5}$ to $10^{6}$. The measured $10^{4}$ to $10^{5}$ therefore means
-that training displaces the adapters very unevenly.
+give $10^{5}$ to $10^{6}$. The measured $10^{4}$ to $10^{5}$ means that
+training displaces the adapters very unevenly.
 
 \subsection{The expansion matches the exact values and predicts new cohorts}\label{subsec:theorytests}
 
@@ -64,16 +61,11 @@ involved. All five hold, as Figure~\ref{fig:theory} shows. Panel (a) gives all
 $64$ eigenvalues of $\bar H$ for one layer of a Llama-3.1-8B cohort. On the
 shared cohort $16$ sit at $1$. The other $48$ follow the eigenvalues of
 $\Sigma_X$ that Proposition~\ref{prop:drift} predicts (line). On the
-independent cohort all $64$ sit near $1/T$. The predicted $\kappa(\bar H)$
-thus follows the exact spectrum across all $48$ small eigenvalues, not only
-the smallest. Panel (d) gives predicted over exact $\kappa(\bar H)$ in $21$
-configurations. The prediction equals the exact value at four checkpoints of
-training on a cohort whose $A_0$ was saved. A version that takes the
-consensus subspace of the cohort as $W_0$ needs no saved start. It matches on
-all twelve shared cohorts and on five task-count and rank configurations.
-Across the $21$ configurations the ratio lies between $0.9990$ and $1.0005$.
-This agreement checks that a second-order expansion is accurate at the
-measured tilts; it is not an independent prediction.
+independent cohort all $64$ sit near $1/T$. Panel (d) gives predicted over
+exact $\kappa(\bar H)$ in $21$ configurations, with a saved start or with the
+consensus subspace of the cohort as $W_0$. The ratio lies between $0.9990$ and
+$1.0005$. This checks that the expansion is accurate at the measured tilts; it
+is not an independent prediction.
 
 Panels (b) and (c) test the orders in item~3. They rescale the displacements
 of a shared cohort by a factor $s$. Over five factors from $0.05$ to $1$, the
@@ -86,9 +78,9 @@ the amplification from $61$ to $44$.
 
 Item~3 implies a scalar law, $\kappa(\bar H) \approx C_\kappa / t^2$ and
 amplification $\approx C_a / t$, where $t$ is the median spectral norm of the
-tilt. We fixed $C_\kappa$ and $C_a$ on four shared Llama-3.1-8B cohorts. We
+tilt. We fixed $C_\kappa$ and $C_a$ on four shared Llama-3.1-8B cohorts and
 committed them before training the seven cohorts of Section~\ref{subsec:tr},
-which with a baseline cohort give eight test cohorts. The law predicts
+which with a baseline give eight test cohorts. The law predicts
 $\kappa$ within a factor of $2$ on all eight, over a range from
 $1.2\times10^{3}$ to $5.5\times10^{4}$ (threshold: six of eight). It predicts
 the amplification within a factor of $1.25$ on seven (threshold: seven). The
@@ -101,7 +93,6 @@ produced. The claim is limited to one base model and to changes of training
 that keep a shared start.
 
 The proposition is a leading-order expansion checked numerically, not a bound
-with explicit constants. It describes the shared regime only; in the
-independent regime the amplification equals $T$ by a separate identity. It
-explains the conditioning that a solver would face. Section~\ref{sec:merging}
-asks which solvers face it.
+with explicit constants. It describes the shared regime only.
+Section~\ref{sec:merging} asks which solvers face the conditioning it
+explains.

@@ -89,6 +89,7 @@ solve precision (float64) & Appendix~\ref{app:precision} & \texttt{9830e06} & \t
 \addlinespace
 second evaluation & Appendix~\ref{app:second} & \texttt{9442fb5} & \texttt{3cf60b3} & \texttt{53e572f} \\
 \quad deviations before any unit & Appendix~\ref{app:second} & \texttt{3c04efb}, \texttt{b4a9734}, \texttt{ba7d3d9} & \texttt{ba7d3d9} & \texttt{53e572f} \\
+translation adapter retrained; Qwen2.5-7B ablation & Appendix~\ref{app:garg} & \textcolor{red}{TODO} & \textcolor{red}{TODO} & \textcolor{red}{TODO} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -189,6 +190,13 @@ A fixed $\lambda = 0.01$ is enough on collapsed public cohorts & On $1$ of $6$ &
 A fourfold scale mismatch between adapters is not specific to solvers & It multiplies the solver's excess by $3.9$ and $5.3$ and lowers that of task arithmetic & Appendix~\ref{subsec:against} \\
 RegMean with activation Grams gives solutions at most three times the mean task update & $2.2$ to $6.5$ times, the same on both kinds of cohort, from the activation Grams themselves, whose condition numbers reach $10^{7}$ & this table \\
 The retrained translation adapter becomes the best adapter at translation & It improved but did not & \S\ref{subsec:setup} \\
+\addlinespace
+\multicolumn{3}{l}{\emph{Second evaluation and its follow-up}} \\
+Factor-wise merges are safe on shared cohorts and harmed on independent ones (four predictions) & All four fail; three of the five PEFT rules are worse on independent cohorts, \texttt{dare\_ties} fails on shared ones & \S\ref{subsec:factorwise}, Table~\ref{tab:second-decisions} \\
+With $1024$ new tokens, no run that scores above $0.10$ has more than $5\%$ of its GSM8K answers cut & $54$ such runs, all merges & \S\ref{subsec:limitations} \\
+On independent cohorts rank-$16$ WUDI never beats averaging by more than $3$ GSM8K points & It does by $10$ on Llama, where the selection chose $c = 4$ for averaging & \S\ref{subsec:average} \\
+Shuffled data make the translation adapter learn on every base ($5\%$ below the base model in NLL) & $1.6$ and $2.6\%$ on Mistral-7B & \S\ref{subsec:setup}, Appendix~\ref{app:garg} \\
+With that adapter, adapter-only RegMean's excess is at least twice as large on shared cohorts on every base & $1.34$ times on Yi-1.5-9B & \S\ref{subsec:results}, Appendix~\ref{app:garg} \\
 \bottomrule
 \end{tabularx}
 \end{table}

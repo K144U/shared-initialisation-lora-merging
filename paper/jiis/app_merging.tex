@@ -38,9 +38,17 @@ Yi-1.5-9B    &  4.7 &  5.3 &  4.7 & 0.205 / 0.717 & 0.014 / 0.124 & 0.094 / 0.71
 \end{tabular}
 \end{table}
 
-We evaluate the loss from the factors instead of from dense matrices. It is
-the same function. We checked its value, its gradient and a $50$-step Adam
-trajectory against the dense form.
+The published procedure follows the authors' public code (function
+\texttt{get\_\allowbreak redundant\_\allowbreak task\_\allowbreak vector} in \texttt{vit/wudi\_main.py} of their
+repository) step by step. It starts from the sum of the task updates. It
+minimises the loss of Eq.~\eqref{eq:wudi} in each layer with
+Adam~\citep{kingma2015adam} at learning rate $10^{-5}$ for $300$ steps. It
+applies the result with scaling $1$ and no task weights. Their paper reports
+the same learning rate and number of steps. Their code for RoBERTa uses a learning rate of $2\times10^{-5}$,
+also for $300$ steps. We evaluate the loss from the factors instead of from
+dense matrices. It is the same function. A test in our repository
+(\texttt{code/phase3/merging/tests/test\_wudi.py}) checks its value, its
+gradient and a $50$-step Adam trajectory against the dense form.
 
 The mechanism we registered for this failure did not hold. We predicted that
 the closed form would put at least half of its energy in the bottom quarter of
@@ -210,7 +218,7 @@ loaded. Public adapters rarely ship their data. The consequence measure
 therefore scored each adapter's own greedy completions on a fixed prompt set
 under the merged model. Unregularised adapter-only RegMean at least doubles
 the excess of task arithmetic on $5$ of $6$ collapsed cohorts. It does so on
-$11$ of $13$ separated ones too (Fisher's exact test, $p = 0.78$). The solver
+$11$ of $13$ separated ones too (one-sided Fisher's exact test, $p = 0.78$). The solver
 fails often on public cohorts, but not more often when they are collapsed.
 These merges therefore show how common the collapse is
 (Section~\ref{sec:prevalence}), not what it costs on public cohorts.

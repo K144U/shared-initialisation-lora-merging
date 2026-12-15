@@ -1,8 +1,9 @@
-Every value below is read from the configuration files, the saved training
-arguments or the code in the public repository. Each language-model result
-file records the full configuration of its run, including every seed. The
+Every value below is read from the configuration files or the code in the
+public repository. A few are defaults of the pinned library versions; we say
+which. Each language-model result file records the full configuration of its
+run, including every seed. The
 vision runs are defined by their generator,
-\texttt{code/phase3/vision/gen\_vision.py}.
+\texttt{code/\allowbreak phase3/\allowbreak vision/\allowbreak gen\_vision.py}.
 
 \subsection{Training}
 
@@ -11,20 +12,38 @@ rank $16$ with $\alpha = 32$ (scaling $2$) and dropout $0.05$, on the query,
 key, value and output projections. They use PEFT's default initialisation:
 $B = 0$ and a Kaiming-uniform $A$. Each task uses $7{,}500$ training examples
 ($7{,}473$, the whole training split, for GSM8K). The data come from
-\texttt{openai/gsm8k}, \texttt{yahma/alpaca-cleaned},
-\texttt{ise-uiuc/Magicoder-OSS-Instruct-75K} and \texttt{wmt/wmt19} (de-en).
-The translation data were streamed and taken in corpus order, which is the
-defect of Section~\ref{subsec:setup}.
+\texttt{openai/gsm8k}~\citep{cobbe2021gsm8k},
+\texttt{yahma/\allowbreak alpaca-\allowbreak cleaned}, a cleaned release of
+Alpaca~\citep{taori2023alpaca},
+\texttt{ise-uiuc/\allowbreak Magicoder-\allowbreak OSS-\allowbreak Instruct-\allowbreak 75K}~\citep{wei2024magicoder} and
+\texttt{wmt/wmt19} (de-en)~\citep{barrault2019wmt}. The translation data were
+streamed and taken in corpus order, which is the defect of
+Section~\ref{subsec:setup}. The retrained translation adapters of
+Appendix~\ref{app:garg} draw from a shuffle buffer of $50{,}000$ examples and
+change nothing else. The four further tasks of Section~\ref{subsec:tr} use
+\texttt{databricks/\allowbreak databricks-\allowbreak dolly-\allowbreak 15k}~\citep{conover2023dolly},
+\texttt{EdinburghNLP/\allowbreak xsum}~\citep{narayan2018xsum},
+\texttt{sahil2801/\allowbreak CodeAlpaca-\allowbreak 20k}~\citep{chaudhary2023codealpaca} and \texttt{wmt/wmt14} (fr-en)~\citep{bojar2014wmt}.
 
 Training runs two epochs ($468$ to $470$ steps) with batch size $8$ and
 gradient accumulation $4$. The learning rate is $5\times10^{-5}$, with linear
-warm-up over $3\%$ of the steps and linear decay. We use AdamW with weight
-decay $0.01$, gradient clipping at $1.0$, maximum length $2048$ and bf16 mixed
+warm-up over $3\%$ of the steps and linear decay. We use AdamW
+with weight decay $0.01$, which no configuration sets: it is Unsloth's default
+for its trainer at the pinned version. Gradient
+clipping is at $1.0$, the maximum length $2048$ and training uses bf16 mixed
 precision. The software is Unsloth 2026.5.2, transformers 5.5.0, PEFT 0.19.1
 and PyTorch 2.10, on NVIDIA A100 80\,GB GPUs. Shared cohorts use seed $1$,
 $2$ or $3$ for every task. The independent cohorts use seeds $101$ to $104$,
 $201$ to $204$ and $301$ to $304$, one per task in the order GSM8K, Alpaca,
-Magicoder and WMT19. The seed of the data sampler was $3407$ in every run.
+Magicoder and WMT19. A separate data seed draws the $7{,}500$ training
+examples of each task. In shared cohorts it equals the cohort's seed. In
+independent cohorts it is $20260518$, which is also the seed that draws the
+held-out evaluation rows. The three independent cohorts therefore train on the
+same examples, none of which is an evaluation row. Only the shared cohorts
+overlap the evaluation rows (Section~\ref{subsec:limitations}). The seed
+ablation and the training regimes use $20260518$ in every cohort. The seed of
+the data sampler, which sets the order of examples, was $3407$ in every
+run.
 
 \subsection{Geometry}
 
@@ -66,8 +85,9 @@ All generation is greedy. GSM8K accuracy is exact match on $500$ test problems
 fixed by a seeded shuffle, prompted zero-shot with up to $256$ new tokens.
 HumanEval is pass@1 on all $164$ problems with up to $512$ new tokens. Each
 completion is run against its tests with a limit of five seconds. WMT19 is
-chrF on $500$ validation pairs. IFEval is strict prompt-level accuracy on
-$300$ of its $541$ prompts, with the official verifiers. These settings are
+chrF~\citep{popovic2015chrf} on $500$ validation pairs.
+IFEval~\citep{zhou2023ifeval} is strict prompt-level accuracy on $300$ of its
+$541$ prompts, with the official verifiers. These settings are
 those of the first evaluation; Appendix~\ref{app:second} gives those of the
 second. Public cohorts ship no data. On them, each adapter's greedy
 completions (up to $128$ tokens) on $100$ Alpaca instructions serve as its

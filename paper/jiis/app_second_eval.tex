@@ -67,6 +67,44 @@ models. No base model, own adapter or averaging run is cut on more than $5\%$
 of its answers. S2 fails on Llama. There the scale selected by loss for
 averaging is $c = 4$, which costs $20$ GSM8K points against $c = 1$.
 
+\subsection{What PEFT's factor-wise rules do to the update}\label{app:fwgeom}
+
+Both measurements in this subsection were added after the second evaluation.
+They describe its factor-wise results; they do not test a cause. Training
+moves the $A_t$ of a shared cohort apart: on Llama and Qwen they differ by
+$11$ to $12\%$ of their norm. This leaves the PEFT \texttt{linear} merge $16$
+to $21\%$ from the mean in weight space, against about $85\%$ on independent
+cohorts.
+
+PEFT's \texttt{dare\_ties} at weight $1$ fails on shared cohorts on Llama,
+Qwen and Yi. We measured its merged update on eight sampled layers of every
+cohort. DARE keeps a fifth of the entries of a factor and multiplies them by
+$5$. PEFT does this to $A$ and to $B$, so the merged update is $25$ to $31$
+times the norm of the mean update on every cohort. On a shared cohort the kept
+entries of the $A_t$ still form roughly $A_0$. The product points along the
+mean update (cosine $0.34$ to $0.36$). Its part along the mean is about $9$
+times the mean, more than twice the plain sum. On an independent cohort the
+product is mostly cross terms (cosine $0.09$). Its part along the mean is about
+$2.7$ times the mean, less than the plain sum. This reading does not explain
+why the merge also fails on independent Mistral cohorts.
+
+\subsection{Adapters that trail their base model}\label{app:weak}
+
+This subsection was added after the second evaluation. It is descriptive. The GSM8K adapter scores below its base model on
+Llama and Qwen and on Yi by less than $2$ points. It has learned its task: it
+lowers the NLL of the GSM8K reference solutions by $59$ to $69\%$. Those
+solutions are terse. They write each step as a calculator note such as
+\texttt{<{}<3*16=48>{}>} and end with \texttt{\#\#\#\#} and the number. The
+adapter copies this style in $96$ to $100\%$ of its answers. Its answers are
+about half as long as the base model's ($100$ to $139$ new tokens against $187$
+to $278$). The base models reason at greater length and score higher. Mistral,
+the weakest base, is the exception: its adapter gains $5$ to $8$ points. Our
+scorer takes the last number of an answer that has no final-answer marker.
+This undercounts the base models' prose answers, so their real lead is if
+anything larger. The Magicoder adapter also trails its base on HumanEval on
+Llama and Qwen. The values are in \texttt{results/\allowbreak phase3/\allowbreak
+weak\_adapters.json}.
+
 \subsection{The result tables}
 
 Table~\ref{tab:second-decisions} gives each registered prediction with the

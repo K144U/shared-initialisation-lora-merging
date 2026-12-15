@@ -1,17 +1,12 @@
 A collapsed cohort makes $\bar H$ badly conditioned. Whether that matters
 depends on whether a merge ever solves a system whose matrix inherits it. This
 section compares each merge with itself on shared and independent cohorts.
-Section~\ref{subsec:eval} describes the evaluation and
-Section~\ref{subsec:wudi} gives the lead result. Sections~\ref{subsec:results}
-to~\ref{subsec:average} cover the other methods, the merges that combine the
-factors separately and plain averaging.
 
 \subsection{The prediction}\label{subsec:prediction}
 
-An averaging or sparsifying merge forms a combination of the task updates. It
-never solves against $\bar H$, so it should not care about the collapse. A
-solver is exposed if the matrix it inverts is built from the adapters
-themselves, because that matrix inherits the collapse. A solver whose matrix
+An averaging or sparsifying merge never solves against $\bar H$, so it should
+not care about the collapse. A solver is exposed if the matrix it inverts is
+built from the adapters themselves, because that matrix inherits the collapse. A solver whose matrix
 comes from data, such as input activations or a Fisher estimate, inverts
 something the initialisation does not control. A diagonal matrix cannot see
 overlap between subspaces at all. We also predicted that whitening the stacked
@@ -26,22 +21,23 @@ procedure protected.
 \subsection{How we evaluated the merges}\label{subsec:eval}
 
 Our first evaluation of the merges decided the registered tests. It had three
-weaknesses. It stopped generation at $256$ new tokens, which cut many GSM8K
-answers before the final number ($60\%$ for base Qwen2.5-7B). It scored every
-example of each evaluation set, including some that the shared cohorts had
-seen in training. It also mixed two model loaders. We therefore evaluated the
-merges again, without new training, on all $24$ cohorts ($4$ bases with $3$
-shared and $3$ independent cohorts each) and $20$ merge rules. The second
-evaluation uses one loader (\texttt{transformers} with PEFT~\citep{peft2022})
-and allows $1024$ new tokens. It drops every evaluation prompt that occurs in
-any training slice ($339$ Alpaca and $298$ Magicoder prompts). Each rule is
-first set to its equivalent of the mean (weight $1/T$ for task arithmetic). It
-is then scaled by $c \in \{1, 2, 4\}$, where $c = T$ gives the sum. The scale
-is chosen on one half of each evaluation set (examples $500$ to $999$). Every
-number we report is computed on the other half and on the first $500$ GSM8K
-problems. Merges are truncated back to rank $r$ unless marked \emph{dense}, in
-which case the full update is applied. We registered the predictions for this
-evaluation before running it (Section~\ref{subsec:factorwise}). From here on
+weaknesses: it stopped generation at $256$ new tokens, which cut many GSM8K
+answers before the final number ($60\%$ for base Qwen2.5-7B); it scored
+examples that the shared cohorts had seen in training; it mixed two model
+loaders. We therefore evaluated all
+$24$ cohorts ($3$ shared and $3$ independent per base) again with $20$ merge
+rules, without new training. The second evaluation uses one loader
+(\texttt{transformers} with PEFT~\citep{peft2022}) and allows $1024$ new
+tokens. It drops every evaluation prompt that occurs in any training slice
+($339$ Alpaca and $298$ Magicoder prompts). Each rule is first set to its
+equivalent of the mean (weight $1/T$ for task arithmetic). The averaging,
+sparsifying and factor-wise rules are then scaled by $c \in \{1, 2, 4\}$,
+where $c = T$ gives the sum; KnOTS, TVQ, the solvers and WUDI run at $c = 1$.
+The scale is chosen on examples $500$ to $999$ of each evaluation set. Every
+number we report is computed on examples $0$ to $499$ and on the first $500$
+GSM8K problems. Merges are truncated back to rank $r$ unless marked
+\emph{dense}. We registered the predictions for this evaluation before
+running it. From here on
 every accuracy comes from the second evaluation unless a table says otherwise.
 Under it the base models score $0.778$, $0.500$, $0.852$ and $0.792$ on GSM8K
 (Llama, Mistral, Qwen and Yi), against $0.738$, $0.444$, $0.384$ and $0.638$
@@ -69,11 +65,9 @@ Eq.~(20) with $\omega = 10^{-6}$. Each was run dense and truncated to rank $r$.
 \label{fig:wudi}
 \end{figure}
 
-Figure~\ref{fig:wudi} shows that the published procedure fails. In it,
-triangles are cohorts created from one seed and circles are cohorts with a
-seed per task. Large markers are means over three cohorts and small dots are
-single cohorts. Diamonds show averaging at weight $1/T$ on the same adapters,
-with both kinds of cohort pooled. The worst-task excess of published WUDI is
+Figure~\ref{fig:wudi} shows that the published procedure fails. Triangles mark
+shared cohorts and circles independent ones; large markers are means over three
+cohorts and diamonds show averaging at weight $1/T$. The worst-task excess of published WUDI is
 $16.9$, $45.3$, $5.8$ and $3.9$ times larger on shared cohorts than on
 independent ones, on Llama, Mistral, Qwen and Yi. On GSM8K the shared cohorts
 score $0.029$, $0.001$, $0.637$ and $0.164$, against $0.688$, $0.255$, $0.793$
@@ -81,20 +75,35 @@ and $0.731$. On HumanEval they score zero on Llama and Mistral. Truncating to
 rank $16$ changes none of this. The truncated version is within $0.027$ of the
 dense one on GSM8K in every case.
 
-The failure cannot be blamed on the start of the optimisation either. The
-plain sum of the updates, from which Adam starts, differs between the two
-kinds of cohort by at most $5.2$ GSM8K points on every base. The damage is
-done by the optimisation on a collapsed cohort. On shared cohorts Adam drives
-the merged update to $8.6$ to $12.5$ times the norm of the mean update. A
-quarter of its squared norm lies outside the row space of the $A_t$, where the
-loss cannot see it (Appendix~\ref{S-app:wudi-diag} of Online Resource~1). The
-closed form fails as predicted, dense and truncated. Its NLL ratios are $4.4$
-to $126$ and it scores at most $0.147$ on GSM8K on shared cohorts. The first
-evaluation gave the same picture, with NLL ratios of $4.7$ to $47.6$ and GSM8K
-scores of $0.034$ against $0.695$ on Llama. Our prediction that the published
-procedure would be protected therefore failed on all four bases
-(Table~\ref{S-tab:wudi} of Online Resource~1). WUDI reports no error in either
-case.
+The start of the optimisation is not to blame: the plain sum of the updates,
+from which Adam starts, differs between the two kinds of cohort by at most
+$5.2$ GSM8K points on every base. The damage is done by the optimisation, as
+two measurements show. The loss in
+Eq.~\eqref{eq:wudi} sees the merged update only through its products with the
+task updates, so only inside the row spaces of the $A_t$. On an independent
+cohort these row spaces are nearly orthogonal, so the sum already minimises
+the loss. Adam leaves it there: the merged update stays at $4.0$ times the
+norm of the mean update, the size of the sum. On a shared cohort the four row
+spaces are nearly the same $16$ dimensions. The sum counts them about four
+times, so the loss is far from its minimum and Adam moves far. It drives the
+merged update to $8.6$ to $12.5$ times the norm of the mean update. Adam scales
+each coordinate on its own, so its steps also leave the row spaces. A quarter
+of the squared norm of the result lies outside them, where the loss cannot see
+it and never corrects it, against at most $1.6\%$ on independent cohorts
+(Appendix~\ref{S-app:wudi-diag} of Online Resource~1). We measured these two
+quantities but did not register them in advance, so they describe the failure
+rather than test a cause. The closed form fails as predicted, dense and
+truncated. Its NLL ratios are $4.4$
+to $126$ and it scores at most $0.147$ on GSM8K on shared cohorts. Our
+prediction that the published procedure would be protected therefore failed on
+all four bases, in both evaluations (Table~\ref{S-tab:wudi} of Online
+Resource~1). WUDI reports no error in either
+case. Its authors also merged LoRA adapters, on Flan-T5-base and
+Qwen-14B~\citep{cheng2025wudi}. They found that WUDI gains less there than in
+their other settings and attribute this to the random initialisation of LoRA.
+Our results narrow that explanation to one property: whether the random draw
+of $A$ is shared. Their paper does not say how its adapters were
+initialised.
 
 \subsection{Only solvers built from the adapters fail}\label{subsec:results}
 
@@ -138,21 +147,20 @@ our encoder$^\dagger$ & adapter factors & exposed & $2.5$ to $66$
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{nc/figures/fig_rules_jiis.pdf}
-\caption{All $20$ merge rules on the four bases: one seed for all tasks
-against a different seed per task.}
+\caption{All $20$ merge rules on the four bases, shared against independent
+cohorts.}
 \label{fig:rules}
 \end{figure}
 
-Table~\ref{tab:exposure} gives the outcome for every method. Its NLL column is
-the worst-task excess on shared over independent cohorts, as a range over the
-four bases. Its GSM8K column gives the mean over three shared and three
-independent cohorts, as a range over the four bases. Rows marked $^\dagger$
+Table~\ref{tab:exposure} gives the outcome for every method. As ranges over
+the four bases, its NLL column gives the worst-task excess on shared over
+independent cohorts and its GSM8K column the mean over three cohorts of each
+kind. Rows marked $^\dagger$
 come from the first evaluation ($256$ tokens, whole evaluation sets), because
 the second did not include those methods. The WUDI rows are the dense
 versions. Figure~\ref{fig:rules} plots every rule of the second evaluation on
 every base, with the accuracy on shared cohorts against that on independent
-ones. Points in the grey band are unaffected by the initialisation. Points
-below it do worse when the adapters share a seed. Only the solvers built from
+ones. Points below the grey band do worse when the adapters share a seed. Only the solvers built from
 the adapters fall far below it, together with one factor-wise rule
 (Section~\ref{subsec:factorwise}).
 
@@ -162,20 +170,18 @@ at most $0.016$ nats (ratios $0.90$ to $1.47$). The exposed solvers have
 ratios of $3.9$ to $126$. On GSM8K and HumanEval the two kinds of cohort agree
 within $5$ points in $52$ of $56$ comparisons. Two of the four exceptions are
 small: TIES and DARE+TIES on Yi are $6.3$ and $6.1$ HumanEval points lower on
-shared cohorts. The other two are TIES on Llama, $23$ and $19$ points lower on
-shared cohorts. They come from the choice of scale, not from the cohorts. The
-selection picked $c = 2$ on shared cohorts and $c = 1$ on independent ones. On
-Llama a larger scale lowers accuracy for every merge: averaging scores $0.78$
-at $c = 1$ and $0.58$ at $c = 4$. In the first evaluation the same merges
+shared cohorts. The other two, TIES on Llama ($23$ and $19$ points lower), come
+from the choice of scale ($c = 2$ on shared cohorts, $c = 1$ on independent
+ones). On Llama a larger scale lowers accuracy for every merge
+(Section~\ref{subsec:average}). In the first evaluation the same merges
 passed a registered equivalence test, within $3$ points on GSM8K and $5$ on
 HumanEval (Appendix~\ref{S-app:merging} of Online Resource~1).
 
-Solvers built from data are unaffected. RegMean with real activation Grams at
-its published setting shows no effect beyond the noise threshold. MaTS with
-its blockwise Fisher and diagonal Fisher merging show one small effect each:
-MaTS on Mistral GSM8K and Fisher at $1.08$ times on Llama. With the activation
-data it was designed for, RegMean is safe on a collapsed cohort. It was also
-the most accurate merge of the first evaluation on three of four bases.
+Solvers built from data are unaffected. With the activation Grams it was
+designed for, RegMean shows no effect beyond the noise threshold. It was also
+the most accurate merge of the first evaluation on three of four bases. MaTS
+and diagonal Fisher merging show one small effect each (MaTS on Mistral GSM8K,
+Fisher at $1.08$ times on Llama).
 
 Whitening is not affected, against our prediction. TSV-M shows an NLL effect
 on Mistral only ($1.19$ times), one in the opposite direction on Yi and no
@@ -188,27 +194,26 @@ replaces each activation Gram by $A_t^\top A_t$. We constructed this variant;
 it is the natural one when only adapter files are available. With a minimal
 ridge ($\lambda = 10^{-6}$) its worst-task excess is $4.9$, $68$, $9.2$ and
 $1.8$ times larger on shared cohorts. On shared cohorts it scores at most
-$0.503$ on GSM8K, against $0.253$ to $0.779$ on independent ones. A ridge of
-$\lambda = 0.01$ narrows the gap to $1.6$ to $3.4$ times. It lifts shared
+$0.503$ on GSM8K, against $0.253$ to $0.779$ on independent ones. On Yi the NLL
+ratio is small. With the retrained translation adapter it falls to $1.34$
+(Section~\ref{subsec:setup}), but the GSM8K gap remains ($0.400$ against
+$0.722$). A ridge of $\lambda = 0.01$ narrows the NLL ratio to $1.6$ to
+$3.4$. It lifts shared
 cohorts to $0.455$, $0.625$ and $0.743$ on Llama, Yi and Qwen. It does not
 rescue Mistral ($0.033$), whose sweep in the first evaluation selected a
-larger ridge. We also ran a closed-form solver of our own, which we call our encoder. It
-computes the exact interpolator $\tauH = \bar D\,\bar H^{+}$ directly. It fails in the same way and scores
-$0.000$ on both benchmarks on Mistral. A float64 recomputation of both solvers
+larger ridge. A closed-form solver of our own, which we call our encoder,
+computes the exact interpolator $\tauH = \bar D\,\bar H^{+}$ directly. It fails
+in the same way and scores $0.000$ on both benchmarks on Mistral. A float64 recomputation of both solvers
 agrees with float32 within $0.1\%$ in the ratio of the two kinds of cohort.
 Rounding error is therefore not the cause (Appendix~\ref{S-app:precision} of Online
 Resource~1).
 
-RegMean's shipped regulariser does not fix the problem. RegMean scales the
-off-diagonal entries of each Gram by $\alpha = 0.9$. This amounts to a
-shrinkage whose size is set by the scale of the data, not by the
-conditioning. On the adapter Grams it acts like an isotropic ridge of about
-$6\times10^{-4}$ on both kinds of cohort. That leaves a condition number of
-about $10^{3}$ on independent cohorts and $7\times10^{3}$ to $9\times10^{3}$
-on shared ones. A ridge of $\lambda = 0.01$ brings the same layers to about
-$1.5\times10^{2}$ (Appendix~\ref{S-app:merging} of Online Resource~1). In the
-first evaluation the shipped setting scored at most $0.17$ on GSM8K on shared
-cohorts.
+RegMean's shipped regulariser ($\alpha = 0.9$ on the off-diagonal entries of
+each Gram) does not fix the problem. On the adapter Grams it acts like an
+isotropic ridge of about $6\times10^{-4}$ on both kinds of cohort, an order of
+magnitude too small on a collapsed one (Appendix~\ref{S-app:default} of
+Online Resource~1). In the first evaluation it scored at most $0.17$ on GSM8K
+on shared cohorts.
 
 \subsection{Factor-wise merges depend on the initialisation in an unpredicted way}\label{subsec:factorwise}
 
@@ -223,42 +228,46 @@ projection of another. We registered that factor-wise merges would therefore
 depend on the initialisation in the direction opposite to the solvers: safe on
 shared cohorts and harmed on independent ones.
 
-The prediction failed. We report which parts hold, because they matter to
+The prediction failed. We report the parts that hold, because they matter to
 anyone who merges with PEFT. At $c = 1$, PEFT \texttt{linear} is much worse on
-independent cohorts: its worst-task excess is $0.35$ to $0.57$ nats, against
-$0.16$ to $0.25$ on shared ones. It is not equal to the mean merge even on
-shared cohorts, however. We had predicted agreement within $0.02$ nats; it was
-$0.02$ to $0.11$ worse. Training moves each $A_t$ away from the shared start,
-so the factors of a shared cohort are not identical. In an analysis added
-afterwards, on Llama and Qwen, we measured that they differ by $11$ to $12\%$
-of their norm. This leaves the PEFT merge $16$ to $21\%$ away from the mean in
-weight space (median over layers), against about $85\%$ on independent
-cohorts. Once the scale is selected on held-out data, the gap between the two
-kinds of cohort shrinks below our threshold of $0.05$ nats on two bases. On
-GSM8K, PEFT \texttt{linear} then scores within one point of averaging or
-better on independent cohorts. Of the five PEFT rules, three
-(\texttt{linear}, \texttt{dare\_linear} and \texttt{magnitude\_prune}) are
-worse on independent cohorts on all four bases. The other two (\texttt{ties}
-and \texttt{dare\_ties}) are not. One result we did not predict and cannot
-explain: PEFT's \texttt{dare\_ties} at weight $1$ fails on shared cohorts on
-three bases. It scores $0.055$, $0.587$ and $0.095$ on GSM8K against $0.674$,
-$0.795$ and $0.747$ on independent ones. On Mistral it fails on both kinds of
-cohort.
+independent cohorts, with a worst-task excess of $0.35$ to $0.57$ nats against
+$0.16$ to $0.25$. Even on shared cohorts it is $0.02$ to $0.11$ nats worse than
+the mean merge, where we had predicted agreement within $0.02$. An analysis
+added afterwards shows that training moves the $A_t$ of a shared cohort apart
+by $11$ to $12\%$ of their norm (Appendix~\ref{S-app:fwgeom} of Online
+Resource~1). With the scale selected on held-out data, the gap between the two
+kinds of cohort falls below our threshold of $0.05$ nats on two bases. PEFT
+\texttt{linear} then trails averaging by at most one GSM8K point on
+independent cohorts. Three of the five PEFT rules (\texttt{linear},
+\texttt{dare\_linear} and \texttt{magnitude\_prune}) are worse on
+independent cohorts on all four bases; \texttt{ties} and \texttt{dare\_ties}
+are not.
+
+One result we did not predict: PEFT's \texttt{dare\_ties} at weight $1$ fails
+on shared cohorts on three bases, scoring $0.055$, $0.587$ and $0.095$ on
+GSM8K against $0.674$, $0.795$ and $0.747$. On Mistral it fails on both kinds.
+The same analysis suggests why. PEFT applies DARE's rescaling to both factors,
+so the merged update is $25$ to $31$ times the norm of the mean update. On a
+shared cohort its part along the mean update is about $9$ times the mean, more
+than twice the plain sum. On an independent cohort it is mostly cross terms.
+This reading does not explain the failure on independent Mistral cohorts.
 
 \subsection{Averaging with equal weights is a strong default}\label{subsec:average}
 
-A reader may ask why one should not simply average. In this evaluation, on our
-cohorts, averaging at weight $1/T$ is within $3$ GSM8K points and $4.5$
-HumanEval points of the best of all $20$ rules. This holds on every base and
-for both kinds of cohort. Averaging is also untouched by the collapse. Two
+A reader may ask why one should not simply average. In this evaluation
+averaging at weight $1/T$ is within $3$ GSM8K and $4.5$ HumanEval points of the
+best of all $20$ rules, on every base and for both kinds of cohort. The best rule is picked on the reporting half,
+which flatters it. Tables~\ref{S-tab:second-gsm8k}
+and~\ref{S-tab:second-humaneval} of Online Resource~1 give averaging at
+weight $1/T$ next to the scale that the selection chose. Averaging is also untouched by the collapse. Two
 cautions qualify this. First, averaging protects against failure; it does not
 add accuracy. On GSM8K no merge clearly beats the base model, because the
 GSM8K adapter itself does not beat it on three of four bases
 (Section~\ref{sec:discussion}). Second, choosing the scale by held-out loss
 can hurt accuracy. On Llama the selection chose $c = 4$ for averaging, which
 costs $20$ GSM8K points. At that scale published WUDI beats averaging on
-independent Llama cohorts by $10$ points ($0.697$ against $0.596$). This
-breaks a prediction we had registered. At weight $1/T$ it does not ($0.791$).
+independent Llama cohorts by $10$ points ($0.697$ against $0.596$), which
+breaks a registered prediction; at weight $1/T$ it does not ($0.791$).
 The comparison with the best rule is an analysis we added after the
 registered one. Solvers built from data, such as RegMean with activation
 Grams, remain the better choice when such data exist.
@@ -266,36 +275,41 @@ Grams, remain the better choice when such data exist.
 \subsection{The pattern holds on a vision model, with one exception}\label{subsec:beyond}
 
 We repeated the central comparisons of the first evaluation on CLIP
-ViT-B/32 with eight image classification tasks. We used three shared and three
-independent cohorts of rank-$16$ adapters, merged without truncation. The
-shared cohorts sit at median cosine $0.96$ and the independent ones at $0.11$.
-Adapter-only RegMean fails as on language models ($0.043$ against $0.369$ mean
-top-1 accuracy). A ridge of $\lambda = 0.1$ repairs it ($0.735$ against
-$0.747$). Averaging and TIES agree within two points. WUDI's closed form fails
-($0.045$ against $0.369$). Published WUDI, however, merges shared cohorts
-\emph{better} here: $0.454$ against $0.358$. We did not predict this and
-cannot explain it. The collapse is visible on translation. On the shared
-cohort a tuned ridge beats no ridge by $2.9$ to $55.1$ chrF points for our
-encoder. On IFEval it is not visible, because the instruction adapter barely
-beats the base model there (Appendix~\ref{S-app:alltasks} of Online Resource~1).
+ViT-B/32~\citep{radford2021clip} with the eight image classification tasks of
+\citet{ilharco2023task}, with three shared and three independent cohorts of
+rank-$16$ adapters merged without truncation. The shared cohorts sit at median
+cosine $0.96$ and the independent ones at $0.11$. Adapter-only RegMean fails
+as on language models ($0.043$ against $0.369$ mean top-1 accuracy). A ridge
+of $\lambda = 0.1$ repairs it ($0.735$ against $0.747$). Averaging and TIES
+agree within two points. WUDI's closed form fails ($0.045$ against $0.369$).
+Published WUDI fails on both kinds of cohort ($0.454$ shared and $0.358$
+independent, against $0.74$ for averaging), less badly on shared cohorts. One
+reading, which we did not test, is that WUDI starts from the plain sum, $8$
+times the mean update with eight tasks, while averaging on CLIP used a weight
+of $0.3$ per task. If Adam stays near that start on independent cohorts, as on
+language models, they are merged at more than three times the scale averaging
+used. In translation a tuned ridge beats no ridge by $2.9$ to $55.1$ chrF
+points for our encoder on the shared cohort; IFEval shows nothing, because the
+instruction adapter barely beats the base model
+(Appendix~\ref{S-app:alltasks} of Online Resource~1).
 
 \subsection{The rule and what it leaves open}\label{subsec:rule}
 
 A ridge repairs the closed-form solvers on most bases, but the amount needed
-does not track the conditioning. We tried three data-free rules for choosing
-it: a target condition number, generalised cross-validation and the L-curve.
-All three failed the criteria we set in advance
-(Appendix~\ref{S-subsec:lambda} of Online Resource~1). On public cohorts,
-unregularised adapter-only RegMean at least doubles the excess of averaging on
-$5$ of $6$ collapsed cohorts. It also does so on $11$ of $13$ separated ones
-(Fisher's exact test, $p = 0.78$). Solvers built from the adapters therefore
-fail on public adapters for reasons beyond the collapse
-(Appendix~\ref{S-subsec:against} of Online Resource~1).
+does not track the conditioning. Three data-free rules for choosing it (a
+target condition number, generalised cross-validation and the L-curve) all
+failed the criteria we set in advance (Appendix~\ref{S-subsec:lambda} of
+Online Resource~1). On public cohorts, unregularised adapter-only RegMean at
+least doubles the excess of averaging on $5$ of $6$ collapsed cohorts and on
+$11$ of $13$ separated ones (one-sided Fisher's exact test, $p = 0.78$).
+Solvers built from the adapters therefore fail on public adapters for reasons
+beyond the collapse (Appendix~\ref{S-subsec:against} of Online Resource~1).
 
-Across the methods we tested, the collapse reaches exactly the merges that
-solve a least-squares problem whose matrix is built from the adapters alone.
-This holds in closed form and by gradient descent. It includes a published
-method run as its authors run it. The collapse does not reach averaging or
-sparsifying merges, solvers whose matrix is built from data, a diagonal solver
-or whitening. Factor-wise merges sit outside this rule. They are sensitive to
-how the $A$ factors relate, but not in the simple way we predicted.
+Among the methods we tested, the factor-wise ones aside, the collapse reached
+every merge that solves a least-squares problem whose matrix is built from the
+adapters alone, in closed form or by gradient descent. One of them is a
+published method run as its authors run it. The collapse reached no other
+merge: not averaging or sparsifying, not solvers whose matrix is built from
+data, not a diagonal solver and not whitening. We stated the rule in this form
+after TSV-M did not fail as predicted. Factor-wise merges are sensitive to how
+the $A$ factors relate, but not in the simple way we predicted.

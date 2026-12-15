@@ -61,6 +61,13 @@ def acc_table(bench, name, label):
             for a in ARMS:
                 cells.append(f"{T[f'{r}|{b}|{a}'][bench]:.3f}")
         out.append(f"{nm} & " + " & ".join(cells) + r" \\")
+        if r == "mean":
+            # Averaging is also scored at c = 1 (weight 1/T) whatever scale the
+            # selection chose; the main text's comparison with the best rule
+            # (Section 6.6, added after the registered tests) uses this row.
+            c1 = [f"{mean(PC['rows'][f'{b}|{c}|mean']['acc_by_scale']['1'][bench]['accuracy'] for c in cs):.3f}"
+                  for b in BASES for cs in ARMS.values()]
+            out.append(r"\quad averaging at $c = 1$ & " + " & ".join(c1) + r" \\")
     out += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
     return "\n".join(out)
 

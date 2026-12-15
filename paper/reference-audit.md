@@ -75,3 +75,44 @@ Nothing was found that changes what a citing sentence claims.
 | `zhang2025osrm` | 2025 | Proceedings of the 63rd Annual Meeting of the Association fo | arXiv record: authors, title and year match | abstract | s2_background: "LoRI [cite] and OSRM [cite] constrain the subspace of each task before training so that merges interfere less." |
 | `zheng2024llamafactory` | 2024 | Proceedings of the 62nd Annual Meeting of the Association fo | Crossref DOI record matches | abstract | s5_prevalence: "LLaMA-Factory [cite] sets the training seed, 42 by default, before the model is loaded." |
 | `zhu2024asymmetry` | 2024 | Proceedings of the 41st International Conference on Machine  | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s2_background: "[cite] found that a random untrained A performs almost as well as a trained one." |
+
+## Update 2026-12-15: reviewer audit (item C5) and the 25-page limit
+
+The main paper now cites 52 entries and the supplement, which has its own reference list
+since this update, cites 11. Twenty entries were added. Each was checked before it was cited:
+
+| key | checked against | what it supports |
+|---|---|---|
+| `grattafiori2024llama3` | arXiv 2407.21783 (refcheck OK) | base model, Section 3.1 |
+| `jiang2023mistral` | arXiv 2310.06825 (refcheck OK) | base model, Section 3.1 |
+| `qwen2024qwen25` | arXiv 2412.15115; the group author "Qwen" replaced by the first listed authors, Yang A, Yang B, Zhang B, et al. | base model, Section 3.1 |
+| `young2024yi` | arXiv 2403.04652; the group author "01.AI" replaced by Young A, Chen B, Li C, et al. | base model, Section 3.1 |
+| `cobbe2021gsm8k` | arXiv 2110.14168 (refcheck OK) | GSM8K task, Section 3.1 and supplement App. E |
+| `chen2021codex` | arXiv 2107.03374 (refcheck OK) | HumanEval, Section 3.1 |
+| `taori2023alpaca` | GitHub citation block, URL answers | Alpaca task, Section 3.1 and App. E |
+| `wei2024magicoder` | PMLR 235:52632-52657, authors from the PMLR v235 BibTeX | Magicoder task, Section 3.1 and App. E |
+| `barrault2019wmt` | Crossref DOI 10.18653/v1/W19-5301, pp 1-61 (refcheck OK) | WMT19 task, Section 3.1 and App. E |
+| `radford2021clip` | PMLR 139:8748-8763 | CLIP ViT-B/32, Section 6.7 |
+| `liu2024dora` | PMLR 235:32100-32121 | DoRA, Section 3.6 |
+| `kalajdzievski2023rslora` | arXiv 2312.03732 (refcheck OK) | rsLoRA, Section 3.6 |
+| `hayou2024loraplus` | PMLR 235:17783-17806 | LoRA+, Section 3.5 |
+| `zhou2023ifeval` | arXiv 2311.07911 (refcheck OK) | IFEval, supplement App. E |
+| `popovic2015chrf` | Crossref DOI 10.18653/v1/W15-3049, pp 392-395 (refcheck OK) | chrF, supplement App. E |
+| `kingma2015adam` | arXiv 1412.6980, whose comment says it appeared at ICLR 2015 | Adam in the WUDI procedure, supplement App. C |
+| `narayan2018xsum` | Crossref DOI 10.18653/v1/D18-1206, pp 1797-1807 (refcheck OK) | XSum task, App. E |
+| `bojar2014wmt` | Crossref DOI 10.3115/v1/W14-3302, pp 12-58 (refcheck OK) | WMT14 fr-en task, App. E |
+| `conover2023dolly` | Databricks blog post of 11 April 2023, ten authors | Dolly task, App. E |
+| `chaudhary2023codealpaca` | GitHub citation block, URL answers | CodeAlpaca task, App. E |
+
+Each of these is cited only to name the model, dataset, metric or optimiser that was used,
+so the abstract was enough to check the citing sentence.
+
+Two changes of form were made to keep the main paper within 25 pages. Neither changes
+what an entry identifies:
+
+- The series "Proceedings of Machine Learning Research" is printed as "PMLR" (8 entries).
+- Author lists of more than six names are cut to the first three and "et al.", as in
+  Springer's own reference-style example. This applies to `hu2022lora`, `ilharco2023task`,
+  `domerging2025`, `panariello2025core`, `cao2026collapse`, `zhu2024asymmetry`,
+  `wortsman2022soups`, `lu2026geometry`, `taori2023alpaca` and `liu2024dora`.
+  It undoes fix 2 above for `domerging2025`, which listed only one author before that fix.
