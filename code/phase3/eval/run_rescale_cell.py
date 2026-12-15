@@ -1,16 +1,21 @@
 """One (base, cohort) unit of notes/prereg_rescale_2026-12-15.md.
 
 Re-runs four rules of the second evaluation (notes/prereg_twosided_2026-12-02.md)
-with the merged adapter's scaling c in {1/16, 1/8, 1/4, 1/2, 1}. Everything
-else is the second evaluation's own code: the unit loader, the merge, the
-seeds, the NLL and accuracy harness and the selection of c on examples 500 to
-999 all come from run_cohort_cell.py and twosided_select.py, which this file
-imports rather than copies. Only the list of scales differs.
+with the merged adapter's scaling c in {1/16, 1/8, 1/4, 1/2, 1}. The unit loader,
+the merge calls with their arguments and seeds, the NLL and accuracy harness and
+the selection of c on examples 500 to 999 are the second evaluation's own, from
+run_cohort_cell.py and twosided_select.py.
 
-The own-adapter NLL that the excess is measured against is read from the
-unit's refs.json of the second evaluation, as that evaluation did. Each rule
-writes one JSON, so a killed job resumes at the next rule. `_DONE` appears when
-the unit is complete.
+Deviation of 2026-12-16 (see the registration): scoring one merged adapter a
+second time in the same process does not reproduce the first scoring, although
+no weight changes. So every scale is scored on a fresh merge, and the accuracy at
+the selected scale is computed on a fresh merge too: every number is the first
+pass over its own merge, as c = 1 was in the second evaluation. merge() below is
+the merge block of run_cohort_cell.run_rule, line for line.
+
+The own-adapter NLL that the excess is measured against is read from the unit's
+refs.json of the second evaluation. Each rule writes one JSON, so a killed job
+resumes at the next rule. `_DONE` appears when the unit is complete.
 
   python code/phase3/eval/run_rescale_cell.py --base llama31_8b --cohort seed1
   python code/phase3/eval/run_rescale_cell.py --base llama31_8b --cohort seed1 --smoke
@@ -36,14 +41,60 @@ RESCALES = (0.0625, 0.125, 0.25, 0.5, 1)
 RULES = ("wudi_pub", "wudi_cf", "regmean_1e-6", "fw_dare_ties")
 
 
-def use_rescales():
-    """Point the second evaluation's rule table at the new scales. The rule, its
-    keyword arguments and the code that merges and scores it are unchanged."""
-    for tag in RULES:
-        if tag in rcc.PRODUCT:
-            method, kw, _ = rcc.PRODUCT[tag]
-            rcc.PRODUCT[tag] = (method, kw, RESCALES)
-    rcc.SCALES = RESCALES                  # the factor-wise branch reads this name
+def merge(u, tag):
+    """run_cohort_cell.run_rule's merge block: same seeds, calls and arguments.
+    Returns (kind, spec, peft_weight, diagnostics, merge seconds)."""
+    torch.manual_seed(rcc.SEED)
+    torch.cuda.manual_seed_all(rcc.SEED)
+    t0, diag, weight = time.time(), None, None
+    if tag.startswith("fw_"):
+        rule = tag[3:]
+        weight = rcc.merge_peft_factorwise(u.view, u.names, rcc.MERGED, rule,
+                                           rcc.FW_DENSITY[rule], rcc.SEED)
+        kind, spec = "factorwise", {"combination_type": rule, "density": rcc.FW_DENSITY[rule]}
+    else:
+        method, kw, _ = rcc.PRODUCT[tag]
+        rcc.REGISTRY[method](u.view, u.names, [1.0 / len(u.names)] * len(u.names), rcc.MERGED, **kw)
+        kind, spec = "product", {"method": method, **kw}
+        if method == "wudi":
+            from merging import wudi as _w
+            diag = dict(_w.DIAGNOSTICS)
+    t_merge = time.time() - t0
+    u.model.set_adapter(rcc.MERGED)
+    return kind, spec, weight, diag, t_merge
+
+
+def drop(u):
+    """run_rule's clean-up: scale back to 1, leave the merged adapter, delete it."""
+    u.set_scale(1)
+    u.model.set_adapter(u.names[0])
+    u.model.delete_adapter(rcc.MERGED)
+
+
+def run_rule_fresh(u, tag, own):
+    nll, diags, weights, secs = {}, [], [], []
+    for c in RESCALES:
+        t0 = time.time()
+        kind, spec, weight, diag, t = merge(u, tag)
+        u.set_scale(c)
+        nll[c] = u.nll()
+        # progress only: no score is printed, so watching the log reveals nothing
+        # before the analyzer's reproduction gate has passed
+        print(f"  [{tag}] c={c} merged and scored in {time.time() - t0:.0f}s", flush=True)
+        drop(u)
+        diags.append(diag); weights.append(weight); secs.append(t)
+    sel, sw = ts.select_scale(nll, own, u.overlap)
+    kind, spec, weight, diag, t = merge(u, tag)
+    u.set_scale(sel)
+    acc = {sel: u.accuracy()}
+    drop(u)
+    diags.append(diag); weights.append(weight); secs.append(t)
+    return {"kind": kind, "rule": spec, "peft_weight": weights[0], "nll": nll, "acc": acc,
+            "selected": sel, "select_worst": sw, "merge_diagnostics": diags[0],
+            "merge_seconds": secs[0], "fresh_merge_per_scale": True, "merges": len(secs),
+            "merge_seconds_each": secs,
+            "merge_diagnostics_identical": all(d == diags[0] for d in diags),
+            "peft_weight_identical": all(w == weights[0] for w in weights)}
 
 
 def main() -> int:
@@ -64,7 +115,6 @@ def main() -> int:
     env = assert_env(min_free_gb=30.0)
     out = root / "results" / "phase3" / ("rescale_smoke" if a.smoke else "rescale") / f"{a.base}__{a.cohort}"
     out.mkdir(parents=True, exist_ok=True)
-    use_rescales()
 
     refs_path = src / "refs.json"
     refs_bytes = refs_path.read_bytes()
@@ -84,6 +134,7 @@ def main() -> int:
 
     dep = root / "code" / "phase3" / "DEPLOYED_FROM"
     meta = {"base": a.base, "cohort": a.cohort, "prereg": PREREG, "scales": list(RESCALES),
+            "deviation": "2026-12-16: every scale and the accuracy on a fresh merge",
             "base_model": str(root / "models" / rcc.MODELS[a.base]),
             "adapters": dict(zip(u.names, u.dirs)), "max_len": rcc.MAX_LEN,
             "max_new_tokens": rcc.MAX_NEW, "seed": rcc.SEED, "loader": "plain",
@@ -97,11 +148,13 @@ def main() -> int:
         if f.exists():
             continue
         t0 = time.time()
-        res = rcc.run_rule(u, j, own)
+        res = run_rule_fresh(u, j, own)
         write_result(f, {"job": j, **meta, **res},
-                     config={"job": j, "base": a.base, "cohort": a.cohort, "scales": list(RESCALES)})
-        print(f"[rescale] {a.base}/{a.cohort} {j} selected c={res['selected']} "
-              f"done in {time.time()-t0:.0f}s", flush=True)
+                     config={"job": j, "base": a.base, "cohort": a.cohort, "scales": list(RESCALES),
+                             "fresh_merge_per_scale": True})
+        flag = "" if res["merge_diagnostics_identical"] and res["peft_weight_identical"] else \
+            "  WARNING: merges differ between repeats"
+        print(f"[rescale] {a.base}/{a.cohort} {j} done in {time.time()-t0:.0f}s{flag}", flush=True)
         torch.cuda.empty_cache()
     if not a.only:
         (out / "_DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S%z") + "\n")

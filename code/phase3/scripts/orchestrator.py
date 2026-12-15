@@ -189,6 +189,35 @@ def free_gb(gpu: int) -> float:
         return 0.0
 
 
+# 2026-12-16: ORCH_PREFER_IDLE=1 ranks the cards that pass the memory gate by
+# how busy they are, then by free memory, and falls through to the next card if
+# the best one is claimed between the query and the claim. A card with free
+# memory can still be saturated by another user's kernels, and ours then run at
+# a fraction of their speed. Off by default: other manifests keep the old rule.
+PREFER_IDLE = os.environ.get("ORCH_PREFER_IDLE") == "1"
+UTIL_SAMPLES = 5            # utilization.gpu is instantaneous: average 5 one-second reads
+UTIL_BAND = 10.0            # percent; cards within one band are ranked by free memory
+
+
+def gpu_utils() -> dict:
+    """{gpu index (str): mean utilization.gpu in percent over UTIL_SAMPLES reads}."""
+    tot, cnt = {}, {}
+    for k in range(UTIL_SAMPLES):
+        try:
+            out = subprocess.run(
+                ["nvidia-smi", "--query-gpu=index,utilization.gpu",
+                 "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=30)
+            for line in out.stdout.strip().splitlines():
+                i, u = (x.strip() for x in line.split(","))
+                tot[i] = tot.get(i, 0.0) + float(u)
+                cnt[i] = cnt.get(i, 0) + 1
+        except Exception:
+            pass
+        if k + 1 < UTIL_SAMPLES:
+            time.sleep(1)
+    return {i: tot[i] / cnt[i] for i in tot}
+
+
 class Orchestrator:
     def __init__(self, cells, gpus, dry):
         self.q = queue.Queue()
@@ -218,9 +247,33 @@ class Orchestrator:
         STATE.parent.mkdir(parents=True, exist_ok=True)
         STATE.write_text(json.dumps(state, indent=1))
 
+    def pick_idle_gpu(self, need: float):
+        """ORCH_PREFER_IDLE: among allowed, unclaimed GPUs with need + HEADROOM_GB
+        free, the least busy (in UTIL_BAND bands), then the one with most free
+        memory; claimed atomically, falling through to the next on a lost race."""
+        util = gpu_utils()
+        ok = []
+        for g in self.candidates:
+            if claimed_by_other(g):
+                continue
+            f = free_gb(g)
+            if f >= need + HEADROOM_GB:
+                u = util.get(str(g), 100.0)
+                ok.append((round(u / UTIL_BAND), -f, str(g), u))
+        ok.sort()
+        for band, neg_free, g, u in ok:
+            if claim(g):
+                print(f"[orch] picked gpu{g}: {u:.0f}% busy, {-neg_free:.0f} GB free; eligible "
+                      + ", ".join(f"gpu{x[2]} {x[3]:.0f}%/{-x[1]:.0f}GB" for x in ok), flush=True)
+                return g
+        return None
+
     def pick_gpu(self, need: float):
         """Dynamic mode: the allowed, unclaimed GPU with the most free memory
-        above need + HEADROOM_GB, claimed atomically; or None."""
+        above need + HEADROOM_GB, claimed atomically; or None. With
+        ORCH_PREFER_IDLE=1, pick_idle_gpu decides instead."""
+        if PREFER_IDLE:
+            return self.pick_idle_gpu(need)
         best, best_free = None, -1.0
         for g in self.candidates:
             if claimed_by_other(g):
