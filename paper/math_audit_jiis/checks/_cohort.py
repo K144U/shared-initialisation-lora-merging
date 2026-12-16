@@ -15,9 +15,14 @@ authors' code:
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 
-SKILL = "C:/Users/patha/.claude/skills/paper-math-audit/scripts"
+# Folder holding falsify.py (the paper-math-audit skill's scripts); set
+# PAPER_MATH_AUDIT_SCRIPTS to rerun the checks that import it.
+SKILL = os.environ.get("PAPER_MATH_AUDIT_SCRIPTS",
+                       os.path.expanduser("~/.claude/skills/paper-math-audit/scripts"))
 
 
 def orth(M):
