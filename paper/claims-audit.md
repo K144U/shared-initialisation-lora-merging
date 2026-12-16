@@ -97,3 +97,31 @@ No `\ref` target disappeared and no `\label` was renamed.
   which leaves the Neurocomputing output unchanged.
 - Supplement App. E said the Alpaca and Magicoder evaluation rows overlap "the adapters'" training
   data. Only the shared cohorts saw them; the text now says so.
+
+## Pass of 2026-12-16 (after the math audit and the rescale rewrite)
+
+`python -I paper/jiis/verify_claims.py` now makes 50 checks, and all of them pass. The new checks cover
+the claims added since 2026-12-07.
+
+| claim | where | backing |
+|---|---|---|
+| Published WUDI's NLL ratio at the selected scale is 3.59, 0.89, 0.72 and 1.02; repaired on Mistral, Qwen and Yi | abstract, s1 contribution 4, Section 6.6, App. H | `results/phase3/rescale_summary.json`; `verify_claims.py` "published WUDI ratio", "repaired on Mistral, Qwen and Yi" |
+| No GSM8K gap of published WUDI reaches 10 points after scaling | Section 6.6, App. H | same file; "no GSM8K gap ... reaches 10 points" |
+| The closed form is repaired on all four bases (0.95 to 1.32) | Section 6.6, App. H | "closed form repaired on all four" |
+| Adapter-only RegMean stays broken on Mistral (2.45) and Qwen (8.79) | abstract, Section 6.6, App. H | "adapter-only RegMean stays broken" |
+| `dare_ties` is repaired on all four bases | Section 6.6, Section 7, App. H | "dare_ties repaired on all four bases" |
+| Selected scales: shared 1/8 to 1/2, independent 1/2 or 1; smaller on shared cohorts in 14 of 16 pairs | Section 6.6, App. H | "selected scales", "smaller mean scale on shared cohorts" (the 14 of 16 is marked as made after the registered analysis) |
+| R1 to R3 fail, R4 and R5 hold | App. H, Table S2 | "registered decisions"; `results/phase3/rescale_analyze.txt` |
+| Reproduction gate: 0.00000 nats at c = 1 | App. H | "reproduction gate at c = 1" |
+| On shared cohorts the mean excess is lowest at 1/8 to 1/2 in all 16 pairs and c = 1 is the worst of five in 11; on independent cohorts the lowest is at 1/2 or 1 and c = 1 is the worst in one pair | App. H, Figure S4 | three new checks; figure drawn from the same file by `paper/jiis/make_rescale_figure.py`. Marked as made after the registered analysis |
+| Adapter-only RegMean as shipped (mean Gram) | Sections 2, 6 and app_merging | `results/phase3/regmean_published_default.json`, rerun on 2026-12-16 with `--layers 4` (math audit fix, commit 1046e4e) |
+| Relative eigenvalue bound and its proof | supplement app_theory | `paper/math_audit_jiis/REPORT.md` and its checks; cites Horn and Johnson (Ostrowski) and Haynsworth (inertia), both checked in `reference-audit.md` |
+
+Text changes in this pass did not change any number. `intact_check.py` against the backup taken
+before the pass
+(`C:\Users\patha\AppData\Local\Temp\claude\3b228d9c5b36f808\dd426256-8cde-4890-bba9-9a4b1f901d5e\scratchpad\backup_done_1216\`)
+finds the same 649 numbers, 67 citations and 42 labels. The only new reference is the pointer
+from Section 6.6 to Figure S4.
+
+No claim was found without backing. Nothing in this pass was overstated against the data, so no
+result or conclusion changed.

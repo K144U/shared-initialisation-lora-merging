@@ -14,24 +14,24 @@ initialisation.
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
 \item Merges that average or sparsify the updates, with or without aligning
   them first, do not depend on the initialisation. Neither do solvers whose
-  matrix is built from data or is diagonal. No action is needed; averaging
+  matrix is built from data or is diagonal. No action is needed. Averaging
   with equal weights is a strong default (Section~\ref{subsec:average}).
 \item Merges that solve a least-squares problem built from the adapters
   alone (adapter-only RegMean, WUDI-Merging, our encoder) need the audit
   first. On a collapsed cohort we recommend an isotropic ridge for the
   closed-form solvers, starting at $\lambda = 0.01$ at PEFT's initialisation
   scale and swept on held-out
-  data; RegMean's shipped $\alpha$ is too weak. For WUDI we recommend a
+  data. RegMean's shipped $\alpha$ is too weak. For WUDI we recommend a
   smaller merge scale chosen on held-out data (Section~\ref{subsec:rescale}). On public cohorts they also fail for other reasons
   (Section~\ref{subsec:rule}), so their output needs checking in any case.
 \item Merges that combine the $A$ and $B$ factors separately, such as PEFT's
   \texttt{add\_\allowbreak weighted\_\allowbreak adapter} and LoraHub, are not
   equivalent to averaging even on a shared cohort. At weight $1$, PEFT's
-  \texttt{dare\_ties} broke on shared cohorts; a scale below $1$ chosen on
+  \texttt{dare\_ties} broke on shared cohorts. A scale below $1$ chosen on
   held-out data repaired it. We recommend comparing them with averaging
   before use.
 \end{itemize}
-Figure~\ref{fig:decision} lists where collapsed cohorts come from; the
+Figure~\ref{fig:decision} lists where collapsed cohorts come from. The
 designs that share $A$ on purpose include HydraLoRA and federated LoRA with a
 frozen $A$. A different seed per task avoids only the library defaults.
 
@@ -52,7 +52,7 @@ that failed.
 
 The controlled experiments use four base models of 7 to 9 billion parameters
 and four tasks. The original translation adapter is weak on two bases but
-matched across the two kinds of cohort; the retrained one learns on three of
+matched across the two kinds of cohort. The retrained one learns on three of
 four (Section~\ref{subsec:setup}). Several adapters do not beat their base
 model on their own benchmark. The GSM8K adapter trails its base on three
 bases, although it lowers the NLL of the reference solutions by $59$ to
@@ -61,7 +61,7 @@ length (Appendix~\ref{S-app:weak} of Online Resource~1). The Magicoder adapter
 trails its base on HumanEval on Llama and Qwen. No merge we ran therefore
 clearly beats the base model on GSM8K. Our results
 concern which merges break, not which merges gain. The seed ablation uses two
-bases; the task-count and rank sweep, the test of the scalar law and the
+bases. The task-count and rank sweep, the test of the scalar law and the
 vision replication
 use one. DoRA was measured in
 geometry only. The three independent cohorts of a base share one subset of
@@ -81,8 +81,8 @@ of $532$ GSM8K runs, all merges, had more than $5\%$ of their answers cut;
 $54$ of them score above $0.10$, which fails a registered check. The base
 models and adapters were cut on at most $1.4\%$ and averaging on at most $5\%$.
 
-The value of $\kappa(\bar H)$ depends on the projector model of curvature;
-the principal cosines, which the audit uses, do not. The library reading is of
+The value of $\kappa(\bar H)$ depends on the projector model of curvature.
+The principal cosines, which the audit uses, do not. The library reading is of
 pinned versions, whose defaults can change. Finally, most collapsed public cohorts
 are versions of one model, not tasks one would merge
 (Section~\ref{subsec:public}).

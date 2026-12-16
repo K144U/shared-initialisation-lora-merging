@@ -32,6 +32,13 @@ text. The supplement cites nothing.
 
 Nothing was found that changes what a citing sentence claims.
 
+## Pass of 2026-12-16 (after the math audit and the rescale rewrite)
+
+- `refcheck.py` was rerun on all 61 entries cited by the paper and the supplement. Every entry that does not resolve automatically (conference papers without DOIs, software, blog posts) is the same as in the rows below, which were checked by hand on 2026-12-07 and 2026-12-15.
+- Two entries are new, both used in the supplement's proof of the relative eigenvalue bound: `horn2013matrix` and `haynsworth1968inertia`.
+- Fixed: `horn2013matrix` year 2013 -> 2012 (Crossref issued date). The key keeps its old name.
+- Changed use: `engl1996regularization` is now cited only for ill-posedness at coincidence (Section 2), as the math audit asked.
+
 ## Entries
 
 | key | year | venue | what was checked / fixed | checked against | how it is used (first use) |
@@ -42,10 +49,12 @@ Nothing was found that changes what a citing sentence claims.
 | `cheng2025wudi` | 2025 | Proceedings of the 42nd International Conference on Machine  | PMLR 267:10121-10143, checked on the PMLR page | full text | s1_intro: "Merge them into one model with a published method, WUDI-Merging [cite], run as its authors run it." |
 | `della2024` | 2024 | arXiv preprint arXiv:2406.11617 | arXiv record: authors, title and year match | abstract | s2_background: "They include task arithmetic [cite], TIES [cite], DARE [cite], DELLA [cite] and the quantised TVQ [cite]." |
 | `domerging2025` | 2025 | arXiv preprint arXiv:2505.15875 | arXiv record; 'and others' replaced by all eight authors (fixed) | full text | s2_background: "[cite] report that this costs accuracy." |
-| `engl1996regularization` | 1996 | Kluwer Academic Publishers | Kluwer 1996 original edition; Crossref lists the 2000 reprint, so the year was kept | abstract | s2_background: "Near coincidence the problem is ill-posed in the sense of Hadamard [cite]." |
+| `engl1996regularization` | 1996 | Kluwer Academic Publishers | Kluwer 1996 original edition; Crossref lists the 2000 reprint, so the year was kept | abstract | s2_background: "At coincidence, when tasks ask for different outputs on the same inputs, it is ill-posed in the sense of Hadamard [cite]." (wording changed 2026-12-16; still what the source defines) |
+| `haynsworth1968inertia` | 1968 | Linear Algebra and its Applications 1(1):73-81 | Crossref DOI 10.1016/0024-3795(68)90050-5: authors, title, journal, volume, issue, pages and year match (added 2026-12-16) | abstract | app_theory (supplement): "By Haynsworth's inertia formula [cite] the number of eigenvalues of K below mu is ..." |
 | `frankle2020lmc` | 2020 | Proceedings of the 37th International Conference on Machine  | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s2_background: "[cite] showed that networks trained from the same weights end in minima joined by a low-loss path." |
 | `gargiulo2025tsv` | 2025 | Proceedings of the IEEE/CVF Conference on Computer Vision an | Crossref record matches authors, title, venue and pages (DOI 10.1109/cvpr52734.2025.01742, not added to the bib) | abstract | s1_intro: "Some act on the subspaces of the updates, by aligning them (KnOTS [cite]) or by whitening them (TSV-M [cite])." |
 | `guo2025fedsalora` | 2025 | International Conference on Learning Representations (ICLR) | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s2_background: "Federated variants freeze A (FFA-LoRA [cite]) or share only A across clients (FedSA-LoRA [cite])." |
+| `horn2013matrix` | 2012 | Cambridge University Press, 2nd edn | Crossref DOI 10.1017/CBO9781139020411: authors, title, edition and publisher match; year fixed from 2013 to 2012, the issued date in the record (22 Oct 2012). Ostrowski's theorem is in Section 4.5 of this edition (added 2026-12-16) | book, the theorem used | app_theory (supplement): "By Ostrowski's theorem [cite] they equal theta_k lambda_k(F^T F / T) ..." |
 | `hu2022lora` | 2022 | International Conference on Learning Representations (ICLR) | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s1_intro: "We have since withdrawn that claim.} Low-rank adaptation (LoRA) [cite] makes it cheap to train many specialised versions of one base model." |
 | `huang2024lorahub` | 2024 | Conference on Language Modeling (COLM) | COLM 2024, OpenAlex and the COLM proceedings | abstract | s1_intro: "Libraries such as PEFT [cite] and LoraHub [cite] also merge the two LoRA factors separately." |
 | `ilharco2023task` | 2023 | International Conference on Learning Representations (ICLR) | not in Crossref (conference without DOIs); found by OpenAlex title search, authors, venue and year match | abstract | s1_intro: "Merging several of them gives one set of weights that serves all their tasks, without retraining and often without the training data [cite]." |

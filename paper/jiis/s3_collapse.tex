@@ -35,7 +35,7 @@ Yi-1.5-9B by only $1.34$ times in NLL, short of the predicted factor of $2$.
 
 We score merged models in two units. The first is the worst-task excess NLL,
 in nats. For each task it is the NLL of the merged model minus that of the
-task's own adapter; we report the largest over tasks. The second is
+task's own adapter. We report the largest over tasks. The second is
 downstream accuracy: exact match on $500$ GSM8K problems and pass@1 (the share
 of problems solved by the first generated program) on the $164$
 HumanEval~\citep{chen2021codex} problems. A difference between shared and independent cohorts counts only if
@@ -97,7 +97,7 @@ separated, whatever the trainer seed. Adapter-only RegMean follows the
 initialisation seed. Task arithmetic does not move. The four registered
 predictions hold on both bases. The data order was fixed in every
 run, so the trainer seed varies dropout only. Neither dropout nor the training
-data decides the regime; the initial $A$ does.
+data decides the regime. The initial $A$ does.
 
 \subsection{Four rank-16 subspaces share about 16 dimensions}\label{subsec:geometry}
 
@@ -129,10 +129,10 @@ Yi-1.5-9B    & 0.997 & 0.047 & $8.30\times10^{4}$ & 1.5 & 64.1 & 4.0 \\
 
 Table~\ref{tab:regimes} shows that the separation is large and reproducible on
 every base. Its independent columns use the first of three independent
-cohorts; the other two agree to three decimals. Here $\kappa(\bar H)$ is the
+cohorts. The other two agree to three decimals. Here $\kappa(\bar H)$ is the
 mean over the eight sampled layers. The median, which we report elsewhere, is
 lower (Llama-3.1-8B shared: $1.15\times10^{4}$). Amplification is the norm of
-the exact interpolator over that of the mean task update; for orthogonal
+the exact interpolator over that of the mean task update. For orthogonal
 subspaces it equals $T = 4$.
 
 Figure~\ref{fig:collapse} shows the geometry. Panel (a) gives the
@@ -153,7 +153,7 @@ cohorts all $64$ lie between $0.88$ and $1.13$.
 On Llama-3.1-8B we added four further tasks (Dolly, XSum, CodeAlpaca and
 English-to-French translation) and trained at ranks $8$ and $64$.
 Figure~\ref{fig:collapse}d shows that initialisation sets the regime at every
-size; its dotted lines mark the audit thresholds of
+size. Its dotted lines mark the audit thresholds of
 Section~\ref{subsec:audit}. On shared cohorts $\kappa(\bar H)$ grows from
 $3.9\times10^{3}$ at $T = 2$ to $3.9\times10^{4}$ at $T = 8$. It grows from
 $5.6\times10^{3}$ at $r = 8$ to $4.1\times10^{4}$ at $r = 64$. On independent
