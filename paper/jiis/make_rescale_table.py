@@ -26,7 +26,7 @@ def frac(c):
 
 
 def cs(v):
-    return r"\,".join(frac(c) for c in v)
+    return ",\\,".join(frac(c) for c in v)
 
 
 lines = [
