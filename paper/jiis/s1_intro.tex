@@ -66,7 +66,9 @@ finds at least $18$ of $45$ public LoRA cohorts collapsed, six of them sets of
 distinct tasks (Section~\ref{sec:prevalence}).
 \item We show that the collapse breaks the least-squares merges we tested
 that are built from the adapters alone, among them WUDI-Merging run as its
-authors run it (Sections~\ref{subsec:wudi} and~\ref{subsec:results}).
+authors run it. A smaller merge scale chosen on held-out data repairs
+WUDI-Merging on three of four bases (Sections~\ref{subsec:wudi}
+to~\ref{subsec:rescale}).
 \item We repeat the evaluation with a longer generation limit, scales chosen
 on held-out examples and no train--test overlap. The repeat confirms the
 failure. In an analysis added afterwards, averaging at weight $1/T$ is within
@@ -77,7 +79,8 @@ $3$ GSM8K points of the best of $20$ rules on every base
 For a practitioner the result is simple. Averaging, sparsifying and
 data-built merges lose nothing to a shared initialisation. A solver built from
 the adapters alone should be used only after the audit. On a collapsed cohort
-we recommend a ridge tuned on held-out data or an unaffected merge. A
+we recommend an unaffected merge, else a ridge or smaller merge scale tuned on
+held-out data. A
 separated verdict does not make such a solver safe, so its output needs
 checking in any case.
 

@@ -274,7 +274,7 @@ def fig_decision():
         "$c^\\star$ = largest pairwise\nmedian principal cosine")
     box(0.840, 0.835, 0.30, 0.29, "Collapsed: $c^\\star > 0.9$",
         "closed-form solver: add a ridge, start\nnear $\\lambda = 0.01$, sweep it on held-out data\n"
-        "WUDI as published: use an\nunaffected merge instead",
+        "WUDI: scale the merge down, choosing\nthe scale on held-out data",
         edge=ORANGE, fill="#fdebe3")
     box(0.840, 0.47, 0.30, 0.27, "Otherwise",
         "the solver works on our separated\ncohorts; on public adapters it also\n"

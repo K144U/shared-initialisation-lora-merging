@@ -90,8 +90,8 @@ solve precision (float64) & Appendix~\ref{app:precision} & \texttt{9830e06} & \t
 second evaluation & Appendix~\ref{app:second} & \texttt{9442fb5} & \texttt{3cf60b3} & \texttt{53e572f} \\
 \quad deviations before any unit & Appendix~\ref{app:second} & \texttt{3c04efb}, \texttt{b4a9734}, \texttt{ba7d3d9} & \texttt{ba7d3d9} & \texttt{53e572f} \\
 translation adapter retrained; Qwen2.5-7B ablation & Appendix~\ref{app:garg} & \texttt{803a426} & \texttt{5689f1b} & \texttt{ba06842} \\
-scaling down the failing merges & \textcolor{red}{TODO} & \texttt{6b5a0d5} & \texttt{187b424} & \textcolor{red}{TODO} \\
-\quad deviation (fresh merge per scale) & \textcolor{red}{TODO} & \texttt{0cee852} & \texttt{d4a64bf} & \textcolor{red}{TODO} \\
+scaling down the failing merges & \S\ref{subsec:rescale} & \texttt{6b5a0d5} & \texttt{187b424} & \textcolor{red}{TODO} \\
+\quad deviation (fresh merge per scale) & Appendix~\ref{app:rescale} & \texttt{0cee852} & \texttt{d4a64bf} & \textcolor{red}{TODO} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -154,7 +154,7 @@ answer that the prompt gets when run alone.
 \subsection{Predictions that failed}
 
 Table~\ref{tab:failed} lists every registered prediction that did not hold,
-with its outcome and where it is reported. The first four changed what the
+with its outcome and where it is reported. The first five changed what the
 paper claims.
 
 \begin{table}[p]
@@ -171,6 +171,7 @@ prediction & outcome & reported in \\
 \midrule
 \multicolumn{3}{l}{\emph{Changed what the paper claims}} \\
 Published WUDI is protected by its early-stopped optimiser & It is not, in NLL or in accuracy; the lead result & \S\ref{subsec:wudi} \\
+Scaling the merge down does not repair published WUDI (three of four bases) & It does on Mistral, Qwen and Yi; the lead result holds at the published scale only & \S\ref{subsec:rescale}, Appendix~\ref{app:rescale} \\
 TSV-M (whitening) is exposed & It is not; the rule is stated for least-squares merges alone & \S\ref{subsec:results} \\
 The collapse is visible on all four tasks & Invisible on IFEval, where the instruction adapter has little skill to lose & \S\ref{subsec:beyond} \\
 Solver failures on public cohorts are specific to the collapse & They are not: $5$ of $6$ collapsed and $11$ of $13$ separated cohorts fail & Appendix~\ref{subsec:against} \\
@@ -199,6 +200,8 @@ With $1024$ new tokens, no run that scores above $0.10$ has more than $5\%$ of i
 On independent cohorts rank-$16$ WUDI never beats averaging by more than $3$ GSM8K points & It does by $10$ on Llama, where the selection chose $c = 4$ for averaging & \S\ref{subsec:average} \\
 Shuffled data make the translation adapter learn on every base ($5\%$ below the base model in NLL) & $1.6$ and $2.6\%$ on Mistral-7B & \S\ref{subsec:setup}, Appendix~\ref{app:garg} \\
 With that adapter, adapter-only RegMean's excess is at least twice as large on shared cohorts on every base & $1.34$ times on Yi-1.5-9B & \S\ref{subsec:results}, Appendix~\ref{app:garg} \\
+Scaling down does not repair the WUDI closed form (three of four bases) & It does on all four & \S\ref{subsec:rescale} \\
+Scaling down does not repair adapter-only RegMean (three of four bases) & It does on Llama and Yi & \S\ref{subsec:rescale} \\
 \bottomrule
 \end{tabularx}
 \end{table}

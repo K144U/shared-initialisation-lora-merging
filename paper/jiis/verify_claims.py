@@ -202,4 +202,40 @@ check("of these, broken merges at accuracy <= 0.10 / the rest (registered S1)", 
 check("references cut at most / averaging cut at most", "1.4% / not above 5%",
       f"{100*ref_max:.1f}% / {100*avg_max:.1f}%", f"{100*ref_max:.1f}" == "1.4" and avg_max <= 0.05)
 
+
+# --- prereg_rescale (Section 6.6, supplement Appendix H): results/phase3/rescale_summary.json
+print("\n== the failing merges scaled down (prereg_rescale, run 2)")
+RS = json.loads((RES / "rescale_summary.json").read_text())
+RA, RD = RS["aggregate"], RS["decisions"]
+check("reproduction gate at c = 1 (nats)", "0.00000", f"{RS['gate_max_diff_c1']:.5f}", RS["gate_max_diff_c1"] < 5e-6)
+rr = lambda b, r: RA[f"{b}|{r}"]["shared"]["rescaled"] / RA[f"{b}|{r}"]["indep"]["rescaled"]
+pub = [rr(b, "wudi_pub") for b in B]
+check("published WUDI ratio at the selected scale", "3.6, 0.89, 0.72, 1.0",
+      ", ".join(f"{x:.2f}" for x in pub),
+      [f"{pub[0]:.1f}", f"{pub[1]:.2f}", f"{pub[2]:.2f}", f"{pub[3]:.1f}"] == ["3.6", "0.89", "0.72", "1.0"])
+check("repaired on Mistral, Qwen and Yi: ratio 0.72 to 1.02", "0.72 to 1.02",
+      f"{min(pub[1:]):.2f} to {max(pub[1:]):.2f}", (f"{min(pub[1:]):.2f}", f"{max(pub[1:]):.2f}") == ("0.72", "1.02"))
+gap = [100 * (RA[f"{b}|wudi_pub"]["indep"]["gsm8k"] - RA[f"{b}|wudi_pub"]["shared"]["gsm8k"]) for b in B]
+check("no GSM8K gap of published WUDI reaches 10 points", "< 10 on all four", ", ".join(f"{g:+.1f}" for g in gap),
+      max(gap) < 10)
+cf = [rr(b, "wudi_cf") for b in B]
+check("closed form repaired on all four (ratios)", "0.95 to 1.32", f"{min(cf):.2f} to {max(cf):.2f}",
+      (f"{min(cf):.2f}", f"{max(cf):.2f}") == ("0.95", "1.32"))
+rm = {b: rr(b, "regmean_1e-6") for b in B}
+check("adapter-only RegMean stays broken on Mistral and Qwen", "2.45 and 8.79",
+      f"{rm['mistral_7b']:.2f} and {rm['qwen25_7b']:.2f}; Llama {rm['llama31_8b']:.2f}, Yi {rm['yi15_9b']:.2f}",
+      (f"{rm['mistral_7b']:.2f}", f"{rm['qwen25_7b']:.2f}") == ("2.45", "8.79")
+      and rm["llama31_8b"] < 2 and rm["yi15_9b"] < 2)
+dt = [rr(b, "fw_dare_ties") for b in B]
+check("dare_ties repaired on all four bases (ratio < 2)", "all < 2", ", ".join(f"{x:.2f}" for x in dt), max(dt) < 2)
+sel_sh = sorted({c for v in RA.values() for c in v["shared"]["selected"]})
+sel_in = sorted({c for v in RA.values() for c in v["indep"]["selected"]})
+check("selected scales: shared 1/8 to 1/2, independent 1/2 or 1", "[0.125..0.5] / {0.5, 1}",
+      f"{sel_sh} / {sel_in}", min(sel_sh) == 0.125 and max(sel_sh) == 0.5 and sel_in == [0.5, 1.0])
+n = sum(sum(v["shared"]["selected"]) < sum(v["indep"]["selected"]) for v in RA.values())
+check("smaller mean scale on shared cohorts (supplement)", "14 of 16", f"{n} of {len(RA)}", (n, len(RA)) == (14, 16))
+check("registered decisions", "R1-R3 fail, R4-R5 hold",
+      " ".join(f"{k}:{'holds' if v['holds'] else 'fails'}" for k, v in RD.items()),
+      [RD[k]["holds"] for k in ("R1", "R2", "R3", "R4", "R5")] == [False, False, False, True, True])
+
 print("\nall checks pass" if bad == 0 else f"\n{bad} check(s) FAIL")
