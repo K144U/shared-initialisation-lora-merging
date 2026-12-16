@@ -1,0 +1,32 @@
+reproduction gate passed: largest |difference| at c = 1 is 0.00000 nats
+
+base         rule             shared    indep  ratio  at c=1   GSM8K sh/ind  selected c (shared | indep)
+llama31_8b   wudi_pub         0.2537   0.0706   3.59   14.71  0.704/0.694  [0.5, 0.5, 0.25] | [1.0, 1.0, 1.0]
+llama31_8b   wudi_cf          0.0931   0.0704   1.32   31.81  0.716/0.703  [0.25, 0.25, 0.5] | [1.0, 1.0, 1.0]
+llama31_8b   regmean_1e-6     0.1014   0.0704   1.44    4.89  0.737/0.701  [0.5, 0.5, 0.5] | [1.0, 1.0, 1.0]
+llama31_8b   fw_dare_ties     0.1058   0.0979   1.08    4.17  0.636/0.662  [0.5, 0.5, 0.5] | [1.0, 1.0, 1.0]
+             base model worst excess 0.6819 / 0.6819; averaging at its selected c 0.0993 / 0.0852
+mistral_7b   wudi_pub         0.0542   0.0608   0.89   46.24  0.413/0.495  [0.25, 0.25, 0.25] | [0.5, 0.5, 0.5]
+mistral_7b   wudi_cf          0.0715   0.0608   1.18   57.30  0.493/0.497  [0.25, 0.125, 0.125] | [0.5, 0.5, 0.5]
+mistral_7b   regmean_1e-6     0.1487   0.0608   2.45   68.40  0.461/0.495  [0.25, 0.125, 0.25] | [0.5, 0.5, 0.5]
+mistral_7b   fw_dare_ties     0.0850   0.1063   0.80    7.77  0.402/0.400  [0.25, 0.25, 0.25] | [0.5, 0.5, 0.5]
+             base model worst excess 0.8637 / 0.8641; averaging at its selected c 0.0658 / 0.0624
+qwen25_7b    wudi_pub         0.0094   0.0131   0.72    5.81  0.795/0.832  [0.5, 0.5, 0.5] | [0.5, 0.5, 0.5]
+qwen25_7b    wudi_cf          0.0163   0.0135   1.21   92.22  0.835/0.827  [0.25, 0.25, 0.25] | [0.5, 0.5, 0.5]
+qwen25_7b    regmean_1e-6     0.1187   0.0135   8.79    9.18  0.798/0.823  [0.5, 0.5, 0.25] | [0.5, 0.5, 0.5]
+qwen25_7b    fw_dare_ties     0.0498   0.0321   1.55    5.77  0.787/0.781  [0.5, 0.5, 0.5] | [1.0, 1.0, 1.0]
+             base model worst excess 0.9926 / 0.9925; averaging at its selected c 0.0160 / 0.0151
+yi15_9b      wudi_pub         0.0389   0.0381   1.02    3.92  0.813/0.803  [0.25, 0.25, 0.25] | [0.5, 0.5, 0.5]
+yi15_9b      wudi_cf          0.0365   0.0385   0.95    4.36  0.801/0.802  [0.25, 0.25, 0.25] | [0.5, 0.5, 0.5]
+yi15_9b      regmean_1e-6     0.0436   0.0384   1.14    1.82  0.783/0.801  [0.5, 0.5, 0.5] | [0.5, 0.5, 0.5]
+yi15_9b      fw_dare_ties     0.0622   0.0557   1.12    5.31  0.794/0.807  [0.25, 0.25, 0.25] | [0.5, 0.5, 0.5]
+             base model worst excess 0.5749 / 0.5743; averaging at its selected c 0.0506 / 0.0459
+
+R1: FAILS  bases_ratio_ge_2=['llama31_8b'], bases_gsm8k_gap_ge_10=[]
+R2: FAILS  bases_ratio_ge_2=[]
+R3: FAILS  bases_ratio_ge_2=['mistral_7b', 'qwen25_7b']
+R4: HOLDS  selected_below_1_on_every_shared_cohort=True, bases_ratio_lt_2=['llama31_8b', 'qwen25_7b', 'yi15_9b']
+R5: HOLDS  selected_below_1_on_all_six=True, within_0.05_of_averaging={'shared': True, 'indep': True}
+
+wrote results/phase3/rescale_summary.json
+EXIT=0
