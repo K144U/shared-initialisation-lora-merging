@@ -102,7 +102,10 @@ the weakest base, is the exception: its adapter gains $5$ to $8$ points. Our
 scorer takes the last number of an answer that has no final-answer marker.
 This undercounts the base models' prose answers, so their real lead is if
 anything larger. The Magicoder adapter also trails its base on HumanEval on
-Llama and Qwen. The values are in \texttt{results/\allowbreak phase3/\allowbreak
+Llama and Qwen, on all six cohorts of each ($0.622$ to $0.652$ against $0.677$
+and $0.689$ to $0.726$ against $0.756$). Its programs are shorter than the base
+model's on every base ($154$ to $300$ new tokens against $311$ to $408$),
+including Yi, where it beats its base. Length therefore does not explain the gap. We found nothing that does. The values are in \texttt{results/\allowbreak phase3/\allowbreak
 weak\_adapters.json}.
 
 \subsection{The result tables}

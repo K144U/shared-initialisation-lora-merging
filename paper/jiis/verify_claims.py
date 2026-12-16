@@ -203,6 +203,27 @@ check("references cut at most / averaging cut at most", "1.4% / not above 5%",
       f"{100*ref_max:.1f}% / {100*avg_max:.1f}%", f"{100*ref_max:.1f}" == "1.4" and avg_max <= 0.05)
 
 
+# --- the Magicoder adapter against its base (supplement Appendix F.6): results/phase3/weak_adapters.json
+print("\n== the Magicoder adapter against its base (App. F.6)")
+WK = json.loads((RES / "weak_adapters.json").read_text())
+def he(b):
+    o = WK[b]["own"]
+    return ([o[c]["humaneval"]["accuracy"] for c in o], [o[c]["humaneval"]["mean_new_tokens"] for c in o],
+            WK[b]["base"]["humaneval"])
+for b, stated in [("llama31_8b", "0.622-0.652 vs 0.677"), ("qwen25_7b", "0.689-0.726 vs 0.756")]:
+    a, _, bs = he(b)
+    got = f"{min(a):.3f}-{max(a):.3f} vs {bs['accuracy']:.3f}"
+    check(f"Magicoder adapter trails its base on all six {b} cohorts", stated, got,
+          got == stated and max(a) < bs["accuracy"])
+own_tok = [t for b in B for t in he(b)[1]]
+base_tok = [he(b)[2]["mean_new_tokens"] for b in B]
+check("Magicoder programs shorter than the base's on every base", "154-300 vs 311-408",
+      f"{min(own_tok):.0f}-{max(own_tok):.0f} vs {min(base_tok):.0f}-{max(base_tok):.0f}",
+      (round(min(own_tok)), round(max(own_tok)), round(min(base_tok)), round(max(base_tok))) == (154, 300, 311, 408)
+      and max(own_tok) < min(base_tok))
+a, _, bs = he("yi15_9b")
+check("on Yi the Magicoder adapter beats its base", "beats", f"{min(a):.3f} > {bs['accuracy']:.3f}", min(a) > bs["accuracy"])
+
 # --- prereg_rescale (Section 6.6, supplement Appendix H): results/phase3/rescale_summary.json
 print("\n== the failing merges scaled down (prereg_rescale, run 2)")
 RS = json.loads((RES / "rescale_summary.json").read_text())
