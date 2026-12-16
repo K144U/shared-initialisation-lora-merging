@@ -29,9 +29,8 @@ In a registered follow-up we retrained it with shuffled data on every base, in
 one cohort of each kind (Appendix~\ref{S-app:garg} of Online Resource~1). It
 then lowers the NLL by $8$ to $36\%$ on three bases but by only $1.6$ and
 $2.6\%$ on Mistral-7B, short of the $5\%$ we had required. With it the
-collapse, the failure of published WUDI and the null result for averaging hold
-on every base. Adapter-only RegMean stays worse on every shared cohort, but on
-Yi-1.5-9B by only $1.34$ times in NLL, short of the predicted factor of $2$.
+collapse holds on every base. So do two results of Section~\ref{sec:merging}:
+published WUDI fails and averaging is unaffected.
 
 We score merged models in two units. The first is the worst-task excess NLL,
 in nats. For each task it is the NLL of the merged model minus that of the
@@ -50,7 +49,7 @@ reviewed and revised the code.
 The update $BA$ maps inputs through the row space of $A$, so the input
 subspace of each update lies inside $V_t$. Because $B = 0$ at initialisation,
 the gradient with respect to $A$ is proportional to $B$. It vanishes at the
-first step, so $A$ moves comparatively little. On cohorts whose initial $A$
+first step, so $A$ moves comparatively little. On cohorts whose initial $A$, written $A_0$,
 was saved, $A$ moves $13\%$ of its norm by the end of training. As
 Figure~\ref{fig:collapse}a shows, it moves by the same amount on a shared and
 an independent cohort ($0.1308$ and $0.1303$). These two cohorts end at median
@@ -131,7 +130,7 @@ Table~\ref{tab:regimes} shows that the separation is large and reproducible on
 every base. Its independent columns use the first of three independent
 cohorts. The other two agree to three decimals. Here $\kappa(\bar H)$ is the
 mean over the eight sampled layers. The median, which we report elsewhere, is
-lower (Llama-3.1-8B shared: $1.15\times10^{4}$). Amplification is the norm of
+lower. Amplification is the norm of
 the exact interpolator over that of the mean task update. For orthogonal
 subspaces it equals $T = 4$.
 
@@ -150,8 +149,9 @@ cohorts all $64$ lie between $0.88$ and $1.13$.
 
 \subsection{No change to training leaves the collapsed regime}\label{subsec:tr}
 
-On Llama-3.1-8B we added four further tasks (Dolly, XSum, CodeAlpaca and
-English-to-French translation) and trained at ranks $8$ and $64$.
+On Llama-3.1-8B we added four further tasks (Dolly instructions, XSum summaries,
+CodeAlpaca code and English-to-French translation, with sources in
+Appendix~\ref{S-app:details} of Online Resource~1) and trained at ranks $8$ and $64$.
 Figure~\ref{fig:collapse}d shows that initialisation sets the regime at every
 size. Its dotted lines mark the audit thresholds of
 Section~\ref{subsec:audit}. On shared cohorts $\kappa(\bar H)$ grows from
@@ -161,7 +161,8 @@ cohorts the amplification stays at the orthogonal value $T$.
 
 We also fixed seven changes to training in advance: the learning rate divided
 or multiplied by $3$, one or four epochs, the learning rate of $A$ times $4$,
-LoRA+~\citep{hayou2024loraplus} at ratio $16$ and $A_0$ scaled by $0.25$. All
+LoRA+~\citep{hayou2024loraplus} ($B$ trained at $16$ times the learning
+rate of $A$) and $A_0$ scaled by $0.25$. All
 seven stay collapsed, at median cosine $0.956$ to $0.999$. The two changes
 expected to move $A$ furthest are the learning rate times $3$ and that of $A$
 times $4$. Their independent counterparts stay at $0.047$ and $0.048$. On
@@ -191,9 +192,8 @@ adapter and trained each with its own seed. The cohort is collapsed (median cosi
 RegMean at $\lambda = 10^{-6}$ leaves a worst-task excess of $1.49$ nats on
 it, against $0.071$ on an independent cohort.
 
-Weight-decomposed LoRA (DoRA)~\citep{liu2024dora} keeps a LoRA-style $A$. A
-shared seed collapses it in the same way: median cosine $0.995$ against
-$0.047$ on Llama-3.1-8B (geometry only). Rank-stabilised
-LoRA~\citep{kalajdzievski2023rslora} changes only the scaling, so a shared
-seed collapses it by construction. A shared seed also collapses CLIP
-adapters (Section~\ref{subsec:beyond}).
+A shared seed collapses weight-decomposed LoRA (DoRA)~\citep{liu2024dora},
+which keeps a LoRA-style $A$, in the same way: median cosine $0.995$ against
+$0.047$ on Llama-3.1-8B (geometry only). It collapses rank-stabilised
+LoRA~\citep{kalajdzievski2023rslora}, which changes only the scaling, by
+construction.

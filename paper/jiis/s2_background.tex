@@ -34,8 +34,10 @@ uses the rows of each task update as stand-in inputs, so its least-squares
 matrix is built from the updates themselves. Fisher
 merging~\citep{matena2022fisher} weights each parameter by a diagonal Fisher
 estimate. What matters here about a solver is whether its matrix comes from
-data or from the adapters. We also study a data-free form of RegMean that
-replaces each activation Gram matrix by $A_t^\top A_t$. \emph{Factor-wise}
+data or from the adapters. We also study a data-free form of RegMean, which we call
+\emph{adapter-only RegMean}. It replaces each activation Gram matrix by
+$A_t^\top A_t$ and adds $\lambda$ times the identity to their mean
+$\frac1T\sum_t A_t^\top A_t$ before inverting. \emph{Factor-wise}
 merges combine the $A$ factors and the $B$ factors separately, as PEFT's
 \texttt{add\_\allowbreak weighted\_\allowbreak adapter} and
 LoraHub~\citep{huang2024lorahub} do. \citet{domerging2025} report that this
@@ -74,7 +76,9 @@ $V_t = \range(A_t^\top) \subset \R^d$. $P_t$ is the orthogonal projector onto
 it. We measure how much two subspaces overlap by the cosines of their
 principal angles. A cosine of $1$ marks a shared direction and a cosine near
 $0$ an unrelated one. We report the median over pairs of adapters and over a
-sample of layers. We model the curvature a solver sees in a layer by the
+sample of layers. A \emph{collapsed} cohort has cosines close to $1$ and a
+\emph{separated} one cosines close to $0$. These are the two \emph{regimes} of
+a cohort. Section~\ref{subsec:audit} fixes thresholds for them. We model the curvature a solver sees in a layer by the
 projectors, so the operator it must invert is
 \begin{equation}\label{eq:hbar}
   \bar H = \frac1T \sum_{t=1}^T P_t.

@@ -7,37 +7,35 @@
 \label{fig:decision}
 \end{figure}
 
-Figure~\ref{fig:decision} reduces the results to three cases. Its audit is
+\looseness=-1 Figure~\ref{fig:decision} reduces the results to three cases. Its audit is
 Algorithm~\ref{alg:audit}, with $0.9$ as the threshold for a collapsed
 cohort. Only merges on the path to the right are affected by a shared
 initialisation.
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
-\item Merges that average or sparsify the updates, with or without aligning
+\item \looseness=-1 Merges that average or sparsify the updates, with or without aligning
   them first, do not depend on the initialisation. Neither do solvers whose
   matrix is built from data or is diagonal. No action is needed. Averaging
   with equal weights is a strong default (Section~\ref{subsec:average}).
-\item Merges that solve a least-squares problem built from the adapters
+\item \looseness=-1 Merges that solve a least-squares problem built from the adapters
   alone (adapter-only RegMean, WUDI-Merging, our encoder) need the audit
   first. On a collapsed cohort we recommend an isotropic ridge for the
   closed-form solvers, starting at $\lambda = 0.01$ at PEFT's initialisation
   scale and swept on held-out
-  data. RegMean's shipped $\alpha$ is too weak. For WUDI we recommend a
+  data. For WUDI we recommend a
   smaller merge scale chosen on held-out data (Section~\ref{subsec:rescale}). On public cohorts they also fail for other reasons
   (Section~\ref{subsec:rule}), so their output needs checking in any case.
-\item Merges that combine the $A$ and $B$ factors separately, such as PEFT's
-  \texttt{add\_\allowbreak weighted\_\allowbreak adapter} and LoraHub, are not
+\item \looseness=-1 Factor-wise merges (Section~\ref{subsec:factorwise}) are not
   equivalent to averaging even on a shared cohort. At weight $1$, PEFT's
   \texttt{dare\_ties} broke on shared cohorts. A scale below $1$ chosen on
   held-out data repaired it. We recommend comparing them with averaging
   before use.
 \end{itemize}
-Figure~\ref{fig:decision} lists where collapsed cohorts come from. The
-designs that share $A$ on purpose include HydraLoRA and federated LoRA with a
-frozen $A$. A different seed per task avoids only the library defaults.
+Figure~\ref{fig:decision} lists where collapsed cohorts come from. A
+different seed per task avoids only the library defaults.
 
 \subsection{What we cannot explain}\label{subsec:unexplained}
 
-Three results have no tested explanation. Published WUDI fails less badly on
+\looseness=-1 Three results have no tested explanation. Published WUDI fails less badly on
 shared than on independent CLIP cohorts (Section~\ref{subsec:beyond}).
 Adapter-only RegMean does less damage on a
 collapsed cohort whose initial $A$ was scaled by $0.25$ than on an independent
@@ -50,39 +48,36 @@ that failed.
 
 \subsection{Limitations}\label{subsec:limitations}
 
-The controlled experiments use four base models of 7 to 9 billion parameters
-and four tasks. The original translation adapter is weak on two bases but
-matched across the two kinds of cohort. The retrained one learns on three of
-four (Section~\ref{subsec:setup}). Several adapters do not beat their base
-model on their own benchmark. The GSM8K adapter trails its base on three
-bases, although it lowers the NLL of the reference solutions by $59$ to
-$69\%$: it copies their terse style, while the base models reason at greater
-length (Appendix~\ref{S-app:weak} of Online Resource~1). The Magicoder adapter
-trails its base on HumanEval on Llama and Qwen. No merge we ran therefore
+\looseness=-1 The controlled experiments use four base models of 7 to 9 billion parameters
+and four tasks. The translation adapter is weak on two bases but matched
+across the two kinds of cohort. Retrained, it learns on three of four
+(Section~\ref{subsec:setup}). Several adapters do not beat their base
+model on their own benchmark (Appendix~\ref{S-app:weak} of Online
+Resource~1). The GSM8K adapter has learned its task but trails its base on
+three bases: it copies the terse style of its training solutions, while the
+base models reason at greater length. The Magicoder adapter
+trails its base on HumanEval on Llama and Qwen, for a reason we did not find. No merge we ran therefore
 clearly beats the base model on GSM8K. Our results
 concern which merges break, not which merges gain. The seed ablation uses two
 bases. The task-count and rank sweep, the test of the scalar law and the
 vision replication
-use one. DoRA was measured in
-geometry only. The three independent cohorts of a base share one subset of
-training examples (Section~\ref{subsec:setup}). Their spread therefore leaves
-out the variation that a new subset would add.
+use one. The three independent cohorts of a base share one subset of
+training examples (Section~\ref{subsec:setup}), so their spread omits what a
+new subset would add.
 
-Several results come from the first evaluation only, as
-Table~\ref{tab:exposure} marks. The ridge $\lambda^\star$ selected there was
+\looseness=-1 Several results come from the first evaluation only, as
+Table~\ref{tab:exposure} marks. The ridge selected there was
 chosen on the same evaluation sets it was scored on, so gains reported for a
-tuned ridge are optimistic. The second evaluation selects every scale on a
-separate half. In the first evaluation only the shared cohorts had
+tuned ridge are optimistic. In the first evaluation only the shared cohorts had
 seen about $13\%$ of the Alpaca and $11\%$ of the Magicoder evaluation prompts
 in training, which could inflate their excess by lowering the NLL of their
 own adapters. The second evaluation removes those prompts and the failures
 remain. Even with $1024$ new tokens, $94$
-of $532$ GSM8K runs, all merges, had more than $5\%$ of their answers cut;
-$54$ of them score above $0.10$, which fails a registered check. The base
+of $532$ GSM8K runs, all merges, had more than $5\%$ of their answers cut.
+Of these, $54$ score above $0.10$, which fails a registered check. The base
 models and adapters were cut on at most $1.4\%$ and averaging on at most $5\%$.
 
-The value of $\kappa(\bar H)$ depends on the projector model of curvature.
-The principal cosines, which the audit uses, do not. The library reading is of
-pinned versions, whose defaults can change. Finally, most collapsed public cohorts
+\looseness=-1 The value of $\kappa(\bar H)$ depends on the projector model of curvature.
+The principal cosines, which the audit uses, do not. Finally, most collapsed public cohorts
 are versions of one model, not tasks one would merge
 (Section~\ref{subsec:public}).

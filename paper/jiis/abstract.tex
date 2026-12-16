@@ -5,7 +5,7 @@ benchmark for some sets of four adapters and 0.03 for others, trained on the
 same tasks with the same hyperparameters. One rarely reported detail decides
 which: whether the adapters started from one random draw of the LoRA A factor
 or from independent draws. A single training seed gives a shared draw, as do
-the defaults of two popular fine-tuning libraries and PiSSA. With a shared
+the defaults of two fine-tuning libraries and PiSSA initialisation. With a shared
 draw the adapters' input subspaces nearly coincide (median principal cosine
 above 0.99 on four models, against 0.05). A first-order theory explains why
 the matrix some merges invert becomes badly conditioned. An audit that reads

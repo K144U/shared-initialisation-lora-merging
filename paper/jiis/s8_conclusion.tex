@@ -1,15 +1,15 @@
-Whether the adapters of a LoRA cohort share their initial $A$ is fixed before
+\looseness=-1 Whether the adapters of a LoRA cohort share their initial $A$ is fixed before
 training starts, by a seed or a library default. It is almost never reported,
 yet it changes the geometry of the cohort by orders of magnitude. Shared starts
 leave the task subspaces nearly identical. A first-order theory explains
 the resulting conditioning. The
 collapsed regime is common: it occurs in our own pipelines, in two popular
 fine-tuning stacks at their defaults, in PiSSA initialisation and in at least
-$18$ of $45$ public cohorts. Averaging, sparsifying and data-built merges are
+$18$ of $45$ public cohorts. Averaging, sparsifying and merges built from data are
 unaffected by it. The merges we tested that solve a least-squares problem built
 from the adapters alone fail at their usual scale, including WUDI-Merging
 run as its authors run it, in two evaluations. A smaller scale chosen on
 held-out data repairs WUDI-Merging on three of four bases. Before such a merge, a
 one-minute audit of the adapter files tells which case a cohort is in. The
-code and the audit script (\texttt{audit\_\allowbreak cohort.py}, for any
-PEFT adapters) are public at \url{\repourl}.
+audit script, \texttt{audit\_\allowbreak cohort.py}, works on any PEFT
+adapters and is public with our code.

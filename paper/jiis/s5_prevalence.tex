@@ -36,7 +36,7 @@ The audit uses the most similar pair of adapters, not the median over all
 pairs as its first version did. A registered experiment showed that the
 median misses a partial collapse. On each base we joined two adapters of a
 shared cohort to two of an independent one, so that one of the six pairs
-shares an initialisation. The pooled median ($0.047$ to $0.053$) calls such a
+shares an initialisation. The median over all pairs ($0.047$ to $0.053$) calls such a
 cohort separated. Yet adapter-only RegMean leaves a worst-task excess of
 $0.45$ to $10.5$ nats on it, against $0.026$ to $0.155$ on independent cohorts
 (Table~\ref{S-tab:appC-hetero} of Online Resource~1). As registered for this
@@ -59,9 +59,9 @@ pinned versions. Unsloth~\citep{unsloth2026} (2026.5.2) gives
 the seed with it before creating the LoRA layers.
 LLaMA-Factory~\citep{zheng2024llamafactory} sets the training seed, $42$ by
 default, before the model is loaded. At their defaults both stacks therefore
-give every run on one base, target set and rank the same initial $A$. TRL's \texttt{SFTTrainer} builds the PEFT model before it seeds, so
+give every run on one base, target set and rank the same initial $A$. The \texttt{SFTTrainer} of the TRL library builds the PEFT model before it seeds, so
 its behaviour depends on the calling script. We found no seeding before
-adapter creation in axolotl. Our measurements of both stacks agree with this
+adapter creation in the axolotl library. Our measurements of both stacks agree with this
 reading (Section~\ref{subsec:routes}).
 
 \subsection{At least 18 of 45 public cohorts are collapsed}\label{subsec:public}
@@ -85,16 +85,16 @@ download.}
 Figure~\ref{fig:prevalence} places each cohort by the median principal cosine
 between its task subspaces (the audit statistic at the time of sampling, with
 dotted lines at the thresholds) and by the relative distance between its $A$
-factors, which is $\sqrt 2$ for independent random draws. Two cohorts whose
+factors ($\|A_i - A_j\|_F / \|A_i\|_F$, median over pairs and layers), which is $\sqrt 2$ for independent random draws. Two cohorts whose
 members differ in rank appear only in the histogram on top. Open markers are
 our own cohorts. Crosses are the three cohorts released with KnOTS, the one
 merging paper among $22$ checked that releases LoRA cohorts.
 
-Under the pooled median, $17$ of the $45$ cohorts ($37.8\%$) are collapsed. We
+Under the median over all pairs, $17$ of the $45$ cohorts ($37.8\%$) are collapsed. We
 had predicted at least $20\%$. The distribution has two clear modes. It is not
 a continuum cut by a threshold. Of the other cohorts, $27$ are separated, with
 median cosine $0.076$. Only one falls between the thresholds, at $0.868$. An
-unplanned check agrees: the separated cohorts give a median distance ratio of
+unplanned check agrees: the separated cohorts give a median relative distance of
 $1.414$, the value for independent draws, while the collapsed ones range from
 $0.017$ to $0.760$. Two months later we re-read the cohorts under the maximum pairwise
 cosine of Algorithm~\ref{alg:audit}. Five cohorts had become unreadable and
@@ -106,11 +106,12 @@ A group of adapters by one publisher on one base is not necessarily a set of
 tasks anyone would merge. We read the names, cards, tags and configurations,
 in a reading that was not registered. Only six of the $18$ collapsed cohorts
 hold adapters for distinct tasks that one might merge. Among them are the
-$196$ FLAN-task adapters of LoraHub~\citep{huang2024lorahub}, released to be
+$196$ adapters of LoraHub~\citep{huang2024lorahub}, one per task of the FLAN
+collection,, released to be
 composed. The other twelve are versions, stages, checkpoints or data ablations
 of one model. Three carry Unsloth's tags and two cards state a shared parent
 or seed. The $40\%$ is therefore the prevalence among public cohorts as the
-frame defines them, not among cohorts built for merging. The Llama-3-8B
+sampling rule defines them, not among cohorts built for merging. The Llama-3-8B
 language cohort of KnOTS~\citep{stoica2025knots} is collapsed (median cosine
 $0.968$). Its vision cohorts are separated. A later merging paper~\citep{panariello2025core} uses
 that language cohort as its benchmark.

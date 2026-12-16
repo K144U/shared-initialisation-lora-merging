@@ -40,9 +40,11 @@ Figure~\ref{fig:concept} shows what follows on Llama-3.1-8B, with one seed for
 all four adapters (top row) or a seed per task (bottom row). With one seed the
 adapters start with identical $A$ (panel a, drawn with small random matrices).
 Because $B = 0$ at the start, training moves $A$ by only $13\%$ of its norm, so
-the adapters stay together (panel b, a two-dimensional sketch). The median cosine of the angles between their input subspaces,
-which is $1$ for a shared direction, is $0.995$, against $0.047$ with a seed
-per task. Panel (c) shows the $64$ eigenvalues of $\bar H$, the matrix that a
+the adapters stay together (panel b, a two-dimensional sketch). The median cosine of the angles between their input subspaces (the row
+spaces of their $A$ factors), which is $1$ for a shared direction, is $0.995$,
+against $0.047$ with a seed per task. We call a cohort whose input subspaces
+nearly coincide \emph{collapsed} and one whose subspaces are nearly unrelated
+\emph{separated}. Panel (c) shows the $64$ eigenvalues of $\bar H$, the matrix that a
 least-squares merge built from the adapters has to invert, in one layer. With
 one seed $48$ of them fall to between $8\times10^{-5}$ and $2\times10^{-2}$.
 Panel (d) gives the GSM8K accuracy of the merged model, as the mean over three
@@ -54,7 +56,7 @@ We make five contributions.
 \begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
 \item We measure the collapse on four base models with 7 to 9 billion
 parameters. A seed ablation on two of them shows that the seed in force at
-creation decides the regime by itself. The collapse also arises without a shared seed, from
+creation decides by itself whether a cohort collapses. The collapse also arises without a shared seed, from
 PiSSA initialisation~\citep{meng2024pissa} and from training every task on
 from one adapter (Section~\ref{sec:collapse}).
 \item We give a first-order theory of the resulting conditioning. A scalar law
@@ -62,11 +64,12 @@ suggested by it predicts the conditioning of eight cohorts trained after its
 constants were fixed (Section~\ref{sec:theory}).
 \item We show that the default settings of Unsloth and LLaMA-Factory give
 every run on one base the same $A$. An audit that reads only the $A$ factors
-finds at least $18$ of $45$ public LoRA cohorts collapsed, six of them sets of
+and labels a cohort collapsed or separated finds at least $18$ of $45$ public LoRA cohorts collapsed, six of them sets of
 distinct tasks (Section~\ref{sec:prevalence}).
 \item We show that the collapse breaks the least-squares merges we tested
 that are built from the adapters alone, among them WUDI-Merging run as its
-authors run it. A smaller merge scale chosen on held-out data repairs
+authors run it. A smaller merge scale (a factor applied to the merged update), chosen on
+held-out data, repairs
 WUDI-Merging on three of four bases (Sections~\ref{subsec:wudi}
 to~\ref{subsec:rescale}).
 \item We repeat the evaluation with a longer generation limit, scales chosen
@@ -77,12 +80,10 @@ $3$ GSM8K points of the best of $20$ rules on every base
 \end{enumerate}
 
 For a practitioner the result is simple. Averaging, sparsifying and
-data-built merges lose nothing to a shared initialisation. A solver built from
-the adapters alone should be used only after the audit. On a collapsed cohort
-we recommend an unaffected merge, else a ridge or smaller merge scale tuned on
-held-out data. A
-separated verdict does not make such a solver safe, so its output needs
-checking in any case.
+merges built from data lose nothing to a shared initialisation. A solver built
+from the adapters alone needs the audit first. On a collapsed cohort it needs
+a ridge (a small multiple of the identity added before inverting) or a smaller
+merge scale, tuned on held-out data (Section~\ref{subsec:practice}).
 
 Every confirmatory test in this paper was registered before the compute it
 governs, with its decision rule and the consequence of each outcome. The

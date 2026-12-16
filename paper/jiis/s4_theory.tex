@@ -2,7 +2,7 @@ Section~\ref{sec:collapse} measured a rise of four orders of magnitude in
 $\kappa(\bar H)$ and a ten-fold rise in the size of the interpolator. This
 section derives both from one assumption: the $A$ factor of each adapter is a
 small displacement of a common start. It then tests a scalar law derived from
-it on training regimes that the law was not calibrated on.
+it on changes to training that the law was not calibrated on.
 
 \subsection{A first-order expansion}\label{subsec:expansion}
 
@@ -65,7 +65,8 @@ shared cohort $16$ sit at $1$. The other $48$ follow the eigenvalues of
 $\Sigma_X$ that Proposition~\ref{prop:drift} predicts (line). On the
 independent cohort all $64$ sit near $1/T$. Panel (d) gives predicted over
 exact $\kappa(\bar H)$ in $21$ configurations, with a saved start or with the
-consensus subspace of the cohort as $W_0$. The ratio lies between $0.9990$ and
+consensus subspace of the cohort (the $r$ leading eigenvectors of $\bar H$) as
+$W_0$. The ratio lies between $0.9990$ and
 $1.0005$. This checks that the expansion is accurate at the measured tilts. It
 is not an independent prediction.
 
@@ -74,9 +75,7 @@ of a shared cohort by a factor $s$. Over five factors from $0.05$ to $1$, the
 exact log-log slopes are $-2.00$ for $\kappa$ and $-1.01$ for the
 amplification. Both lie inside the registered bands $[-2.2, -1.8]$ and
 $[-1.2, -0.8]$. The band for the amplification excludes the rival $s^{-2}$
-form, which panel (c) shows dashed. During training both quantities fall as
-the adapters drift: $\kappa$ from $2.7\times10^{4}$ to $1.1\times10^{4}$ and
-the amplification from $61$ to $44$.
+form, which panel (c) shows dashed.
 
 Item~3 suggests a scalar law, $\kappa(\bar H) \approx C_\kappa / t^2$ and
 amplification $\approx C_a / t$, where $t$ is the median spectral norm of the
@@ -91,8 +90,8 @@ one miss is the cohort whose $A_0$ was scaled by $0.25$. Its amplification is
 $7.5$ against a predicted $13.7$. On it adapter-only RegMean leaves an excess
 of only $0.022$ nats, while a cohort with the same $\kappa$ and an
 amplification of $15.9$ leaves $0.34$. Reaching the $\kappa$ of independent
-cohorts, $1.55$, would take a tilt $27$ times the largest that any regime
-produced. The claim is limited to one base model and to changes of training
+cohorts, $1.55$, would take a tilt $27$ times the largest that any change to
+training produced. The claim is limited to one base model and to changes of training
 that keep a shared start.
 
 Item~1 holds with explicit constants, which the appendix derives. Items~2
