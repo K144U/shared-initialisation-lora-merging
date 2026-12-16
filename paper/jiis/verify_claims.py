@@ -234,6 +234,22 @@ check("selected scales: shared 1/8 to 1/2, independent 1/2 or 1", "[0.125..0.5] 
       f"{sel_sh} / {sel_in}", min(sel_sh) == 0.125 and max(sel_sh) == 0.5 and sel_in == [0.5, 1.0])
 n = sum(sum(v["shared"]["selected"]) < sum(v["indep"]["selected"]) for v in RA.values())
 check("smaller mean scale on shared cohorts (supplement)", "14 of 16", f"{n} of {len(RA)}", (n, len(RA)) == (14, 16))
+# Figure S-rescale (Appendix H): where the mean excess over three cohorts is lowest and highest
+RR, SC = RS["rows"], ["0.0625", "0.125", "0.25", "0.5", "1.0"]
+RARM = {"shared": ["seed1", "seed2", "seed3"], "indep": ["indep1", "indep2", "indep3"]}
+RRULES = ["wudi_pub", "wudi_cf", "regmean_1e-6", "fw_dare_ties"]
+def curve_mean(b, r, arm):
+    return [mean([RR[f"{b}|{c}|{r}"]["worst_by_scale"][s] for c in RARM[arm]]) for s in SC]
+low, top = {}, {}
+for arm in RARM:
+    cs = [curve_mean(b, r, arm) for b in B for r in RRULES]
+    low[arm] = sorted({SC[m.index(min(m))] for m in cs})
+    top[arm] = sum(m[-1] == max(m) for m in cs)
+check("shared: lowest mean excess at 1/8 to 1/2 in all 16 pairs", "['0.125', '0.25', '0.5']", str(low["shared"]),
+      set(low["shared"]) <= {"0.125", "0.25", "0.5"})
+check("shared: c = 1 the worst of five scales", "11 of 16", f"{top['shared']} of 16", top["shared"] == 11)
+check("independent: lowest at 1/2 or 1; c = 1 worst in one pair", "{0.5, 1.0}; 1",
+      f"{low['indep']}; {top['indep']}", set(low["indep"]) <= {"0.5", "1.0"} and top["indep"] == 1)
 check("registered decisions", "R1-R3 fail, R4-R5 hold",
       " ".join(f"{k}:{'holds' if v['holds'] else 'fails'}" for k, v in RD.items()),
       [RD[k]["holds"] for k in ("R1", "R2", "R3", "R4", "R5")] == [False, False, False, True, True])

@@ -32,7 +32,7 @@ tokens. It drops every evaluation prompt that occurs in any training slice
 ($339$ Alpaca and $298$ Magicoder prompts). Each rule is first set to its
 equivalent of the mean (weight $1/T$ for task arithmetic). The averaging,
 sparsifying and factor-wise rules are then scaled by $c \in \{1, 2, 4\}$,
-where $c = T$ gives the sum; KnOTS, TVQ, the solvers and WUDI run at $c = 1$
+where $c = T$ gives the sum. KnOTS, TVQ, the solvers and WUDI run at $c = 1$
 (Section~\ref{subsec:rescale} scales them down).
 The scale is chosen on examples $500$ to $999$ of each evaluation set. Every
 number we report is computed on examples $0$ to $499$ and on the first $500$
@@ -67,7 +67,7 @@ Eq.~(20) with $\omega = 10^{-6}$. Each was run dense and truncated to rank $r$.
 \end{figure}
 
 Figure~\ref{fig:wudi} shows that the published procedure fails. Triangles mark
-shared cohorts and circles independent ones; large markers are means over three
+shared cohorts and circles independent ones. Large markers are means over three
 cohorts and diamonds show averaging at weight $1/T$. The worst-task excess of published WUDI is
 $16.9$, $45.3$, $5.8$ and $3.9$ times larger on shared cohorts than on
 independent ones, on Llama, Mistral, Qwen and Yi. On GSM8K the shared cohorts
@@ -185,13 +185,13 @@ Fisher at $1.08$ times on Llama).
 
 Whitening is not affected, against our prediction. TSV-M shows an NLL effect
 on Mistral only ($1.19$ times), one in the opposite direction on Yi and no
-accuracy difference. Whitening orthogonalises the stacked singular vectors; it
+accuracy difference. Whitening orthogonalises the stacked singular vectors. It
 does not solve a least-squares problem in them. The rule of
 Section~\ref{subsec:rule} is therefore stated for least-squares merges alone.
 
 Solvers built from the adapter factors fail. The data-free form of RegMean
-replaces each activation Gram by $A_t^\top A_t$. We constructed this variant;
-it is the natural one when only adapter files are available. The ridge
+replaces each activation Gram by $A_t^\top A_t$. We constructed this variant.
+It is the natural one when only adapter files are available. The ridge
 $\lambda$ is added to the mean Gram $\frac1T\sum_t A_t^\top A_t$, whose diagonal
 averages about $1.4\times10^{-3}$ at PEFT's initialisation scale. With a minimal
 ridge ($\lambda = 10^{-6}$) its worst-task excess is $4.9$, $68$, $9.2$ and
@@ -240,7 +240,7 @@ kinds of cohort falls below our threshold of $0.05$ nats on two bases. PEFT
 \texttt{linear} then trails averaging by at most one GSM8K point on
 independent cohorts. Three of the five PEFT rules (\texttt{linear},
 \texttt{dare\_linear} and \texttt{magnitude\_prune}) are worse on
-independent cohorts on all four bases; \texttt{ties} and \texttt{dare\_ties}
+independent cohorts on all four bases. \texttt{ties} and \texttt{dare\_ties}
 are not.
 
 One result we did not predict: PEFT's \texttt{dare\_ties} at weight $1$ fails
@@ -257,8 +257,8 @@ independent Mistral cohorts (Section~\ref{subsec:rescale}).
 
 Published WUDI and \texttt{dare\_ties} give merged updates many times the
 mean update. A registered follow-up therefore multiplied four failing merges by $c$ from $1/16$ to $1$,
-chosen on held-out examples (Appendix~\ref{S-app:rescale} of Online
-Resource~1). We predicted that this would repair \texttt{dare\_ties} only. It
+chosen on held-out examples (Appendix~\ref{S-app:rescale} and
+Figure~\ref{S-fig:rescale} of Online Resource~1). We predicted that this would repair \texttt{dare\_ties} only. It
 also repairs published WUDI on Mistral, Qwen and Yi (NLL ratio $0.72$ to
 $1.02$) and the closed form on all four bases. No GSM8K gap of
 published WUDI then reaches $10$ points. Adapter-only RegMean stays broken on
@@ -273,14 +273,14 @@ averaging at weight $1/T$ is within $3$ GSM8K and $4.5$ HumanEval points of the
 best of all $20$ rules, on every base and for both kinds of cohort. The best rule is picked on the reporting half,
 which flatters it (Tables~\ref{S-tab:second-gsm8k}
 and~\ref{S-tab:second-humaneval} of Online Resource~1). Averaging is also untouched by the collapse. Two
-cautions qualify this. First, averaging protects against failure; it does not
+cautions qualify this. First, averaging protects against failure. It does not
 add accuracy. On GSM8K no merge clearly beats the base model, because the
 GSM8K adapter itself does not beat it on three of four bases
 (Section~\ref{sec:discussion}). Second, choosing the scale by held-out loss
 can hurt accuracy. On Llama the selection chose $c = 4$ for averaging, which
 costs $20$ GSM8K points. At that scale published WUDI beats averaging on
 independent Llama cohorts by $10$ points ($0.697$ against $0.596$), which
-breaks a registered prediction; at weight $1/T$ it does not ($0.791$).
+breaks a registered prediction. At weight $1/T$ it does not ($0.791$).
 The comparison with the best rule is an analysis we added after the
 registered one. Solvers built from data, such as RegMean with activation
 Grams, remain the better choice when such data exist.
@@ -299,7 +299,7 @@ Published WUDI fails on both kinds of cohort ($0.454$ shared and $0.358$
 independent, against $0.74$ for averaging), less badly on shared cohorts. One
 untested reading is scale: WUDI starts from the plain sum, $8$ times the mean
 update, while averaging on CLIP used $0.3$ per task. In translation a tuned ridge beats no ridge by $2.9$ to $55.1$ chrF
-points for our encoder on the shared cohort; IFEval shows nothing, because the
+points for our encoder on the shared cohort. IFEval shows nothing, because the
 instruction adapter barely beats the base model
 (Appendix~\ref{S-app:alltasks} of Online Resource~1).
 
