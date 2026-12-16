@@ -1,21 +1,29 @@
+# Pinned to the environment every experiment in the paper ran in
+# (Python 3.11.15; the cluster's conda env, read 2026-12-16). The paper's
+# Appendix states Unsloth 2026.5.2, transformers 5.5.0, PEFT 0.19.1 and
+# PyTorch 2.10; every adapter_config.json records peft_version 0.19.1.
+# PyTorch was built for CUDA 12; install the wheel that matches your driver.
+
 # Core training + merge stack
-torch>=2.6,<3.0
-unsloth>=2026.5
-transformers>=5.5
-peft>=0.20
-datasets>=4.0
-accelerate>=1.5
-bitsandbytes>=0.45
-sentencepiece>=0.2
+torch==2.10.0
+unsloth==2026.5.2
+unsloth_zoo==2026.5.1
+transformers==5.5.0
+tokenizers==0.22.2
+peft==0.19.1
+trl==0.24.0
+datasets==4.3.0
+accelerate==1.13.0
+bitsandbytes==0.49.2
+sentencepiece==0.2.1
+safetensors==0.8.0rc0
 
 # Evaluation + analysis
-numpy>=1.26,<3.0
-pyyaml>=6.0
-scipy>=1.13
-matplotlib>=3.9
-
-# Code-quality + reproducibility helpers
-tqdm>=4.66
+numpy==1.26.4
+pyyaml==6.0.3
+scipy==1.14.1
+matplotlib==3.9.2
+tqdm==4.67.3
 
 # Subprocess-sandboxed HumanEval eval
 # (no extra deps; uses python subprocess + signal)
