@@ -47,9 +47,9 @@ themselves are those of our working repository at the time. They do not
 resolve publicly. We leave them unedited, since an unedited document is the
 point.
 
-\begin{table}[h]
+\begin{table}[p]
 \centering
-\small
+\footnotesize
 \caption{Commit trail of the registrations, in the public repository.}
 \label{tab:commits}
 \begin{tabular}{p{4.7cm}lp{1.9cm}p{2.2cm}l}
@@ -89,7 +89,9 @@ solve precision (float64) & Appendix~\ref{app:precision} & \texttt{9830e06} & \t
 \addlinespace
 second evaluation & Appendix~\ref{app:second} & \texttt{9442fb5} & \texttt{3cf60b3} & \texttt{53e572f} \\
 \quad deviations before any unit & Appendix~\ref{app:second} & \texttt{3c04efb}, \texttt{b4a9734}, \texttt{ba7d3d9} & \texttt{ba7d3d9} & \texttt{53e572f} \\
-translation adapter retrained; Qwen2.5-7B ablation & Appendix~\ref{app:garg} & \textcolor{red}{TODO} & \textcolor{red}{TODO} & \textcolor{red}{TODO} \\
+translation adapter retrained; Qwen2.5-7B ablation & Appendix~\ref{app:garg} & \texttt{803a426} & \texttt{5689f1b} & \texttt{ba06842} \\
+scaling down the failing merges & \textcolor{red}{TODO} & \texttt{6b5a0d5} & \texttt{187b424} & \textcolor{red}{TODO} \\
+\quad deviation (fresh merge per scale) & \textcolor{red}{TODO} & \texttt{0cee852} & \texttt{d4a64bf} & \textcolor{red}{TODO} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -155,9 +157,9 @@ Table~\ref{tab:failed} lists every registered prediction that did not hold,
 with its outcome and where it is reported. The first four changed what the
 paper claims.
 
-\begin{table}[htbp]
+\begin{table}[p]
 \centering
-\small
+\footnotesize
 \caption{Registered predictions that did not hold.}
 \label{tab:failed}
 \setlength{\tabcolsep}{3.5pt}
