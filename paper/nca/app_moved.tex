@@ -1,0 +1,211 @@
+% Moved from the Neurocomputing main text (paper/nc/s6_merging.tex) to the JIIS
+% supplement on 2026-12-07, to fit the 25-page limit, and rewritten in plain
+% style the same day. Numbers are from the first evaluation (256 new tokens).
+
+The first three subsections keep analyses of the first evaluation that the main
+text summarises in a sentence each. Their accuracies use the limit of the first
+evaluation, $256$ new tokens. The other subsections hold detail moved from the
+main text of the submitted version.
+
+\subsection{Where each merge puts its energy}\label{app:energy}
+
+For the other methods the mechanism can be checked without any forward pass,
+because every merge is arithmetic on the adapter factors.
+Figure~\ref{fig:mechanism} shows this check. Each point is one method on one
+base. Filled markers are the shared cohort and open markers the independent
+one. The horizontal axis gives the norm of the merged update relative to the
+mean task update. The vertical axis gives the share of its squared norm in the
+bottom quarter of the spectrum of $\bar H$, the ill-conditioned directions.
+``The same solvers with a ridge'' are adapter-only RegMean at
+$\lambda = 0.13$ and our encoder at $\lambda = 0.05$.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{nc/figures/fig4_mechanism.pdf}
+\caption{Where each merged solution puts its energy, on the four bases}
+\label{fig:mechanism}
+\end{figure}
+
+On shared cohorts, every averaging and sparsifying merge is at most $2.2$
+times the norm of the mean task update. It puts almost none of its energy
+(less than $0.001$) in the bottom quarter of the spectrum. The two
+unregularised solvers built from the adapter factors are $35$ to $57$ times
+the mean update. They put $73$ to $80\%$ of their energy there. Among these
+methods they are the only ones that enter the ill-conditioned directions. A
+ridge brings them back down beside the heuristics. On independent cohorts
+every method puts $0.20$ to $0.32$ of its energy in the bottom quarter. This
+is close to what a direction unrelated to the spectrum gives. WUDI is the
+exception to this picture (Section~\ref{subsec:wudi}). It is amplified on
+shared cohorts without concentrating in those directions.
+
+\subsection{Accuracy of every method in the first evaluation}\label{app:firstacc}
+
+Figure~\ref{fig:exposure} shows the downstream accuracy of every method of the
+first evaluation, on shared against independent cohorts. Table~\ref{tab:exposure}
+of the main text summarises it. The second evaluation
+(Appendix~\ref{app:second}) scores again the methods it covers. Each point is
+one method on one base model: the mean over three cohorts of each kind, with
+bars of one standard deviation across cohorts. Points on the diagonal are
+unaffected by the initialisation. Every published method shown lies on or near
+it. Adapter-only RegMean at its shipped setting ($\alpha = 0.9$) lies far
+below it. Arrows go from that setting to the same solver with a ridge of
+$\lambda = 0.01$ on the same base. The ridge recovers most of the GSM8K loss
+on three bases but not on Mistral. WUDI is shown in Figure~\ref{fig:wudi} of
+the main text.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{nc/figures/fig5_accuracy.pdf}
+\caption{Downstream accuracy on shared against independent cohorts}
+\label{fig:exposure}
+\end{figure}
+
+\subsection{Why RegMean's shipped regulariser does not fix it}\label{app:default}
+
+RegMean scales the off-diagonal entries of each Gram by $\alpha$, by default
+$0.9$. Up to an overall factor of $\alpha$ that cancels in the solve, this is
+equivalent to adding $\frac{1-\alpha}{\alpha}\operatorname{diag}(G)$. That is
+a shrinkage whose size is set by the scale of the data, not by the
+conditioning. It was designed for activation Grams; here we apply it outside
+that use. On the adapter Grams it has the average size of an isotropic ridge
+of $1.5\times10^{-4}$ to $1.7\times10^{-4}$. Here, as in the merges, the Gram is
+the mean $\frac1T\sum_t A_t^\top A_t$, to which the merges add $\lambda$. This size is the same on both
+kinds of cohort within $0.5\%$, as the bottom row of Figure~\ref{fig:ridge}
+shows. On independent cohorts that amount leaves a condition number of
+$1.2\times10^{3}$ to $1.4\times10^{3}$. On shared cohorts it leaves
+$6.6\times10^{3}$ to $9.1\times10^{3}$. A ridge of $\lambda = 0.01$ brings the
+same layers to about $38$. The shipped setting applies the same amount whatever
+the regime. That amount is ample on a separated cohort. On a collapsed one it is
+$60$ to $70$ times smaller than $\lambda = 0.01$.
+
+The size of $\lambda$ is tied to the scale of the $A$ factors. At PEFT's
+initialisation each entry of $A$ has variance $1/(3d)$, so the diagonal of the
+mean Gram averages $r/(3d)$. We measure $1.3\times10^{-3}$ to
+$1.5\times10^{-3}$; $\lambda = 0.01$ is about seven times that. For
+adapters initialised at another scale, such as PiSSA, the ridge should be
+scaled with the diagonal. Nothing in the method signals
+the difference. A user can lower $\alpha$; the default does not.
+
+Figure~\ref{fig:ridge} shows adapter-only RegMean against an added isotropic
+ridge $\lambda$, per base model, on one shared and one independent cohort. The
+top row gives the worst-task NLL excess. Circles mark the selected
+$\lambda^\star$. The point at $\lambda = 10^{-6}$ is not joined to the rest,
+because no grid point lies between. The bottom row gives the condition number
+of the mean adapter Gram plus the same $\lambda$. Stars mark RegMean's shipped $\alpha = 0.9$. They are
+placed at the isotropic ridge of the same average size, $(1-\alpha)/\alpha$
+times the mean diagonal of the Gram (dotted). That size is the same for both
+kinds of cohort. On the shared cohort it leaves a higher condition number than
+an isotropic ridge of that size would.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{nc/figures/fig6_ridge.pdf}
+\caption{Adapter-only RegMean against an added isotropic ridge}
+\label{fig:ridge}
+\end{figure}
+
+\subsection{Merges run in the first evaluation only}\label{app:firstonly}
+
+Five merges were run in the first evaluation ($256$ new tokens, whole
+evaluation sets) and not in the second. Table~\ref{tab:firstonly} gives them in
+the format of Table~\ref{tab:exposure}. Solvers built from data are
+unaffected. With the activation Grams it was designed for, RegMean shows no
+effect beyond the noise threshold. It was also the most accurate merge of the
+first evaluation on three of four bases. MaTS and diagonal Fisher merging show
+one small effect each (MaTS on Mistral GSM8K, Fisher at $1.08$ times on
+Llama). Whitening is not affected, against our prediction. TSV-M shows an NLL
+effect on Mistral only ($1.19$ times), one in the opposite direction on Yi and
+no accuracy difference. Whitening orthogonalises the stacked singular vectors.
+It does not solve a least-squares problem in them. The rule of
+Section~\ref{subsec:rule} is therefore stated for least-squares merges alone.
+Our encoder computes the exact interpolator $\tauH = \bar D\,\bar H^{+}$
+directly. It fails like adapter-only RegMean and scores $0.000$ on both
+benchmarks on Mistral. A float64 recomputation rules out rounding error
+(Appendix~\ref{app:precision}). In the first evaluation the averaging and
+sparsifying merges passed a registered equivalence test, within $3$ points on
+GSM8K and $5$ on HumanEval (Appendix~\ref{app:merging}). Adapter-only
+RegMean's ridge sweep on Mistral selected a larger ridge than $0.01$.
+
+\begin{table}[tbp]
+\centering
+\small
+\caption{The merges run in the first evaluation only}
+\label{tab:firstonly}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm}
+                >{\raggedright\arraybackslash}p{2.2cm}
+                >{\raggedright\arraybackslash}p{1.5cm}
+                >{\raggedright\arraybackslash}p{1.9cm}
+                >{\raggedright\arraybackslash}X}
+\toprule
+method & matrix from & predicted & NLL ratio & GSM8K, shared / indep. \\
+\midrule
+RegMean, activation Grams & data & immune & $0.99$ to $1.14$
+  & equal on all 8 base--benchmark pairs \\
+MaTS & data (Fisher) & immune & $0.93$ to $0.99$ & equal in 7 of 8 \\
+diagonal Fisher & updates, diagonal & immune & $0.96$ to $1.08$
+  & not run \\
+TSV-M (whitening) & updates & exposed & $0.81$ to $1.19$
+  & no difference \\
+our encoder & adapter factors & exposed & $2.5$ to $66$
+  & Mistral $0.000$ on both benchmarks \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Factor-wise merges in detail}\label{app:fwdetail}
+
+We registered that factor-wise merges would be safe on shared cohorts and
+harmed on independent ones (Section~\ref{subsec:factorwise}). The prediction
+failed. At $c = 1$, PEFT \texttt{linear} is much worse on independent cohorts,
+with a worst-task excess of $0.35$ to $0.57$ nats against $0.16$ to $0.25$.
+Even on shared cohorts it is $0.02$ to $0.11$ nats worse than the mean merge,
+where we had predicted agreement within $0.02$. An analysis added afterwards
+shows that training moves the $A_t$ of a shared cohort apart by $11$ to $12\%$
+of their norm (Appendix~\ref{app:fwgeom}). With the scale selected on held-out
+data, the gap between the two kinds of cohort falls below our threshold of
+$0.05$ nats on two bases. PEFT \texttt{linear} then trails averaging by at most
+one GSM8K point on independent cohorts. Three of the five PEFT rules
+(\texttt{linear}, \texttt{dare\_linear} and \texttt{magnitude\_prune}) are
+worse on independent cohorts on all four bases. \texttt{ties} and
+\texttt{dare\_ties} are not.
+
+\subsection{The vision experiment in numbers}\label{app:visionbrief}
+
+The vision experiment repeats the central comparisons of the first evaluation
+on CLIP ViT-B/32 with eight image classification tasks, with three shared and
+three independent cohorts of rank-$16$ adapters merged without truncation
+(Table~\ref{tab:appC-vision}). Adapter-only RegMean fails as on language
+models ($0.043$ against $0.369$ mean top-1 accuracy). A ridge of
+$\lambda = 0.1$ repairs it ($0.735$ against $0.747$). Averaging and TIES agree
+within two points. WUDI's closed form fails ($0.045$ against $0.369$).
+Published WUDI fails on both kinds of cohort ($0.454$ shared and $0.358$
+independent, against $0.74$ for averaging), less badly on shared cohorts. One
+untested reading is scale: WUDI starts from the plain sum, $8$ times the mean
+update, while averaging on CLIP used $0.3$ per task. The language models'
+other two tasks, translation and instruction following, are scored in
+Appendix~\ref{app:alltasks}.
+
+\subsection{Results without a tested explanation}\label{app:unexplained}
+
+Three results have no tested explanation. Published WUDI fails less badly on
+shared than on independent CLIP cohorts (Appendix~\ref{app:visionbrief}).
+Adapter-only RegMean does less damage on a collapsed cohort whose initial $A$
+was scaled by $0.25$ than on an independent one, at the same $\kappa(\bar H)$
+as a cohort where it does much (Section~\ref{sec:theory}). This points to the
+amplification as what a solver responds to, but it rests on two cohorts. The
+solver failures on public cohorts are unexplained too. Table~\ref{tab:failed}
+lists every registered prediction that failed.
+
+\subsection{The translation adapter}\label{app:translation}
+
+A data-loading defect trained the translation adapter on an unshuffled prefix
+of its corpus. It lowers the translation NLL of the base model on Qwen2.5-7B
+and Yi-1.5-9B (by $28$ and $14\%$) but raises it on the other two bases (by $7$
+to $8\%$). Both kinds of cohort contain it, so every comparison between them
+is matched. In a registered follow-up we retrained it with shuffled data on
+every base, in one cohort of each kind (Appendix~\ref{app:followup}). It then
+lowers the NLL by $8$ to $36\%$ on three bases but by only $1.6$ and $2.6\%$ on
+Mistral-7B, short of the $5\%$ we had required. With it the collapse holds on
+every base. So do two results of Section~\ref{sec:merging}: published WUDI
+fails and averaging is unaffected.

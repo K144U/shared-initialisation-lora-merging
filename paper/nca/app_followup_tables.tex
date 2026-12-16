@@ -1,0 +1,37 @@
+% Generated from the results of the registered follow-up of 2026-12-11; do not edit by hand.
+\begin{table}[htbp]
+\centering
+\small
+\caption{The retrained translation adapter, one cohort of each kind per base}
+\label{tab:followup-f}
+\setlength{\tabcolsep}{2.3pt}
+\begin{tabular}{lccccccc}
+\toprule
+ & translation NLL & median & \multicolumn{2}{c}{published WUDI} & \multicolumn{2}{c}{adapter RegMean} & averaging \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+base & drop (\%) & cosine & GSM8K & excess & excess & ratio & max $|\Delta|$ \\
+\midrule
+Llama-3.1-8B & 8.0 / 8.5 & 0.994 / 0.047 & 0.024 / 0.696 & 1.311 / 0.055 & 0.293 / 0.054 & 5.40 & 0.015 \\
+Mistral-7B & 1.6 / 2.6 & 0.994 / 0.047 & 0.000 / 0.248 & 11.342 / 0.153 & 10.974 / 0.151 & 72.56 & 0.003 \\
+Qwen2.5-7B & 36.3 / 35.7 & 0.996 / 0.051 & 0.658 / 0.762 & 0.162 / 0.032 & 0.188 / 0.030 & 6.36 & 0.004 \\
+Yi-1.5-9B & 18.6 / 13.9 & 0.997 / 0.047 & 0.102 / 0.720 & 0.330 / 0.145 & 0.183 / 0.137 & 1.34 & 0.012 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Two training changes on Qwen2.5-7B, with their independent counterparts}
+\label{tab:followup-q}
+\begin{tabular}{llcccc}
+\toprule
+change & init seeds & median cosine & $\kappa(\bar H)$ & amplification & RegMean excess \\
+\midrule
+learning rate $\times 3$ & shared & 0.977 & $2.27\times10^{3}$ & 17.0 & 0.096 \\
+ & own & 0.052 & 1.73 & 4.0 & 0.044 \\
+learning rate of $A$ $\times 4$ & shared & 0.996 & $1.98\times10^{4}$ & 41.3 & 0.167 \\
+ & own & 0.051 & 1.65 & 4.0 & 0.026 \\
+\bottomrule
+\end{tabular}
+\end{table}

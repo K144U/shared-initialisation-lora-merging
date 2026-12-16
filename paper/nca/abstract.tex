@@ -1,0 +1,23 @@
+% NCA: 150 to 250 words, no undefined abbreviations, no references.
+% The professor's draft of 2026-12-16, with three accuracy fixes: "rarely
+% reported", "the least-squares merges we tested" and "at least 18 of 45".
+Merging several low-rank adapters (LoRA) of one base model is cheap and
+popular, but it can fail without warning. We identify a cause that is fixed
+before training starts and is rarely reported: whether the adapters were
+created from one random draw of the LoRA A factor. A single global seed, the
+default settings of Unsloth and LLaMA-Factory, PiSSA initialisation and
+continued training from one adapter all produce such a shared draw. On four
+models with 7 to 9 billion parameters, a shared draw leaves the adapters' input
+subspaces almost identical (median principal cosine above 0.99, against 0.05
+for independent draws). A first-order analysis shows why this leaves the matrix
+that least-squares merges invert worse conditioned by four orders of magnitude.
+On 24 controlled cohorts, averaging and sparsifying merges are unaffected,
+as are merges built from data. The least-squares merges we tested that
+are built from the adapters alone fail at their default scale. WUDI-Merging
+scores 0.03 on the GSM8K mathematics benchmark with shared draws on
+Llama-3.1-8B, against 0.69 with independent ones. We give a data-free audit
+that reads only the adapter files in about one CPU minute. It finds the
+collapse in at least 18 of 45 public LoRA cohorts, LoraHub's adapters among
+them. On collapsed cohorts, a smaller merge scale chosen on held-out data
+repairs WUDI-Merging on three of the four models. The code and the audit
+script are provided with the paper.

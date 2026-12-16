@@ -1,0 +1,105 @@
+Take four LoRA adapters on Llama-3.1-8B, one for each of four tasks, all
+trained with the same hyperparameters. Merge them into one model with a
+published method, WUDI-Merging~\citep{cheng2025wudi}, run as its authors run
+it. Depending only on how the random seeds were set when the adapters were
+created, the merged model scores $0.688$ or $0.029$ on the GSM8K mathematics
+benchmark. Each value is the mean over three such sets of adapters. The method
+reports no error in either case. Merging methods are compared mostly by
+benchmark averages, which hide a split like this. A user cannot know in
+advance whether a merge will work.
+
+We met this problem in our own experiments. All our adapters had been created
+from one global seed. A merge method we were testing looked far better than it
+really was.
+
+Low-rank adaptation (LoRA)~\citep{hu2022lora} makes it cheap to train many
+specialised versions of one base model. Merging several of them gives one set
+of weights that serves all their tasks, without retraining and often without
+the training data~\citep{ilharco2023task,jin2023regmean}. Merging methods
+average or sparsify the task updates, act on their subspaces, solve a
+least-squares problem or merge the two LoRA factors separately
+(Section~\ref{subsec:methods}). This paper asks which property of a set of
+adapters decides whether a merge works and how a user can check it before
+merging.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{nc/figures/fig0_concept_jiis.pdf}
+\caption{What a shared initialisation does to four LoRA adapters on
+Llama-3.1-8B}
+\label{fig:concept}
+\end{figure}
+
+The answer is one property that is fixed before training starts and is rarely
+reported. LoRA writes each update as a product $BA$, with $B = 0$ and a
+random $A$ at the start. We call the $T$ adapters to be merged a
+\emph{cohort}. The seed in force when the adapters are created decides whether
+they share \emph{one} $A$ or draw $T$ independent ones. A single global seed,
+the natural choice for reproducible runs, gives one shared $A$.
+Figure~\ref{fig:concept} shows what follows on Llama-3.1-8B, with one seed for
+all four adapters (top row) or a seed per task (bottom row). With one seed the
+adapters start with identical $A$ (panel a, drawn with small random matrices).
+Because $B = 0$ at the start, training moves $A$ by only $13\%$ of its norm, so
+the adapters stay together (panel b, a two-dimensional sketch). The median cosine of the angles between their input subspaces (the row
+spaces of their $A$ factors), which is $1$ for a shared direction, is $0.995$,
+against $0.047$ with a seed per task. We call a cohort whose input subspaces
+nearly coincide \emph{collapsed} and one whose subspaces are nearly unrelated
+\emph{separated}. Panel (c) shows the $64$ eigenvalues of $\bar H$, the matrix that a
+least-squares merge built from the adapters has to invert, in one layer. With
+one seed $48$ of them fall to between $8\times10^{-5}$ and $2\times10^{-2}$.
+Panel (d) gives the GSM8K accuracy of the merged model, as the mean over three
+cohorts of each kind. Averaging works in both cases. WUDI-Merging fails with
+a shared seed.
+
+The problem is not confined to our adapters. The Llama-3-8B language cohort
+released with KnOTS~\citep{stoica2025knots} is collapsed (median cosine
+$0.968$). A later merging paper~\citep{panariello2025core} uses that cohort
+as its benchmark. The \texttt{dare\_ties} merge of the PEFT library run at
+weight $1$ fails on cohorts with one shared $A$ on three of our four bases
+(Section~\ref{subsec:factorwise}).
+
+This paper offers four things.
+
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item It names the hidden variable: whether the adapters started from one
+draw of $A$. A single global seed, the defaults of Unsloth and LLaMA-Factory,
+PiSSA initialisation~\citep{meng2024pissa} and training every task on from
+one adapter all give one shared draw. On four base models with 7 to 9 billion
+parameters a shared draw collapses the input subspaces. A seed ablation on two
+of them shows that the seed in force at creation decides by itself whether a
+cohort collapses (Sections~\ref{sec:collapse} and~\ref{subsec:libraries}).
+\item It gives a first-order theory of why a collapsed cohort makes $\bar H$
+badly conditioned. A scalar law suggested by the theory
+(Proposition~\ref{prop:drift}) predicts the conditioning of eight cohorts
+trained after its constants were fixed (Section~\ref{sec:theory}).
+\item It provides a tool, the \auditname{} (Algorithm~\ref{alg:audit}). It
+reads only the $A$ factors in the adapter files and labels a cohort collapsed
+or separated in about one CPU minute. It finds at least $18$ of $45$ public
+LoRA cohorts collapsed, six of them sets of distinct tasks, LoraHub's among
+them (Section~\ref{sec:prevalence}).
+\item It draws a map for practitioners, shown in Figure~\ref{fig:decision}. On $24$ cohorts
+averaging and sparsifying merges are unaffected, as are merges built from
+data. The least-squares merges we tested that are built from the
+adapters alone fail at their usual scale, WUDI-Merging among them. A smaller
+merge scale (a factor applied to the merged update), chosen on held-out data,
+repairs WUDI-Merging on three of four bases (Section~\ref{sec:merging}).
+\end{enumerate}
+
+For a practitioner the result is simple. Averaging, sparsifying and
+merges built from data lose nothing to a shared initialisation. A solver built
+from the adapters alone needs the audit first. On a collapsed cohort it needs
+a ridge (a small multiple of the identity added before inverting) or a smaller
+merge scale, tuned on held-out data (Section~\ref{subsec:practice}).
+
+Every confirmatory test in this paper was registered before the compute it
+governs, with its decision rule written in advance. Online Resource~1 holds
+the registrations, the commit trail that orders them and every prediction that
+failed (Table~\ref{S-tab:failed}). Analyses added after a result are marked as
+such where they appear.
+
+Section~\ref{sec:background} sets out the background and notation. Section~\ref{sec:collapse} measures the
+collapse and Section~\ref{sec:theory} gives its theory.
+The audit and how often the collapse occurs are the subject of
+Section~\ref{sec:prevalence}. Section~\ref{sec:merging} tests the merges.
+Section~\ref{sec:discussion} gives practical advice and the limitations.
+Section~\ref{sec:conclusion} concludes.

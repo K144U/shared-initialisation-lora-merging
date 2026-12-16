@@ -1,0 +1,76 @@
+% Neural Computing and Applications (Springer) build root, 2026-12-16.
+% NCA recommends Springer Nature's LaTeX template (sn-jnl, version 3.1 of
+% December 2024, from springernature.com), references numbered in square
+% brackets (sn-basic.bst), an abstract of 150 to 250 words and 4 to 6 keywords.
+% NCA reviews DOUBLE-BLIND: this manuscript carries no names, affiliations,
+% acknowledgements or funding; those are on the separate title page
+% (nca_titlepage.tex). The appendices are Online Resource 1 (nca_supplement.tex).
+%
+% Build from paper/: bash nca/build.sh
+\documentclass[pdflatex,sn-basic,Numbered]{sn-jnl}
+\input{nca/preamble_nca}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{tabularx}
+\usepackage{xr-hyper}
+% Labels of the supplementary material resolve from its .aux.
+\externaldocument[S-]{nca_supplement}
+\hypersetup{hidelinks}
+\setcitestyle{square}
+\theoremstyle{thmstyleone}
+\newtheorem{proposition}{Proposition}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+\begin{document}
+
+\title[Shared initialisation breaks adapter-only LoRA solvers]{Shared
+Initialisation Silently Breaks Adapter-Only LoRA Solvers, and a One-Minute
+Audit That Detects It}
+
+% Double-blind review: the authors are on the separate title page.
+\author{\fnm{Anonymous} \sur{Authors}}
+\affil{\orgname{Withheld for double-blind review}}
+
+\abstract{\input{nca/abstract}}
+
+\keywords{LoRA, model merging, parameter-efficient fine-tuning,
+initialisation, conditioning, adapter audit}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+\input{nca/s1_intro}
+
+\section{Background}\label{sec:background}
+\input{nca/s2_background}
+
+\section{Shared initialisation collapses the task subspaces}\label{sec:collapse}
+\input{nca/s3_collapse}
+
+\section{A first-order theory of the collapse}\label{sec:theory}
+\input{nca/s4_theory}
+
+\section{Where the collapse occurs}\label{sec:prevalence}
+\input{nca/s5_prevalence}
+
+\section{Which merges the collapse affects}\label{sec:merging}
+\input{nca/s6_merging}
+
+\section{Discussion and limitations}\label{sec:discussion}
+\input{nca/s7_discussion}
+
+\section{Conclusion}\label{sec:conclusion}
+\input{nca/s8_conclusion}
+
+\backmatter
+\input{nca/declarations}
+
+% Springer Nature: "please always include DOIs as full DOI links"
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{\mbox{https://doi.org/}\nolinkurl{#1}}}
+\bibliography{references}
+
+\end{document}

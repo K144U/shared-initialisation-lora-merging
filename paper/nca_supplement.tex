@@ -1,0 +1,73 @@
+% Supplementary material (Online Resource 1, ESM_1.pdf) of the NCA submission. A plain
+% A4 article layout: JIIS's format rules apply to the manuscript, and the
+% appendix tables were set for a wider page than svjour3's.
+% Built with the main paper by paper/nca/build.sh; references to the main
+% paper's sections, figures and tables resolve from jiis.aux through xr-hyper.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[authoryear,round]{natbib}
+\input{nca/preamble_nca}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{tabularx}
+\usepackage{xr-hyper}
+\externaldocument{nca}
+\hypersetup{hidelinks}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+\begin{document}
+\title{Online Resource 1 (ESM\_1) for ``Shared Initialisation Silently Breaks
+Adapter-Only LoRA Solvers, and a One-Minute Audit That Detects It'',
+submitted to Neural Computing and Applications}
+\author{Authors withheld for double-blind review}
+\date{}
+\maketitle
+
+\noindent Section, figure and table numbers without a letter or an ``S''
+refer to the main paper. Appendix~\ref{app:second} describes the second
+evaluation, on which the main paper's accuracies rest; the other appendices
+give the theory, the registrations and the results of the first evaluation in
+full.
+
+\appendix
+\section{Derivation of the first-order theory}\label{app:theory}
+\input{nca/app_theory}
+
+\section{Registrations and commit trail}\label{app:prereg}
+\input{nca/app_prereg}
+
+\section{Further results on merging}\label{app:merging}
+\input{nca/app_merging}
+\input{nca/app_moved}
+
+\section{Detail tables of the first evaluation}\label{app:campaign}
+\input{nca/app_campaign}
+
+\section{Experimental details}\label{app:details}
+\input{nca/app_details}
+
+\section{The second evaluation}\label{app:second}
+\input{nca/app_second_eval}
+
+\section{Registered follow-ups: the retrained translation adapter and a second
+base}\label{app:followup}
+\input{nca/app_followup}
+
+\section{Registered follow-up: the failing merges scaled down}\label{app:rescale}
+\input{nca/app_rescale}
+
+% Every float of the appendices is printed before the references.
+\clearpage
+
+% Since 2026-12-15 the supplement cites the datasets and tools of its setup
+% appendix, from the same bibliography file as the main paper.
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\mbox{https://doi.org/}\nolinkurl{#1}}}
+\bibliographystyle{nca/spbasic}
+\bibliography{references}
+
+\end{document}
