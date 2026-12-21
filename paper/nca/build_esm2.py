@@ -18,6 +18,7 @@ This script lists the names it removes, so it is never copied into the archive.
 from __future__ import annotations
 
 import io
+import json
 import re
 import shutil
 import subprocess
@@ -87,8 +88,12 @@ named after a person are renamed. Otherwise every file is as committed. The
 public repository, with the full commit history that Table S1 of Online
 Resource 1 cites, will be linked in the published article.
 
-Per-example generation logs (`*.jsonl`) are left out for size. They are
-available on request through the editor.
+Per-example records are left out for size: the generation logs (`*.jsonl`)
+and, inside the per-cell result files, every list of 100 or more per-example
+records (such files carry `per_example_records_omitted` with the count). The
+per-cell scores and the summaries the manuscript reads are kept. The full
+records are available on request through the editor and will be in the
+public repository.
 
 ## Layout
 
@@ -126,6 +131,38 @@ def main() -> int:
         shutil.rmtree(q) if q.is_dir() else q.unlink()
     for f in DROP_FILES:
         (TREE / f).unlink()
+
+    # 1b. per-example records inside per-cell results (lists of 100 or more
+    # records) are emptied for size; the summaries in results/phase3/*.json,
+    # from which the manuscript's numbers are read, are kept whole
+    slim = 0
+    for p in (TREE / "results").rglob("*.json"):
+        if p.parent == TREE / "results" / "phase3":
+            continue
+        try:
+            o = json.loads(p.read_text(encoding="utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            continue
+        dropped = 0
+
+        def walk(x):
+            nonlocal dropped
+            if isinstance(x, dict):
+                for k, v in x.items():
+                    if isinstance(v, list) and len(v) >= 100 and all(isinstance(e, dict) for e in v):
+                        dropped += len(v)
+                        x[k] = []
+                    else:
+                        walk(v)
+            elif isinstance(x, list):
+                for v in x:
+                    walk(v)
+        walk(o)
+        if dropped and isinstance(o, dict):
+            o["per_example_records_omitted"] = dropped
+            p.write_text(json.dumps(o, indent=1), encoding="utf-8")
+            slim += 1
+    print(f"per-cell result files slimmed: {slim}")
 
     for f in EXTRA_NOTES:
         blob = subprocess.run(["git", "-C", str(REPO), "show", f"HEAD:notes/{f}"],
